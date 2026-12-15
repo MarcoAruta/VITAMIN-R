@@ -1,0 +1,60 @@
+{
+  "external": {
+    "definitive_vitamin_status_disagreements": 0,
+    "full_faster_pairs": 107,
+    "geometric_mean_speedup": 1.6659394700702623,
+    "jointly_positive_pairs": 107,
+    "median_speedup": 1.593291340593691,
+    "original_s4h_startup_errors_excluded": 486,
+    "original_s4h_timeout_outcomes_in_full": {
+      "UNKNOWN_TIMEOUT": 15,
+      "VERIFIED_FALSE": 1,
+      "VERIFIED_TRUE": 34
+    },
+    "records": 1458,
+    "semantic_bound_equivalent": false,
+    "status_counts": {
+      "s4h": {
+        "LEGACY_EXHAUSTED_NO_WITNESS_UNCERTIFIED": 247,
+        "LEGACY_PREFILTER_REJECTED": 82,
+        "LEGACY_REPORTED_TRUE": 107,
+        "UNKNOWN_TIMEOUT": 50
+      },
+      "vitamin_baseline": {
+        "UNKNOWN_TIMEOUT": 15,
+        "VERIFIED_FALSE": 146,
+        "VERIFIED_TRUE": 325
+      },
+      "vitamin_full": {
+        "UNKNOWN_TIMEOUT": 15,
+        "VERIFIED_FALSE": 146,
+        "VERIFIED_TRUE": 325
+      }
+    },
+    "timeout_reduction_percent": 70.0
+  },
+  "internal": {
+    "memoryless": {
+      "baseline_solved": 68,
+      "definitive_status_disagreements": 0,
+      "full_solved": 69,
+      "geometric_mean_speedup": 0.9753313522695081,
+      "jointly_solved": 68,
+      "pairs": 90
+    },
+    "recall": {
+      "baseline_solved": 85,
+      "definitive_status_disagreements": 0,
+      "full_solved": 90,
+      "geometric_mean_speedup": 1.9473716520442121,
+      "jointly_solved": 85,
+      "pairs": 90
+    },
+    "recall_alias_control": {
+      "geometric_mean_speedup": 6.536450820222168,
+      "jointly_solved": 25,
+      "median_products_baseline": 80953,
+      "median_products_full": 18
+    }
+  }
+}
