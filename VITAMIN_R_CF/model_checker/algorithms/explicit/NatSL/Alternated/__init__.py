@@ -1,0 +1,1 @@
+"""NatSL Alternated semantics package."""

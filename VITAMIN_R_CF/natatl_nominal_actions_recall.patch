@@ -1,0 +1,277 @@
+diff --git a/model_checker/parsers/game_structures/cgs/cgs_actions.py b/model_checker/parsers/game_structures/cgs/cgs_actions.py
+index 6e649b4..1337b6b 100644
+--- a/model_checker/parsers/game_structures/cgs/cgs_actions.py
++++ b/model_checker/parsers/game_structures/cgs/cgs_actions.py
+@@ -65,52 +65,70 @@ def build_action_list(action_string: str, num_agents: int) -> list[str]:
+     ]
+ 
+ 
+-def parse_joint_action_cell(cell: str, num_agents: int) -> list[list[str]]:
+-    """Parse one transition-matrix cell into joint action choices.
+-
+-    Joint moves in a cell are separated by ",". Each joint is either:
+-    - one character per agent (e.g. "AC" means agent 1 does A, agent 2 does C), or
+-    - tokens separated by "|" for longer names (e.g. "IDLE|MOVE").
+-
+-    Both forms denote the same per-agent move vector. Only the first num_agents
+-    tokens are used. "I" and "IDLE" map to IDLE.
++def parse_joint_action_cell(
++    cell: str, num_agents: int, *, strict_arity: bool = False
++) -> list[list[str]]:
++    """Parse positional joint actions in a CGS transition cell.
++
++    Examples for two agents (position 1 belongs to agent 1):
++      ``AB,CD``                         legacy one-character notation
++      ``MOVE_FORWARD|BLOCK_PATH``       nominal per-agent action names
++      ``IDLE|BLOCK_PATH,MOVE_FORWARD|IDLE`` two transitions in one cell
++
++    For a *single* agent, the entire unsplit token is its action name:
++    ``MOVE_FORWARD`` no longer becomes ``M``. ``I`` and ``IDLE`` normalize
++    to ``IDLE`` in either syntax.
++
++    Legacy callers still tolerate and truncate surplus positional components.
++    Strict verifiers may request ``strict_arity=True`` to reject incorrect
++    component counts, empty action names, and empty comma-separated entries.
++    The literal cell wildcard ``*`` remains handled by build_action_list().
+     """
+     if not isinstance(cell, str):
+         return []
++    if not isinstance(num_agents, int) or num_agents < 1:
++        raise ValueError("Number of agents must be positive")
+ 
+     raw = cell.strip()
+     if not raw or raw == "*":
+         return []
+ 
+-    joint_strings = [
+-        part.strip() for part in raw.split(JOINT_CHOICE_SEPARATOR) if part.strip()
+-    ]
++    joint_strings = raw.split(JOINT_CHOICE_SEPARATOR)
+     joint_actions: list[list[str]] = []
++    for part in joint_strings:
++        joint = part.strip()
++        if not joint:
++            if strict_arity:
++                raise ValueError(f"Empty joint-action entry in cell {cell!r}")
++            continue
+ 
+-    for joint in joint_strings:
+         if AGENT_ACTION_SEPARATOR in joint:
+-            # Explicit token format: a|b|c
+             tokens = [
+                 normalize_action_token(t) for t in joint.split(AGENT_ACTION_SEPARATOR)
+             ]
+-            if len(tokens) < num_agents:
+-                raise ValueError(
+-                    f"Action joint '{joint}' in cell '{cell}' has {len(tokens)} token(s); "
+-                    f"expected at least {num_agents} token(s) (one per agent)."
+-                )
++        elif num_agents == 1:
++            # Crucial for one-agent CGSs: multi-character names are indivisible.
++            tokens = [normalize_action_token(joint)]
+         else:
+-            # Compact character format: treat as sequence of characters
+-            chars = [normalize_action_token(ch) for ch in joint]
+-            if len(chars) < num_agents:
+-                raise ValueError(
+-                    f"Action joint '{joint}' in cell '{cell}' has length {len(chars)}; "
+-                    f"expected at least {num_agents} character(s) (one per agent)."
+-                )
+-            tokens = chars
+-
+-        # Use only the first num_agents tokens for per-agent actions
+-        tokens = tokens[:num_agents]
+-        joint_actions.append(tokens)
++            # Backward-compatible compact encoding: one character per agent.
++            tokens = [normalize_action_token(ch) for ch in joint]
++
++        if strict_arity and (
++            len(tokens) != num_agents or any(not token for token in tokens)
++        ):
++            raise ValueError(
++                f"Invalid joint-action arity or empty action in {joint!r}: "
++                f"expected exactly {num_agents} nonempty agent action(s), "
++                f"got {len(tokens)}"
++            )
++        if len(tokens) < num_agents:
++            raise ValueError(
++                f"Action joint {joint!r} in cell {cell!r} has "
++                f"{len(tokens)} agent action(s); expected at least {num_agents}"
++            )
++
++        # In permissive mode, retain VITAMIN's historical truncation behavior.
++        joint_actions.append(tokens[:num_agents])
+ 
+     return joint_actions
+ 
+diff --git a/model_checker/tests/fixtures/CGS/NATATL/natatl_recall_2agents_nominal_deterministic.txt b/model_checker/tests/fixtures/CGS/NATATL/natatl_recall_2agents_nominal_deterministic.txt
+new file mode 100644
+index 0000000..2ef71fa
+--- /dev/null
++++ b/model_checker/tests/fixtures/CGS/NATATL/natatl_recall_2agents_nominal_deterministic.txt
+@@ -0,0 +1,28 @@
++# NATATL Recall: deterministic, fully specified 2-agent CGS.
++# Agent 1: IDLE, MOVE_FORWARD; agent 2: IDLE, BLOCK_PATH.
++# Joint actions use | for agent positions and , for alternative profiles.
++# Each state's 2 x 2 locally available profiles has exactly one successor.
++# At s0, IDLE branches to left/right depending on the opponent action.
++# At left/right, IDLE reaches goal, regardless of the opponent.
++# The alternate MOVE_FORWARD action leads to a losing trap.
++# The proposition a is FALSE initially and TRUE only at goal.
++Transition
++0 IDLE|IDLE IDLE|BLOCK_PATH 0 MOVE_FORWARD|IDLE,MOVE_FORWARD|BLOCK_PATH
++0 0 0 IDLE|IDLE,IDLE|BLOCK_PATH MOVE_FORWARD|IDLE,MOVE_FORWARD|BLOCK_PATH
++0 0 0 IDLE|IDLE,IDLE|BLOCK_PATH MOVE_FORWARD|IDLE,MOVE_FORWARD|BLOCK_PATH
++0 0 0 IDLE|IDLE,IDLE|BLOCK_PATH,MOVE_FORWARD|IDLE,MOVE_FORWARD|BLOCK_PATH 0
++0 0 0 0 IDLE|IDLE,IDLE|BLOCK_PATH,MOVE_FORWARD|IDLE,MOVE_FORWARD|BLOCK_PATH
++Name_State
++s0 left right goal trap
++Initial_State
++s0
++Atomic_propositions
++a danger
++Labelling
++0 0
++0 0
++0 0
++1 0
++0 1
++Number_of_agents
++2
+diff --git a/model_checker/tests/integration/algorithms/natatl/recall/test_correctness.py b/model_checker/tests/integration/algorithms/natatl/recall/test_correctness.py
+index 03adfa1..2ef9bbc 100644
+--- a/model_checker/tests/integration/algorithms/natatl/recall/test_correctness.py
++++ b/model_checker/tests/integration/algorithms/natatl/recall/test_correctness.py
+@@ -5,6 +5,10 @@ import pytest
+ from model_checker.algorithms.explicit.NatATL.Recall.natatl_recall import (
+     model_checking,
+ )
++from model_checker.parsers.game_structures.cgs.cgs import CGS
++from model_checker.parsers.game_structures.cgs.cgs_actions import (
++    parse_joint_action_cell,
++)
+ 
+ 
+ @pytest.mark.integration
+@@ -33,10 +37,24 @@ class TestNatATLRecallCorrectness:
+         [("<{1},1>Fa", True, True)],
+     )
+     def test_recall_model_checking(
+-        self, natatl_standard_model, formula, expected_satisfiability, check_strategy
++        self, test_data_dir, formula, expected_satisfiability, check_strategy
+     ):
+         """Test Recall model checking with various formulas."""
+-        result = model_checking(formula, natatl_standard_model.filename)
++        # The original natatl_standard_model is intentionally kept unchanged:
++        # it encodes nondeterministic joint actions and is shared with NatSL.
++        filename = test_data_dir / (
++            "CGS/NATATL/natatl_recall_2agents_nominal_deterministic.txt"
++        )
++        model = CGS()
++        model.read_file(str(filename))
++        assert model.initial_state == "s0"
++        assert model.matrix_prop[0][0] == 0  # F a is not trivially true.
++        assert parse_joint_action_cell(model.graph[0][1], 2) == [["IDLE", "IDLE"]]
++        assert parse_joint_action_cell(model.graph[0][2], 2) == [
++            ["IDLE", "BLOCK_PATH"]
++        ]
++
++        result = model_checking(formula, str(filename))
+ 
+         if expected_satisfiability is None:
+             assert "error" in result
+@@ -46,3 +64,34 @@ class TestNatATLRecallCorrectness:
+             assert result["Satisfiability"] == expected_satisfiability
+             if check_strategy:
+                 assert "Winning Strategy per agent" in result
++
++
++@pytest.mark.integration
++@pytest.mark.semantic
++def test_recall_nominal_actions_have_real_temporal_semantics(test_data_dir):
++    """The opponent chooses left/right, but constant IDLE forces eventual a."""
++    filename = test_data_dir / (
++        "CGS/NATATL/natatl_recall_2agents_nominal_deterministic.txt"
++    )
++    model = CGS()
++    model.read_file(str(filename))
++
++    from model_checker.algorithms.explicit.NatATL.Recall.recall_cgs_semantics import (
++        validate_recall_cgs_semantics,
++    )
++
++    transitions = validate_recall_cgs_semantics(model)
++    assert transitions["s0"][("IDLE", "IDLE")] == "left"
++    assert transitions["s0"][("IDLE", "BLOCK_PATH")] == "right"
++    assert transitions["s0"][("MOVE_FORWARD", "BLOCK_PATH")] == "trap"
++    assert all(len(choices) == 4 for choices in transitions.values())
++
++    result = model_checking("<{1},1> F a", str(filename))
++    assert result["Satisfiability"] is True, result
++    assert result["Winning Strategy per agent"] == [
++        {"condition_action_pairs": [("T*", "IDLE")]}
++    ], result
++    # It takes TWO transitions to force a; X a cannot hold at s0.
++    next_result = model_checking("<{1},1> X a", str(filename))
++    assert next_result["Satisfiability"] is None, next_result
++    assert next_result["Status"] == "INCONCLUSIVE", next_result
+diff --git a/model_checker/tests/unit/parsers/models/test_joint_action_normalization.py b/model_checker/tests/unit/parsers/models/test_joint_action_normalization.py
+index a3eab77..f763ff9 100644
+--- a/model_checker/tests/unit/parsers/models/test_joint_action_normalization.py
++++ b/model_checker/tests/unit/parsers/models/test_joint_action_normalization.py
+@@ -2,7 +2,10 @@
+ 
+ import pytest
+ 
+-from model_checker.parsers.game_structures.cgs.cgs_actions import build_action_list
++from model_checker.parsers.game_structures.cgs.cgs_actions import (
++    build_action_list,
++    parse_joint_action_cell,
++)
+ 
+ 
+ @pytest.mark.unit
+@@ -17,6 +20,9 @@ from model_checker.parsers.game_structures.cgs.cgs_actions import build_action_l
+         ("a", 1, ["a"]),
+         ("I", 1, ["IDLE"]),
+         ("IDLE|MOVE", 2, ["IDLE|MOVE"]),
++        ("MOVE_FORWARD", 1, ["MOVE_FORWARD"]),
++        ("IDLE", 1, ["IDLE"]),
++        ("MOVE_FORWARD|BLOCK_PATH,IDLE|IDLE", 2, ["MOVE_FORWARD|BLOCK_PATH", "IDLE|IDLE"]),
+     ],
+ )
+ def test_build_action_list_normalizes_joints(cell, num_agents, expected):
+@@ -28,3 +34,33 @@ def test_build_action_list_normalizes_joints(cell, num_agents, expected):
+ def test_compact_and_explicit_cells_match():
+     """AC,AD and A|C,A|D produce identical normalized profile lists."""
+     assert build_action_list("AC,AD", 2) == build_action_list("A|C,A|D", 2)
++
++
++@pytest.mark.unit
++@pytest.mark.parametrize(
++    "cell,num_agents",
++    [
++        ("MOVE_FORWARD|BLOCK_PATH|EXTRA", 2),
++        ("ABC", 2),
++        ("MOVE_FORWARD|", 2),
++        ("|BLOCK_PATH", 2),
++        ("MOVE_FORWARD|BLOCK_PATH,", 2),
++    ],
++)
++def test_strict_joint_actions_reject_malformed_arity(cell, num_agents):
++    with pytest.raises(ValueError):
++        parse_joint_action_cell(cell, num_agents, strict_arity=True)
++
++
++@pytest.mark.unit
++def test_legacy_positional_notation_remains_supported():
++    assert parse_joint_action_cell("II,AB,CD", 2) == [
++        ["IDLE", "IDLE"], ["A", "B"], ["C", "D"]
++    ]
++    assert parse_joint_action_cell("MOVE_FORWARD", 1) == [["MOVE_FORWARD"]]
++    assert parse_joint_action_cell("IDLE", 1) == [["IDLE"]]
++    assert parse_joint_action_cell("MOVE_FORWARD|BLOCK_PATH", 2, strict_arity=True) == [
++        ["MOVE_FORWARD", "BLOCK_PATH"]
++    ]
++    # VITAMIN's historical permissive behavior is intentionally unchanged.
++    assert parse_joint_action_cell("ABC", 2) == [["A", "B"]]

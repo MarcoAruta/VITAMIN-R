@@ -1,0 +1,31 @@
+
+# Local environments and IDE
+.venv/
+venv/
+.idea/
+.vscode/
+.DS_Store
+__pycache__/
+.pytest_cache/
+*.pyc
+*.egg-info/
+.env
+.env.*
+*.pem
+*.key
+
+# Historical archives and outdated manuscripts
+/source_archives/
+/paper/history/
+/paper/current_overleaf/*
+!/paper/current_overleaf/scripts/
+!/paper/current_overleaf/data/
+/MANIFEST_SHA256.json
+/LATEST_EXTERNAL_BENCHMARK_STATUS_IT.md
+
+# Large raw task logs and duplicate archives
+tasks/
+*.zip
+
+# Third-party source pending redistribution check
+s4h_legacy/

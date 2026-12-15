@@ -1,0 +1,1532 @@
+{
+  "01423501bf27a59ecce3d0": {
+    "bridge": {
+      "action_map": {
+        "GO": "A",
+        "IDLE": "I"
+      },
+      "ap_map": {
+        "goal": "a",
+        "p1": "b",
+        "p2": "c",
+        "p3": "d"
+      },
+      "bound_equivalent_to_vitamin": false,
+      "exact_transition_preserving": true,
+      "note": "S4H uses per-agent exact guard cost; VITAMIN uses collective upper bound and mandatory fallback.",
+      "s4h_legacy_bound": 3
+    },
+    "case_id": "01423501bf27a59ecce3d0",
+    "metadata": {
+      "action_alphabet": [
+        "IDLE",
+        "GO"
+      ],
+      "agents": 2,
+      "family": "adversarial_trap",
+      "guaranteed_minimum_cost": null,
+      "joint_profiles": 80,
+      "labeling_classes": 9,
+      "notes": "Other coalition agents except agent 1 are redundant; the final agent can veto. Disable ATL filtering to study failed-candidate reuse.",
+      "propositions": 4,
+      "query_scope": "all_states",
+      "seed": 1,
+      "states": 20
+    },
+    "model_sha256": "ab6883f98883a23ef33f47b364d45d1cebe53a2d7359a5f1009db793cf36984a",
+    "role": "diagnostic_stress",
+    "s4h_formula": "<{1},3>Fa",
+    "s4h_model_sha256": "9119b9a4c13bd00f2dfd14215e29d6ed1c04e284bd8ed7b07836fac2b6336bda",
+    "spec": {
+      "agents": 2,
+      "axis": "states",
+      "coalition": 1,
+      "family": "adversarial_trap",
+      "k": 3,
+      "operator": "F",
+      "props": 4,
+      "seed": 1,
+      "states": 20
+    },
+    "vitamin_formula": "<{1},3>Fgoal"
+  },
+  "0631ba5b4f18d35cde17b3": {
+    "bridge": {
+      "action_map": {
+        "GO": "A",
+        "IDLE": "I"
+      },
+      "ap_map": {
+        "goal": "a",
+        "p1": "b",
+        "p2": "c",
+        "p3": "d"
+      },
+      "bound_equivalent_to_vitamin": false,
+      "exact_transition_preserving": true,
+      "note": "S4H uses per-agent exact guard cost; VITAMIN uses collective upper bound and mandatory fallback.",
+      "s4h_legacy_bound": 3
+    },
+    "case_id": "0631ba5b4f18d35cde17b3",
+    "metadata": {
+      "action_alphabet": [
+        "IDLE",
+        "GO"
+      ],
+      "agents": 2,
+      "family": "all_goal",
+      "guaranteed_minimum_cost": null,
+      "joint_profiles": 400,
+      "labeling_classes": 9,
+      "notes": "Trivial positive agreement control; not a hard search instance.",
+      "propositions": 4,
+      "query_scope": "all_states",
+      "seed": 1,
+      "states": 100
+    },
+    "model_sha256": "f072a0edb84d68555dd0b7983c6cc7579bb6150d21306655749bac8ed9043404",
+    "role": "trivial_agreement_control",
+    "s4h_formula": "<{1},3>Fa",
+    "s4h_model_sha256": "ce5d0419304f4b179c545ee25f01629099abb3ca1d9e9779126f56372aba1432",
+    "spec": {
+      "agents": 2,
+      "axis": "states",
+      "coalition": 1,
+      "family": "all_goal",
+      "k": 3,
+      "operator": "F",
+      "props": 4,
+      "seed": 1,
+      "states": 100
+    },
+    "vitamin_formula": "<{1},3>Fgoal"
+  },
+  "0937620fee673121c98484": {
+    "bridge": {
+      "action_map": {
+        "GO": "A",
+        "IDLE": "I"
+      },
+      "ap_map": {
+        "goal": "a",
+        "p1": "b",
+        "p2": "c",
+        "p3": "d"
+      },
+      "bound_equivalent_to_vitamin": false,
+      "exact_transition_preserving": true,
+      "note": "S4H uses per-agent exact guard cost; VITAMIN uses collective upper bound and mandatory fallback.",
+      "s4h_legacy_bound": 3
+    },
+    "case_id": "0937620fee673121c98484",
+    "metadata": {
+      "action_alphabet": [
+        "IDLE",
+        "GO"
+      ],
+      "agents": 2,
+      "family": "all_goal",
+      "guaranteed_minimum_cost": null,
+      "joint_profiles": 16,
+      "labeling_classes": 4,
+      "notes": "Trivial positive agreement control; not a hard search instance.",
+      "propositions": 4,
+      "query_scope": "all_states",
+      "seed": 1,
+      "states": 4
+    },
+    "model_sha256": "644d643275b7f18945372d320aedef47c9075f827614c4afb55307ca9115d516",
+    "role": "trivial_agreement_control",
+    "s4h_formula": "<{1},3>Fa",
+    "s4h_model_sha256": "bc7bd02825438c0fd3e21bd934dd94c65c5014de6c843d27053a144d678e8331",
+    "spec": {
+      "agents": 2,
+      "axis": "states",
+      "coalition": 1,
+      "family": "all_goal",
+      "k": 3,
+      "operator": "F",
+      "props": 4,
+      "seed": 1,
+      "states": 4
+    },
+    "vitamin_formula": "<{1},3>Fgoal"
+  },
+  "09d0d26b3c68b4ee34b93c": {
+    "bridge": {
+      "action_map": {
+        "GO": "A",
+        "IDLE": "I"
+      },
+      "ap_map": {
+        "goal": "a",
+        "p1": "b",
+        "p2": "c",
+        "p3": "d"
+      },
+      "bound_equivalent_to_vitamin": false,
+      "exact_transition_preserving": true,
+      "note": "S4H uses per-agent exact guard cost; VITAMIN uses collective upper bound and mandatory fallback.",
+      "s4h_legacy_bound": 3
+    },
+    "case_id": "09d0d26b3c68b4ee34b93c",
+    "metadata": {
+      "action_alphabet": [
+        "IDLE",
+        "GO"
+      ],
+      "agents": 2,
+      "family": "adversarial_trap",
+      "guaranteed_minimum_cost": null,
+      "joint_profiles": 24,
+      "labeling_classes": 6,
+      "notes": "Other coalition agents except agent 1 are redundant; the final agent can veto. Disable ATL filtering to study failed-candidate reuse.",
+      "propositions": 4,
+      "query_scope": "all_states",
+      "seed": 1,
+      "states": 6
+    },
+    "model_sha256": "3a8d8f433cd3e954a8c0951d893fcffae60b7ee934afb04e4b0bffd95e6d19e3",
+    "role": "diagnostic_stress",
+    "s4h_formula": "<{1},3>Fa",
+    "s4h_model_sha256": "5ffc7f1937d12146daa44291bf363389affb0b7970f8bf590e1b14ecf8ddc4a8",
+    "spec": {
+      "agents": 2,
+      "axis": "states",
+      "coalition": 1,
+      "family": "adversarial_trap",
+      "k": 3,
+      "operator": "F",
+      "props": 4,
+      "seed": 1,
+      "states": 6
+    },
+    "vitamin_formula": "<{1},3>Fgoal"
+  },
+  "1a6f4818526beded6a52df": {
+    "bridge": {
+      "action_map": {
+        "GO": "A",
+        "IDLE": "I"
+      },
+      "ap_map": {
+        "goal": "a",
+        "p1": "b",
+        "p2": "c",
+        "p3": "d"
+      },
+      "bound_equivalent_to_vitamin": false,
+      "exact_transition_preserving": true,
+      "note": "S4H uses per-agent exact guard cost; VITAMIN uses collective upper bound and mandatory fallback.",
+      "s4h_legacy_bound": 3
+    },
+    "case_id": "1a6f4818526beded6a52df",
+    "metadata": {
+      "action_alphabet": [
+        "IDLE",
+        "GO"
+      ],
+      "agents": 2,
+      "family": "unavoidable_goal",
+      "guaranteed_minimum_cost": null,
+      "joint_profiles": 40,
+      "labeling_classes": 9,
+      "notes": "Trivial positive agreement control; not a hard search instance.",
+      "propositions": 4,
+      "query_scope": "all_states",
+      "seed": 1,
+      "states": 10
+    },
+    "model_sha256": "cc6118763329e0eba0589aba33b4555becc90c71155498cb76a8d39e275cf112",
+    "role": "trivial_agreement_control",
+    "s4h_formula": "<{1},3>Fa",
+    "s4h_model_sha256": "088e844da9929e84a59be4557ee499020b859ff24a2caf015b5aa68ced8effb1",
+    "spec": {
+      "agents": 2,
+      "axis": "states",
+      "coalition": 1,
+      "family": "unavoidable_goal",
+      "k": 3,
+      "operator": "F",
+      "props": 4,
+      "seed": 1,
+      "states": 10
+    },
+    "vitamin_formula": "<{1},3>Fgoal"
+  },
+  "23f9bc99a2298c3f8e4d54": {
+    "bridge": {
+      "action_map": {
+        "GO": "A",
+        "IDLE": "I"
+      },
+      "ap_map": {
+        "goal": "a",
+        "p1": "b",
+        "p2": "c",
+        "p3": "d"
+      },
+      "bound_equivalent_to_vitamin": false,
+      "exact_transition_preserving": true,
+      "note": "S4H uses per-agent exact guard cost; VITAMIN uses collective upper bound and mandatory fallback.",
+      "s4h_legacy_bound": 3
+    },
+    "case_id": "23f9bc99a2298c3f8e4d54",
+    "metadata": {
+      "action_alphabet": [
+        "IDLE",
+        "GO"
+      ],
+      "agents": 2,
+      "family": "adversarial_trap",
+      "guaranteed_minimum_cost": null,
+      "joint_profiles": 200,
+      "labeling_classes": 9,
+      "notes": "Other coalition agents except agent 1 are redundant; the final agent can veto. Disable ATL filtering to study failed-candidate reuse.",
+      "propositions": 4,
+      "query_scope": "all_states",
+      "seed": 1,
+      "states": 50
+    },
+    "model_sha256": "b39e89bcc583f08ed564061a33e0d53184ac3253320e6d387a8c634b601a551d",
+    "role": "diagnostic_stress",
+    "s4h_formula": "<{1},3>Fa",
+    "s4h_model_sha256": "e0d56036ce67fbee65e6266d880f8c480310b9cfbca587ca3ef5e6dd2f2ab84c",
+    "spec": {
+      "agents": 2,
+      "axis": "states",
+      "coalition": 1,
+      "family": "adversarial_trap",
+      "k": 3,
+      "operator": "F",
+      "props": 4,
+      "seed": 1,
+      "states": 50
+    },
+    "vitamin_formula": "<{1},3>Fgoal"
+  },
+  "287db93ac9b644162eec56": {
+    "bridge": {
+      "action_map": {
+        "GO": "A",
+        "IDLE": "I"
+      },
+      "ap_map": {
+        "goal": "a",
+        "p1": "b",
+        "p2": "c",
+        "p3": "d"
+      },
+      "bound_equivalent_to_vitamin": false,
+      "exact_transition_preserving": true,
+      "note": "S4H uses per-agent exact guard cost; VITAMIN uses collective upper bound and mandatory fallback.",
+      "s4h_legacy_bound": 3
+    },
+    "case_id": "287db93ac9b644162eec56",
+    "metadata": {
+      "action_alphabet": [
+        "IDLE",
+        "GO"
+      ],
+      "agents": 2,
+      "family": "label_patterns",
+      "guaranteed_minimum_cost": null,
+      "joint_profiles": 200,
+      "labeling_classes": 9,
+      "notes": "Fixed AP count in state sweeps; labeling-class count is reported separately. No minimal-cost theorem claimed.",
+      "propositions": 4,
+      "query_scope": "all_states",
+      "seed": 1,
+      "states": 50
+    },
+    "model_sha256": "6c3b2b0fc87ce9f5339a6e08929fae863d370336068dd18277a548178fa95b08",
+    "role": "diagnostic_stress",
+    "s4h_formula": "<{1},3>Fa",
+    "s4h_model_sha256": "e7547611d43a51576907cd40a24315e9adf5792b827ac453b55a0627c7701423",
+    "spec": {
+      "agents": 2,
+      "axis": "states",
+      "coalition": 1,
+      "family": "label_patterns",
+      "k": 3,
+      "operator": "F",
+      "props": 4,
+      "seed": 1,
+      "states": 50
+    },
+    "vitamin_formula": "<{1},3>Fgoal"
+  },
+  "2cf0e19d6161333dc5f6d5": {
+    "bridge": {
+      "action_map": {
+        "GO": "A",
+        "IDLE": "I"
+      },
+      "ap_map": {
+        "goal": "a",
+        "p1": "b",
+        "p2": "c",
+        "p3": "d"
+      },
+      "bound_equivalent_to_vitamin": false,
+      "exact_transition_preserving": true,
+      "note": "S4H uses per-agent exact guard cost; VITAMIN uses collective upper bound and mandatory fallback.",
+      "s4h_legacy_bound": 3
+    },
+    "case_id": "2cf0e19d6161333dc5f6d5",
+    "metadata": {
+      "action_alphabet": [
+        "IDLE",
+        "GO"
+      ],
+      "agents": 2,
+      "family": "label_patterns",
+      "guaranteed_minimum_cost": null,
+      "joint_profiles": 40,
+      "labeling_classes": 9,
+      "notes": "Fixed AP count in state sweeps; labeling-class count is reported separately. No minimal-cost theorem claimed.",
+      "propositions": 4,
+      "query_scope": "all_states",
+      "seed": 1,
+      "states": 10
+    },
+    "model_sha256": "946b21a8cd919a7720e994378dd9a3c483e4b9eb345724c0ae8db2ad524bf6e5",
+    "role": "diagnostic_stress",
+    "s4h_formula": "<{1},3>Fa",
+    "s4h_model_sha256": "29b8b5d3a531635107b4cedf09b7090e0953a6162c0c0f1ae48cec1076d79aa0",
+    "spec": {
+      "agents": 2,
+      "axis": "states",
+      "coalition": 1,
+      "family": "label_patterns",
+      "k": 3,
+      "operator": "F",
+      "props": 4,
+      "seed": 1,
+      "states": 10
+    },
+    "vitamin_formula": "<{1},3>Fgoal"
+  },
+  "2db8dc6daac63140c85fe0": {
+    "bridge": {
+      "action_map": {
+        "GO": "A",
+        "IDLE": "I"
+      },
+      "ap_map": {
+        "goal": "a",
+        "p1": "b",
+        "p2": "c",
+        "p3": "d"
+      },
+      "bound_equivalent_to_vitamin": false,
+      "exact_transition_preserving": true,
+      "note": "S4H uses per-agent exact guard cost; VITAMIN uses collective upper bound and mandatory fallback.",
+      "s4h_legacy_bound": 3
+    },
+    "case_id": "2db8dc6daac63140c85fe0",
+    "metadata": {
+      "action_alphabet": [
+        "IDLE",
+        "GO"
+      ],
+      "agents": 2,
+      "family": "unavoidable_goal",
+      "guaranteed_minimum_cost": null,
+      "joint_profiles": 200,
+      "labeling_classes": 9,
+      "notes": "Trivial positive agreement control; not a hard search instance.",
+      "propositions": 4,
+      "query_scope": "all_states",
+      "seed": 1,
+      "states": 50
+    },
+    "model_sha256": "83c7a336695e6ef9b385a69a2529bf4fd2fc2d9674d3287bb08892cebc17d5fc",
+    "role": "trivial_agreement_control",
+    "s4h_formula": "<{1},3>Fa",
+    "s4h_model_sha256": "770e1423e31dab1ffb86e9c9de56e158387e743544557de4f1da0f75eafb0ed2",
+    "spec": {
+      "agents": 2,
+      "axis": "states",
+      "coalition": 1,
+      "family": "unavoidable_goal",
+      "k": 3,
+      "operator": "F",
+      "props": 4,
+      "seed": 1,
+      "states": 50
+    },
+    "vitamin_formula": "<{1},3>Fgoal"
+  },
+  "34167f5660b9a51890bf95": {
+    "bridge": {
+      "action_map": {
+        "GO": "A",
+        "IDLE": "I"
+      },
+      "ap_map": {
+        "goal": "a",
+        "p1": "b",
+        "p2": "c",
+        "p3": "d"
+      },
+      "bound_equivalent_to_vitamin": false,
+      "exact_transition_preserving": true,
+      "note": "S4H uses per-agent exact guard cost; VITAMIN uses collective upper bound and mandatory fallback.",
+      "s4h_legacy_bound": 3
+    },
+    "case_id": "34167f5660b9a51890bf95",
+    "metadata": {
+      "action_alphabet": [
+        "IDLE",
+        "GO"
+      ],
+      "agents": 2,
+      "family": "easy_positive",
+      "guaranteed_minimum_cost": null,
+      "joint_profiles": 16,
+      "labeling_classes": 4,
+      "notes": "Large k can be solved by a low-cost constant witness; a control, not high-k hardness evidence.",
+      "propositions": 4,
+      "query_scope": "all_states",
+      "seed": 1,
+      "states": 4
+    },
+    "model_sha256": "def0bdf68b5bdf1334b07755140ee177bde19dbb0b4cb0db291790faf1242cc8",
+    "role": "diagnostic_stress",
+    "s4h_formula": "<{1},3>Fa",
+    "s4h_model_sha256": "3affb24cc404868de0b38a0e1b677b9f050a019f310f4630975d41f61d2913c2",
+    "spec": {
+      "agents": 2,
+      "axis": "states",
+      "coalition": 1,
+      "family": "easy_positive",
+      "k": 3,
+      "operator": "F",
+      "props": 4,
+      "seed": 1,
+      "states": 4
+    },
+    "vitamin_formula": "<{1},3>Fgoal"
+  },
+  "49c1f07911d449a3eeca2c": {
+    "bridge": {
+      "action_map": {
+        "GO": "A",
+        "IDLE": "I"
+      },
+      "ap_map": {
+        "goal": "a",
+        "p1": "b",
+        "p2": "c",
+        "p3": "d"
+      },
+      "bound_equivalent_to_vitamin": false,
+      "exact_transition_preserving": true,
+      "note": "S4H uses per-agent exact guard cost; VITAMIN uses collective upper bound and mandatory fallback.",
+      "s4h_legacy_bound": 3
+    },
+    "case_id": "49c1f07911d449a3eeca2c",
+    "metadata": {
+      "action_alphabet": [
+        "IDLE",
+        "GO"
+      ],
+      "agents": 2,
+      "family": "easy_positive",
+      "guaranteed_minimum_cost": null,
+      "joint_profiles": 24,
+      "labeling_classes": 6,
+      "notes": "Large k can be solved by a low-cost constant witness; a control, not high-k hardness evidence.",
+      "propositions": 4,
+      "query_scope": "all_states",
+      "seed": 1,
+      "states": 6
+    },
+    "model_sha256": "0604a4f379348e023cc04bd66977fd555b577a963c8118b70ccdaf700c6e5932",
+    "role": "diagnostic_stress",
+    "s4h_formula": "<{1},3>Fa",
+    "s4h_model_sha256": "95e71ad1858549883ede64759d112d6a9663c8af9efda2de441d2f0282a7aca7",
+    "spec": {
+      "agents": 2,
+      "axis": "states",
+      "coalition": 1,
+      "family": "easy_positive",
+      "k": 3,
+      "operator": "F",
+      "props": 4,
+      "seed": 1,
+      "states": 6
+    },
+    "vitamin_formula": "<{1},3>Fgoal"
+  },
+  "51fc4e25aecb4017fbda4a": {
+    "bridge": {
+      "action_map": {
+        "GO": "A",
+        "IDLE": "I"
+      },
+      "ap_map": {
+        "goal": "a",
+        "p1": "b",
+        "p2": "c",
+        "p3": "d"
+      },
+      "bound_equivalent_to_vitamin": false,
+      "exact_transition_preserving": true,
+      "note": "S4H uses per-agent exact guard cost; VITAMIN uses collective upper bound and mandatory fallback.",
+      "s4h_legacy_bound": 3
+    },
+    "case_id": "51fc4e25aecb4017fbda4a",
+    "metadata": {
+      "action_alphabet": [
+        "IDLE",
+        "GO"
+      ],
+      "agents": 2,
+      "family": "unavoidable_goal",
+      "guaranteed_minimum_cost": null,
+      "joint_profiles": 16,
+      "labeling_classes": 4,
+      "notes": "Trivial positive agreement control; not a hard search instance.",
+      "propositions": 4,
+      "query_scope": "all_states",
+      "seed": 1,
+      "states": 4
+    },
+    "model_sha256": "0b77c935f9229c9a5bb6f67f9ab059201fe560560f4101404215edebeb46f2bd",
+    "role": "trivial_agreement_control",
+    "s4h_formula": "<{1},3>Fa",
+    "s4h_model_sha256": "dc187b4e47f0400b3f50f10dd99bbde418696f9ef6484b0dbdc39f0ddd9cc8a9",
+    "spec": {
+      "agents": 2,
+      "axis": "states",
+      "coalition": 1,
+      "family": "unavoidable_goal",
+      "k": 3,
+      "operator": "F",
+      "props": 4,
+      "seed": 1,
+      "states": 4
+    },
+    "vitamin_formula": "<{1},3>Fgoal"
+  },
+  "60cc85e78959b1ddc05347": {
+    "bridge": {
+      "action_map": {
+        "GO": "A",
+        "IDLE": "I"
+      },
+      "ap_map": {
+        "goal": "a",
+        "p1": "b",
+        "p2": "c",
+        "p3": "d"
+      },
+      "bound_equivalent_to_vitamin": false,
+      "exact_transition_preserving": true,
+      "note": "S4H uses per-agent exact guard cost; VITAMIN uses collective upper bound and mandatory fallback.",
+      "s4h_legacy_bound": 3
+    },
+    "case_id": "60cc85e78959b1ddc05347",
+    "metadata": {
+      "action_alphabet": [
+        "IDLE",
+        "GO"
+      ],
+      "agents": 2,
+      "family": "adversarial_trap",
+      "guaranteed_minimum_cost": null,
+      "joint_profiles": 40,
+      "labeling_classes": 9,
+      "notes": "Other coalition agents except agent 1 are redundant; the final agent can veto. Disable ATL filtering to study failed-candidate reuse.",
+      "propositions": 4,
+      "query_scope": "all_states",
+      "seed": 1,
+      "states": 10
+    },
+    "model_sha256": "ffb1802e63084913944f187fe77058509a0cc8f7ac5ddefec150aa3c3229450c",
+    "role": "diagnostic_stress",
+    "s4h_formula": "<{1},3>Fa",
+    "s4h_model_sha256": "e7a8e2fb1786939ef5748ad15e39e81bf78907e1fdc6dec00dba822247839da0",
+    "spec": {
+      "agents": 2,
+      "axis": "states",
+      "coalition": 1,
+      "family": "adversarial_trap",
+      "k": 3,
+      "operator": "F",
+      "props": 4,
+      "seed": 1,
+      "states": 10
+    },
+    "vitamin_formula": "<{1},3>Fgoal"
+  },
+  "732e891a5a464898acb4d5": {
+    "bridge": {
+      "action_map": {
+        "GO": "A",
+        "IDLE": "I"
+      },
+      "ap_map": {
+        "goal": "a",
+        "p1": "b",
+        "p2": "c",
+        "p3": "d"
+      },
+      "bound_equivalent_to_vitamin": false,
+      "exact_transition_preserving": true,
+      "note": "S4H uses per-agent exact guard cost; VITAMIN uses collective upper bound and mandatory fallback.",
+      "s4h_legacy_bound": 3
+    },
+    "case_id": "732e891a5a464898acb4d5",
+    "metadata": {
+      "action_alphabet": [
+        "IDLE",
+        "GO"
+      ],
+      "agents": 2,
+      "family": "all_goal",
+      "guaranteed_minimum_cost": null,
+      "joint_profiles": 40,
+      "labeling_classes": 9,
+      "notes": "Trivial positive agreement control; not a hard search instance.",
+      "propositions": 4,
+      "query_scope": "all_states",
+      "seed": 1,
+      "states": 10
+    },
+    "model_sha256": "8384bb14321b547efe897cb4c72cfcd8b547cac6ef82f6a71b9b8e5bf3f93723",
+    "role": "trivial_agreement_control",
+    "s4h_formula": "<{1},3>Fa",
+    "s4h_model_sha256": "51cc391b88e42f8128680f85e5cef90bbcb9f2c15f126f86a11f74f1e49bb7cf",
+    "spec": {
+      "agents": 2,
+      "axis": "states",
+      "coalition": 1,
+      "family": "all_goal",
+      "k": 3,
+      "operator": "F",
+      "props": 4,
+      "seed": 1,
+      "states": 10
+    },
+    "vitamin_formula": "<{1},3>Fgoal"
+  },
+  "7876524afab3c3d6f15063": {
+    "bridge": {
+      "action_map": {
+        "GO": "A",
+        "IDLE": "I"
+      },
+      "ap_map": {
+        "goal": "a",
+        "p1": "b",
+        "p2": "c",
+        "p3": "d"
+      },
+      "bound_equivalent_to_vitamin": false,
+      "exact_transition_preserving": true,
+      "note": "S4H uses per-agent exact guard cost; VITAMIN uses collective upper bound and mandatory fallback.",
+      "s4h_legacy_bound": 3
+    },
+    "case_id": "7876524afab3c3d6f15063",
+    "metadata": {
+      "action_alphabet": [
+        "IDLE",
+        "GO"
+      ],
+      "agents": 2,
+      "family": "all_goal",
+      "guaranteed_minimum_cost": null,
+      "joint_profiles": 200,
+      "labeling_classes": 9,
+      "notes": "Trivial positive agreement control; not a hard search instance.",
+      "propositions": 4,
+      "query_scope": "all_states",
+      "seed": 1,
+      "states": 50
+    },
+    "model_sha256": "86a23595cfb39760f11df2e52ec6d79105148b1925b5de277d411c9fea873ede",
+    "role": "trivial_agreement_control",
+    "s4h_formula": "<{1},3>Fa",
+    "s4h_model_sha256": "e2f3d4ecb8e8ba2c6806337aac18550b12c91b81d38472d39ae1fa8c291cb351",
+    "spec": {
+      "agents": 2,
+      "axis": "states",
+      "coalition": 1,
+      "family": "all_goal",
+      "k": 3,
+      "operator": "F",
+      "props": 4,
+      "seed": 1,
+      "states": 50
+    },
+    "vitamin_formula": "<{1},3>Fgoal"
+  },
+  "8a0656994b19586cc40594": {
+    "bridge": {
+      "action_map": {
+        "GO": "A",
+        "IDLE": "I"
+      },
+      "ap_map": {
+        "goal": "a",
+        "p1": "b",
+        "p2": "c",
+        "p3": "d"
+      },
+      "bound_equivalent_to_vitamin": false,
+      "exact_transition_preserving": true,
+      "note": "S4H uses per-agent exact guard cost; VITAMIN uses collective upper bound and mandatory fallback.",
+      "s4h_legacy_bound": 3
+    },
+    "case_id": "8a0656994b19586cc40594",
+    "metadata": {
+      "action_alphabet": [
+        "IDLE",
+        "GO"
+      ],
+      "agents": 2,
+      "family": "adversarial_trap",
+      "guaranteed_minimum_cost": null,
+      "joint_profiles": 400,
+      "labeling_classes": 9,
+      "notes": "Other coalition agents except agent 1 are redundant; the final agent can veto. Disable ATL filtering to study failed-candidate reuse.",
+      "propositions": 4,
+      "query_scope": "all_states",
+      "seed": 1,
+      "states": 100
+    },
+    "model_sha256": "b18c94c42bf7255a3b5adf54bc77375e32689b3a2a5d0d258d20bfd31c163d40",
+    "role": "diagnostic_stress",
+    "s4h_formula": "<{1},3>Fa",
+    "s4h_model_sha256": "eac443b16c6e63a44d9fbd6222d09702ebbf2c38e24bba2e9108017120911eaa",
+    "spec": {
+      "agents": 2,
+      "axis": "states",
+      "coalition": 1,
+      "family": "adversarial_trap",
+      "k": 3,
+      "operator": "F",
+      "props": 4,
+      "seed": 1,
+      "states": 100
+    },
+    "vitamin_formula": "<{1},3>Fgoal"
+  },
+  "909f1b6ee3b477d76f4644": {
+    "bridge": {
+      "action_map": {
+        "GO": "A",
+        "IDLE": "I"
+      },
+      "ap_map": {
+        "goal": "a",
+        "p1": "b",
+        "p2": "c",
+        "p3": "d"
+      },
+      "bound_equivalent_to_vitamin": false,
+      "exact_transition_preserving": true,
+      "note": "S4H uses per-agent exact guard cost; VITAMIN uses collective upper bound and mandatory fallback.",
+      "s4h_legacy_bound": 3
+    },
+    "case_id": "909f1b6ee3b477d76f4644",
+    "metadata": {
+      "action_alphabet": [
+        "IDLE",
+        "GO"
+      ],
+      "agents": 2,
+      "family": "label_patterns",
+      "guaranteed_minimum_cost": null,
+      "joint_profiles": 24,
+      "labeling_classes": 6,
+      "notes": "Fixed AP count in state sweeps; labeling-class count is reported separately. No minimal-cost theorem claimed.",
+      "propositions": 4,
+      "query_scope": "all_states",
+      "seed": 1,
+      "states": 6
+    },
+    "model_sha256": "163cac1db86e5f507ee0322a7fe890bdcc80531c08886edc9dbd744d2d4e4267",
+    "role": "diagnostic_stress",
+    "s4h_formula": "<{1},3>Fa",
+    "s4h_model_sha256": "b8993f177f405e2898598b23ac2585644ca31ce1a5fe5b2252ba51b82fd4352e",
+    "spec": {
+      "agents": 2,
+      "axis": "states",
+      "coalition": 1,
+      "family": "label_patterns",
+      "k": 3,
+      "operator": "F",
+      "props": 4,
+      "seed": 1,
+      "states": 6
+    },
+    "vitamin_formula": "<{1},3>Fgoal"
+  },
+  "91d964f698a501cf14a372": {
+    "bridge": {
+      "action_map": {
+        "GO": "A",
+        "IDLE": "I"
+      },
+      "ap_map": {
+        "goal": "a",
+        "p1": "b",
+        "p2": "c",
+        "p3": "d"
+      },
+      "bound_equivalent_to_vitamin": false,
+      "exact_transition_preserving": true,
+      "note": "S4H uses per-agent exact guard cost; VITAMIN uses collective upper bound and mandatory fallback.",
+      "s4h_legacy_bound": 3
+    },
+    "case_id": "91d964f698a501cf14a372",
+    "metadata": {
+      "action_alphabet": [
+        "IDLE",
+        "GO"
+      ],
+      "agents": 2,
+      "family": "adversarial_trap",
+      "guaranteed_minimum_cost": null,
+      "joint_profiles": 16,
+      "labeling_classes": 4,
+      "notes": "Other coalition agents except agent 1 are redundant; the final agent can veto. Disable ATL filtering to study failed-candidate reuse.",
+      "propositions": 4,
+      "query_scope": "all_states",
+      "seed": 1,
+      "states": 4
+    },
+    "model_sha256": "912c73dbd7b2836af0a2b80350befea2e9922bef03570eef727c8f080ac48dcd",
+    "role": "diagnostic_stress",
+    "s4h_formula": "<{1},3>Fa",
+    "s4h_model_sha256": "31ac8840fd6647f3585391225608e426ac5a5e4d310a6b280a723c5ba085e6aa",
+    "spec": {
+      "agents": 2,
+      "axis": "states",
+      "coalition": 1,
+      "family": "adversarial_trap",
+      "k": 3,
+      "operator": "F",
+      "props": 4,
+      "seed": 1,
+      "states": 4
+    },
+    "vitamin_formula": "<{1},3>Fgoal"
+  },
+  "9f8265c023098e2d72fbab": {
+    "bridge": {
+      "action_map": {
+        "GO": "A",
+        "IDLE": "I"
+      },
+      "ap_map": {
+        "goal": "a",
+        "p1": "b",
+        "p2": "c",
+        "p3": "d"
+      },
+      "bound_equivalent_to_vitamin": false,
+      "exact_transition_preserving": true,
+      "note": "S4H uses per-agent exact guard cost; VITAMIN uses collective upper bound and mandatory fallback.",
+      "s4h_legacy_bound": 3
+    },
+    "case_id": "9f8265c023098e2d72fbab",
+    "metadata": {
+      "action_alphabet": [
+        "IDLE",
+        "GO"
+      ],
+      "agents": 2,
+      "family": "easy_positive",
+      "guaranteed_minimum_cost": null,
+      "joint_profiles": 40,
+      "labeling_classes": 9,
+      "notes": "Large k can be solved by a low-cost constant witness; a control, not high-k hardness evidence.",
+      "propositions": 4,
+      "query_scope": "all_states",
+      "seed": 1,
+      "states": 10
+    },
+    "model_sha256": "5e6baedfc022fe862e2da0edb59b0790ae7509271fadcb25004a9ef63d9194d8",
+    "role": "diagnostic_stress",
+    "s4h_formula": "<{1},3>Fa",
+    "s4h_model_sha256": "482de7dc520b24e95fb38b93a1bdd43e21c85a4b24a7b6890d2109415d4af10a",
+    "spec": {
+      "agents": 2,
+      "axis": "states",
+      "coalition": 1,
+      "family": "easy_positive",
+      "k": 3,
+      "operator": "F",
+      "props": 4,
+      "seed": 1,
+      "states": 10
+    },
+    "vitamin_formula": "<{1},3>Fgoal"
+  },
+  "a365273100aed6c0068e97": {
+    "bridge": {
+      "action_map": {
+        "GO": "A",
+        "IDLE": "I"
+      },
+      "ap_map": {
+        "goal": "a",
+        "p1": "b",
+        "p2": "c",
+        "p3": "d"
+      },
+      "bound_equivalent_to_vitamin": false,
+      "exact_transition_preserving": true,
+      "note": "S4H uses per-agent exact guard cost; VITAMIN uses collective upper bound and mandatory fallback.",
+      "s4h_legacy_bound": 3
+    },
+    "case_id": "a365273100aed6c0068e97",
+    "metadata": {
+      "action_alphabet": [
+        "IDLE",
+        "GO"
+      ],
+      "agents": 2,
+      "family": "easy_positive",
+      "guaranteed_minimum_cost": null,
+      "joint_profiles": 400,
+      "labeling_classes": 9,
+      "notes": "Large k can be solved by a low-cost constant witness; a control, not high-k hardness evidence.",
+      "propositions": 4,
+      "query_scope": "all_states",
+      "seed": 1,
+      "states": 100
+    },
+    "model_sha256": "1a6f733e051b1f654fce6d44c6c77cccdb6f4eea5a49de449c75bffeb8d4c379",
+    "role": "diagnostic_stress",
+    "s4h_formula": "<{1},3>Fa",
+    "s4h_model_sha256": "479966c2e33a7375cce95e1e30654e8c0c9d8077214c572858409e73a87caaf9",
+    "spec": {
+      "agents": 2,
+      "axis": "states",
+      "coalition": 1,
+      "family": "easy_positive",
+      "k": 3,
+      "operator": "F",
+      "props": 4,
+      "seed": 1,
+      "states": 100
+    },
+    "vitamin_formula": "<{1},3>Fgoal"
+  },
+  "afab196ed30365262a4e22": {
+    "bridge": {
+      "action_map": {
+        "GO": "A",
+        "IDLE": "I"
+      },
+      "ap_map": {
+        "goal": "a",
+        "p1": "b",
+        "p2": "c",
+        "p3": "d"
+      },
+      "bound_equivalent_to_vitamin": false,
+      "exact_transition_preserving": true,
+      "note": "S4H uses per-agent exact guard cost; VITAMIN uses collective upper bound and mandatory fallback.",
+      "s4h_legacy_bound": 3
+    },
+    "case_id": "afab196ed30365262a4e22",
+    "metadata": {
+      "action_alphabet": [
+        "IDLE",
+        "GO"
+      ],
+      "agents": 2,
+      "family": "label_patterns",
+      "guaranteed_minimum_cost": null,
+      "joint_profiles": 400,
+      "labeling_classes": 9,
+      "notes": "Fixed AP count in state sweeps; labeling-class count is reported separately. No minimal-cost theorem claimed.",
+      "propositions": 4,
+      "query_scope": "all_states",
+      "seed": 1,
+      "states": 100
+    },
+    "model_sha256": "a8cf8349fa20f81b0bc4d7504fc98c4141686bcc84315633d5ca0667b6a98fc6",
+    "role": "diagnostic_stress",
+    "s4h_formula": "<{1},3>Fa",
+    "s4h_model_sha256": "4afe29950b369e914691e780ae835e17a9a158b0a770e1e3a2313eede30c2b66",
+    "spec": {
+      "agents": 2,
+      "axis": "states",
+      "coalition": 1,
+      "family": "label_patterns",
+      "k": 3,
+      "operator": "F",
+      "props": 4,
+      "seed": 1,
+      "states": 100
+    },
+    "vitamin_formula": "<{1},3>Fgoal"
+  },
+  "b3a6108fc3a0d5819846a7": {
+    "bridge": {
+      "action_map": {
+        "GO": "A",
+        "IDLE": "I"
+      },
+      "ap_map": {
+        "goal": "a",
+        "p1": "b",
+        "p2": "c",
+        "p3": "d"
+      },
+      "bound_equivalent_to_vitamin": false,
+      "exact_transition_preserving": true,
+      "note": "S4H uses per-agent exact guard cost; VITAMIN uses collective upper bound and mandatory fallback.",
+      "s4h_legacy_bound": 3
+    },
+    "case_id": "b3a6108fc3a0d5819846a7",
+    "metadata": {
+      "action_alphabet": [
+        "IDLE",
+        "GO"
+      ],
+      "agents": 2,
+      "family": "all_goal",
+      "guaranteed_minimum_cost": null,
+      "joint_profiles": 24,
+      "labeling_classes": 6,
+      "notes": "Trivial positive agreement control; not a hard search instance.",
+      "propositions": 4,
+      "query_scope": "all_states",
+      "seed": 1,
+      "states": 6
+    },
+    "model_sha256": "d63c9d575b13833057d034081a96f32ce29f8f71a3a3d8192af07834a3f2f8e6",
+    "role": "trivial_agreement_control",
+    "s4h_formula": "<{1},3>Fa",
+    "s4h_model_sha256": "6d9b798d1ae1abdf1e3d46067cd56a928bf700153198b102c44ff52400a4d2f0",
+    "spec": {
+      "agents": 2,
+      "axis": "states",
+      "coalition": 1,
+      "family": "all_goal",
+      "k": 3,
+      "operator": "F",
+      "props": 4,
+      "seed": 1,
+      "states": 6
+    },
+    "vitamin_formula": "<{1},3>Fgoal"
+  },
+  "b77e40099d9572068aed5b": {
+    "bridge": {
+      "action_map": {
+        "GO": "A",
+        "IDLE": "I"
+      },
+      "ap_map": {
+        "goal": "a",
+        "p1": "b",
+        "p2": "c",
+        "p3": "d"
+      },
+      "bound_equivalent_to_vitamin": false,
+      "exact_transition_preserving": true,
+      "note": "S4H uses per-agent exact guard cost; VITAMIN uses collective upper bound and mandatory fallback.",
+      "s4h_legacy_bound": 3
+    },
+    "case_id": "b77e40099d9572068aed5b",
+    "metadata": {
+      "action_alphabet": [
+        "IDLE",
+        "GO"
+      ],
+      "agents": 2,
+      "family": "unavoidable_goal",
+      "guaranteed_minimum_cost": null,
+      "joint_profiles": 24,
+      "labeling_classes": 6,
+      "notes": "Trivial positive agreement control; not a hard search instance.",
+      "propositions": 4,
+      "query_scope": "all_states",
+      "seed": 1,
+      "states": 6
+    },
+    "model_sha256": "38202b873b88c109f0a841adf5cf42aa37d4e64c6ddd0284a8dbb29e5e96b143",
+    "role": "trivial_agreement_control",
+    "s4h_formula": "<{1},3>Fa",
+    "s4h_model_sha256": "f591a61195779253929f9cf60bce569f2b165a7b3a1e56678839e48e895d7567",
+    "spec": {
+      "agents": 2,
+      "axis": "states",
+      "coalition": 1,
+      "family": "unavoidable_goal",
+      "k": 3,
+      "operator": "F",
+      "props": 4,
+      "seed": 1,
+      "states": 6
+    },
+    "vitamin_formula": "<{1},3>Fgoal"
+  },
+  "bbdf75eb42d2c637adf12a": {
+    "bridge": {
+      "action_map": {
+        "GO": "A",
+        "IDLE": "I"
+      },
+      "ap_map": {
+        "goal": "a",
+        "p1": "b",
+        "p2": "c",
+        "p3": "d"
+      },
+      "bound_equivalent_to_vitamin": false,
+      "exact_transition_preserving": true,
+      "note": "S4H uses per-agent exact guard cost; VITAMIN uses collective upper bound and mandatory fallback.",
+      "s4h_legacy_bound": 3
+    },
+    "case_id": "bbdf75eb42d2c637adf12a",
+    "metadata": {
+      "action_alphabet": [
+        "IDLE",
+        "GO"
+      ],
+      "agents": 2,
+      "family": "easy_positive",
+      "guaranteed_minimum_cost": null,
+      "joint_profiles": 80,
+      "labeling_classes": 9,
+      "notes": "Large k can be solved by a low-cost constant witness; a control, not high-k hardness evidence.",
+      "propositions": 4,
+      "query_scope": "all_states",
+      "seed": 1,
+      "states": 20
+    },
+    "model_sha256": "c05577fbec480c6011a75c222d579a023c448f8088c0c7dc68fe0143f74ccf00",
+    "role": "diagnostic_stress",
+    "s4h_formula": "<{1},3>Fa",
+    "s4h_model_sha256": "ae5cb9b4766692e51ca6fcf4e9fe3c1a13861cc3d9d190a4c3e0219185ddc4ab",
+    "spec": {
+      "agents": 2,
+      "axis": "states",
+      "coalition": 1,
+      "family": "easy_positive",
+      "k": 3,
+      "operator": "F",
+      "props": 4,
+      "seed": 1,
+      "states": 20
+    },
+    "vitamin_formula": "<{1},3>Fgoal"
+  },
+  "c3c690922ce61cc69ea29b": {
+    "bridge": {
+      "action_map": {
+        "GO": "A",
+        "IDLE": "I"
+      },
+      "ap_map": {
+        "goal": "a",
+        "p1": "b",
+        "p2": "c",
+        "p3": "d"
+      },
+      "bound_equivalent_to_vitamin": false,
+      "exact_transition_preserving": true,
+      "note": "S4H uses per-agent exact guard cost; VITAMIN uses collective upper bound and mandatory fallback.",
+      "s4h_legacy_bound": 3
+    },
+    "case_id": "c3c690922ce61cc69ea29b",
+    "metadata": {
+      "action_alphabet": [
+        "IDLE",
+        "GO"
+      ],
+      "agents": 2,
+      "family": "all_goal",
+      "guaranteed_minimum_cost": null,
+      "joint_profiles": 80,
+      "labeling_classes": 9,
+      "notes": "Trivial positive agreement control; not a hard search instance.",
+      "propositions": 4,
+      "query_scope": "all_states",
+      "seed": 1,
+      "states": 20
+    },
+    "model_sha256": "2c9b73b7dc6c65cd9d92d1bde58f757e0c889091272ddadc6058c27c200a7c51",
+    "role": "trivial_agreement_control",
+    "s4h_formula": "<{1},3>Fa",
+    "s4h_model_sha256": "0ff398a828c221af087d570f1521d5b4beeb216a5f0062f60d6d226ca55c9c3d",
+    "spec": {
+      "agents": 2,
+      "axis": "states",
+      "coalition": 1,
+      "family": "all_goal",
+      "k": 3,
+      "operator": "F",
+      "props": 4,
+      "seed": 1,
+      "states": 20
+    },
+    "vitamin_formula": "<{1},3>Fgoal"
+  },
+  "df7eef9236fd0183fd9ef2": {
+    "bridge": {
+      "action_map": {
+        "GO": "A",
+        "IDLE": "I"
+      },
+      "ap_map": {
+        "goal": "a",
+        "p1": "b",
+        "p2": "c",
+        "p3": "d"
+      },
+      "bound_equivalent_to_vitamin": false,
+      "exact_transition_preserving": true,
+      "note": "S4H uses per-agent exact guard cost; VITAMIN uses collective upper bound and mandatory fallback.",
+      "s4h_legacy_bound": 3
+    },
+    "case_id": "df7eef9236fd0183fd9ef2",
+    "metadata": {
+      "action_alphabet": [
+        "IDLE",
+        "GO"
+      ],
+      "agents": 2,
+      "family": "label_patterns",
+      "guaranteed_minimum_cost": null,
+      "joint_profiles": 80,
+      "labeling_classes": 9,
+      "notes": "Fixed AP count in state sweeps; labeling-class count is reported separately. No minimal-cost theorem claimed.",
+      "propositions": 4,
+      "query_scope": "all_states",
+      "seed": 1,
+      "states": 20
+    },
+    "model_sha256": "59b572277be42c6e0baeb6c78650474bd6c744a61a5308472e0b9d6b18c0f903",
+    "role": "diagnostic_stress",
+    "s4h_formula": "<{1},3>Fa",
+    "s4h_model_sha256": "c6f64f7e012538274be77aec5208b8736284f5ac658143c8124fb897e38736aa",
+    "spec": {
+      "agents": 2,
+      "axis": "states",
+      "coalition": 1,
+      "family": "label_patterns",
+      "k": 3,
+      "operator": "F",
+      "props": 4,
+      "seed": 1,
+      "states": 20
+    },
+    "vitamin_formula": "<{1},3>Fgoal"
+  },
+  "dfca1aac40d6c988db3dbf": {
+    "bridge": {
+      "action_map": {
+        "GO": "A",
+        "IDLE": "I"
+      },
+      "ap_map": {
+        "goal": "a",
+        "p1": "b",
+        "p2": "c",
+        "p3": "d"
+      },
+      "bound_equivalent_to_vitamin": false,
+      "exact_transition_preserving": true,
+      "note": "S4H uses per-agent exact guard cost; VITAMIN uses collective upper bound and mandatory fallback.",
+      "s4h_legacy_bound": 3
+    },
+    "case_id": "dfca1aac40d6c988db3dbf",
+    "metadata": {
+      "action_alphabet": [
+        "IDLE",
+        "GO"
+      ],
+      "agents": 2,
+      "family": "easy_positive",
+      "guaranteed_minimum_cost": null,
+      "joint_profiles": 200,
+      "labeling_classes": 9,
+      "notes": "Large k can be solved by a low-cost constant witness; a control, not high-k hardness evidence.",
+      "propositions": 4,
+      "query_scope": "all_states",
+      "seed": 1,
+      "states": 50
+    },
+    "model_sha256": "3bcec01a88efccdc512ae9651f275d85cd23f945ae504eb043b7fd14ecc3ea78",
+    "role": "diagnostic_stress",
+    "s4h_formula": "<{1},3>Fa",
+    "s4h_model_sha256": "5d8724fd608157d29f9aada416d2b607d561cc9c3c6e9831a50c5c4a952dd2dd",
+    "spec": {
+      "agents": 2,
+      "axis": "states",
+      "coalition": 1,
+      "family": "easy_positive",
+      "k": 3,
+      "operator": "F",
+      "props": 4,
+      "seed": 1,
+      "states": 50
+    },
+    "vitamin_formula": "<{1},3>Fgoal"
+  },
+  "eb78f85ba2acedb1940c08": {
+    "bridge": {
+      "action_map": {
+        "GO": "A",
+        "IDLE": "I"
+      },
+      "ap_map": {
+        "goal": "a",
+        "p1": "b",
+        "p2": "c",
+        "p3": "d"
+      },
+      "bound_equivalent_to_vitamin": false,
+      "exact_transition_preserving": true,
+      "note": "S4H uses per-agent exact guard cost; VITAMIN uses collective upper bound and mandatory fallback.",
+      "s4h_legacy_bound": 3
+    },
+    "case_id": "eb78f85ba2acedb1940c08",
+    "metadata": {
+      "action_alphabet": [
+        "IDLE",
+        "GO"
+      ],
+      "agents": 2,
+      "family": "unavoidable_goal",
+      "guaranteed_minimum_cost": null,
+      "joint_profiles": 400,
+      "labeling_classes": 9,
+      "notes": "Trivial positive agreement control; not a hard search instance.",
+      "propositions": 4,
+      "query_scope": "all_states",
+      "seed": 1,
+      "states": 100
+    },
+    "model_sha256": "398171aa2a9964ac8c6c8e46a76ac2c80356f5a93067d5b6b18a84633b7100c1",
+    "role": "trivial_agreement_control",
+    "s4h_formula": "<{1},3>Fa",
+    "s4h_model_sha256": "55423ae80c1a4263a0d3c3559a17c4c50fbf18fe846dfd6178668057300276fc",
+    "spec": {
+      "agents": 2,
+      "axis": "states",
+      "coalition": 1,
+      "family": "unavoidable_goal",
+      "k": 3,
+      "operator": "F",
+      "props": 4,
+      "seed": 1,
+      "states": 100
+    },
+    "vitamin_formula": "<{1},3>Fgoal"
+  },
+  "effe2896e9037472eebadd": {
+    "bridge": {
+      "action_map": {
+        "GO": "A",
+        "IDLE": "I"
+      },
+      "ap_map": {
+        "goal": "a",
+        "p1": "b",
+        "p2": "c",
+        "p3": "d"
+      },
+      "bound_equivalent_to_vitamin": false,
+      "exact_transition_preserving": true,
+      "note": "S4H uses per-agent exact guard cost; VITAMIN uses collective upper bound and mandatory fallback.",
+      "s4h_legacy_bound": 3
+    },
+    "case_id": "effe2896e9037472eebadd",
+    "metadata": {
+      "action_alphabet": [
+        "IDLE",
+        "GO"
+      ],
+      "agents": 2,
+      "family": "unavoidable_goal",
+      "guaranteed_minimum_cost": null,
+      "joint_profiles": 80,
+      "labeling_classes": 9,
+      "notes": "Trivial positive agreement control; not a hard search instance.",
+      "propositions": 4,
+      "query_scope": "all_states",
+      "seed": 1,
+      "states": 20
+    },
+    "model_sha256": "375166cf5e22d3664066b1c854df9a37a9a1fb1e4f70082ac86d1680bc62c120",
+    "role": "trivial_agreement_control",
+    "s4h_formula": "<{1},3>Fa",
+    "s4h_model_sha256": "304150d7a5d9e6154db4e761bc3544cc61067c9919e2001f8d92b72b9b8bbfa7",
+    "spec": {
+      "agents": 2,
+      "axis": "states",
+      "coalition": 1,
+      "family": "unavoidable_goal",
+      "k": 3,
+      "operator": "F",
+      "props": 4,
+      "seed": 1,
+      "states": 20
+    },
+    "vitamin_formula": "<{1},3>Fgoal"
+  },
+  "ff39d9564ceac994ef9e18": {
+    "bridge": {
+      "action_map": {
+        "GO": "A",
+        "IDLE": "I"
+      },
+      "ap_map": {
+        "goal": "a",
+        "p1": "b",
+        "p2": "c",
+        "p3": "d"
+      },
+      "bound_equivalent_to_vitamin": false,
+      "exact_transition_preserving": true,
+      "note": "S4H uses per-agent exact guard cost; VITAMIN uses collective upper bound and mandatory fallback.",
+      "s4h_legacy_bound": 3
+    },
+    "case_id": "ff39d9564ceac994ef9e18",
+    "metadata": {
+      "action_alphabet": [
+        "IDLE",
+        "GO"
+      ],
+      "agents": 2,
+      "family": "label_patterns",
+      "guaranteed_minimum_cost": null,
+      "joint_profiles": 16,
+      "labeling_classes": 4,
+      "notes": "Fixed AP count in state sweeps; labeling-class count is reported separately. No minimal-cost theorem claimed.",
+      "propositions": 4,
+      "query_scope": "all_states",
+      "seed": 1,
+      "states": 4
+    },
+    "model_sha256": "7d762c494db235bdb30099abe5d6d19be33e3aaed662a1b829748937682ff84e",
+    "role": "diagnostic_stress",
+    "s4h_formula": "<{1},3>Fa",
+    "s4h_model_sha256": "414a6719d38e01bb89bf1c08833f12705c307473d8f569b2c20a7b35e1d806d3",
+    "spec": {
+      "agents": 2,
+      "axis": "states",
+      "coalition": 1,
+      "family": "label_patterns",
+      "k": 3,
+      "operator": "F",
+      "props": 4,
+      "seed": 1,
+      "states": 4
+    },
+    "vitamin_formula": "<{1},3>Fgoal"
+  }
+}

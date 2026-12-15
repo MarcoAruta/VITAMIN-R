@@ -1,0 +1,96 @@
+[
+  {
+    "id": "easy_positive",
+    "model": "easy_positive.txt",
+    "formula": "<{1,2},3>F goal",
+    "metadata": {
+      "family": "easy_positive",
+      "states": 4,
+      "propositions": 2,
+      "agents": 3,
+      "seed": 0,
+      "labeling_classes": 3,
+      "joint_profiles": 32,
+      "action_alphabet": [
+        "IDLE",
+        "GO"
+      ],
+      "query_scope": "all_states",
+      "guaranteed_minimum_cost": null,
+      "notes": "Large k can be solved by a low-cost constant witness; a control, not high-k hardness evidence."
+    },
+    "family": "easy_positive"
+  },
+  {
+    "id": "adversarial_trap",
+    "model": "adversarial_trap.txt",
+    "formula": "<{1,2},3>F goal",
+    "metadata": {
+      "family": "adversarial_trap",
+      "states": 4,
+      "propositions": 2,
+      "agents": 3,
+      "seed": 0,
+      "labeling_classes": 3,
+      "joint_profiles": 32,
+      "action_alphabet": [
+        "IDLE",
+        "GO"
+      ],
+      "query_scope": "all_states",
+      "guaranteed_minimum_cost": null,
+      "notes": "Other coalition agents except agent 1 are redundant; the final agent can veto. Disable ATL filtering to study failed-candidate reuse."
+    },
+    "family": "adversarial_trap"
+  },
+  {
+    "id": "history_alias",
+    "model": "history_alias.txt",
+    "formula": "<{1,2},3>F goal",
+    "metadata": {
+      "family": "history_alias",
+      "states": 4,
+      "propositions": 2,
+      "agents": 3,
+      "seed": 0,
+      "labeling_classes": 2,
+      "joint_profiles": 32,
+      "action_alphabet": [
+        "IDLE",
+        "GO"
+      ],
+      "query_scope": "all_states",
+      "guaranteed_minimum_cost": null,
+      "recall_witness_extra_cost_upper_bound": 1,
+      "required_action_word": [
+        "GO",
+        "IDLE"
+      ],
+      "memoryless_initial_impossible": true,
+      "notes": "All non-goal observations coincide. Alternating finite action word needs recall; no minimum recall-cost claim."
+    },
+    "family": "history_alias"
+  },
+  {
+    "id": "joint_coordination",
+    "model": "joint_coordination.txt",
+    "formula": "<{1,2},3>F goal",
+    "metadata": {
+      "family": "joint_coordination",
+      "states": 4,
+      "propositions": 2,
+      "agents": 3,
+      "seed": 0,
+      "labeling_classes": 3,
+      "joint_profiles": 32,
+      "action_alphabet": [
+        "IDLE",
+        "GO"
+      ],
+      "query_scope": "all_states",
+      "guaranteed_minimum_cost": null,
+      "notes": "First min(3,n) agents must choose GO together; coalition sweeps intentionally change strategic ability."
+    },
+    "family": "joint_coordination"
+  }
+]

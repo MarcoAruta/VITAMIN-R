@@ -1,0 +1,113 @@
+{
+  "total_records": 1458,
+  "results_per_engine": {
+    "s4h": 486,
+    "vitamin_baseline": 486,
+    "vitamin_full": 486
+  },
+  "status_by_engine": {
+    "s4h": {
+      "ERROR": 486
+    },
+    "vitamin_baseline": {
+      "VERIFIED_FALSE": 146,
+      "VERIFIED_TRUE": 325,
+      "UNKNOWN_TIMEOUT": 15
+    },
+    "vitamin_full": {
+      "VERIFIED_FALSE": 146,
+      "VERIFIED_TRUE": 325,
+      "UNKNOWN_TIMEOUT": 15
+    }
+  },
+  "s4h_error": {
+    "No module named 'pkg_resources'": 486
+  },
+  "input_zip_sha256": "694ad462d37525202d4c2c2380734cbdb0b6c8b060ad4042381d0504b92bd0fc",
+  "params": {
+    "smoke": {
+      "atl_prefilter": true,
+      "cases": null,
+      "engines": [
+        "s4h",
+        "vitamin_baseline",
+        "vitamin_full"
+      ],
+      "memory_mb": 4096,
+      "preset": "smoke",
+      "repeat": 1,
+      "seed": 2027,
+      "timeout": 10.0
+    },
+    "pilot": {
+      "atl_prefilter": true,
+      "cases": null,
+      "engines": [
+        "s4h",
+        "vitamin_baseline",
+        "vitamin_full"
+      ],
+      "memory_mb": 4096,
+      "preset": "pilot",
+      "repeat": 3,
+      "seed": 2027,
+      "timeout": 90.0
+    },
+    "states": {
+      "atl_prefilter": true,
+      "cases": null,
+      "engines": [
+        "s4h",
+        "vitamin_baseline",
+        "vitamin_full"
+      ],
+      "memory_mb": 4096,
+      "preset": "states",
+      "repeat": 3,
+      "seed": 2027,
+      "timeout": 90.0
+    },
+    "agents": {
+      "atl_prefilter": true,
+      "cases": null,
+      "engines": [
+        "s4h",
+        "vitamin_baseline",
+        "vitamin_full"
+      ],
+      "memory_mb": 4096,
+      "preset": "agents",
+      "repeat": 3,
+      "seed": 2027,
+      "timeout": 90.0
+    },
+    "props": {
+      "atl_prefilter": true,
+      "cases": null,
+      "engines": [
+        "s4h",
+        "vitamin_baseline",
+        "vitamin_full"
+      ],
+      "memory_mb": 4096,
+      "preset": "props",
+      "repeat": 3,
+      "seed": 2027,
+      "timeout": 90.0
+    },
+    "k": {
+      "atl_prefilter": true,
+      "cases": null,
+      "engines": [
+        "s4h",
+        "vitamin_baseline",
+        "vitamin_full"
+      ],
+      "memory_mb": 4096,
+      "preset": "k",
+      "repeat": 3,
+      "seed": 2027,
+      "timeout": 90.0
+    }
+  }
+}

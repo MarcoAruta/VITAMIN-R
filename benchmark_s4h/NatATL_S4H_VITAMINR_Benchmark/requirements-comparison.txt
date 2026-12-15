@@ -1,0 +1,8 @@
+# pkg_resources compatibility for binarytree and legacy S4H on recent Python
+setuptools==80.9.0
+# Python 3.12, Windows or Linux
+# Editable install of ./vitamin_r supplies numpy, ply, and pydantic.
+binarytree==6.5.1
+graphviz==0.20.1
+psutil>=5.9
+matplotlib>=3.7

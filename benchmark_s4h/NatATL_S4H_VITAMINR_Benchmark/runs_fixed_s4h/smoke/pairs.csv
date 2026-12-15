@@ -1,0 +1,7 @@
+case_id,repetition,family,role,s4h_status,s4h_wall_seconds,s4h_satisfiability,vitamin_baseline_status,vitamin_baseline_wall_seconds,vitamin_baseline_satisfiability,vitamin_full_status,vitamin_full_wall_seconds,vitamin_full_satisfiability,s4h_and_full_positive,legacy_disagrees_with_vitamin,vitamin_definitive_disagreement,s4h_over_full_speedup
+4da3b87e7a3130efc9a428,0,unavoidable_goal,trivial_agreement_control,LEGACY_REPORTED_TRUE,0.576112,True,,,,,,,False,False,False,
+50c05228fa08bf962a51e6,0,adversarial_trap,diagnostic_stress,LEGACY_PREFILTER_REJECTED,0.522814,,,,,,,,False,False,False,
+7058c175e1cc38b86d002b,0,easy_positive,diagnostic_stress,LEGACY_EXHAUSTED_NO_WITNESS_UNCERTIFIED,0.770614,,,,,,,,False,False,False,
+92e662c47f4eb620261fd6,0,all_goal,trivial_agreement_control,LEGACY_REPORTED_TRUE,1.091652,True,,,,,,,False,False,False,
+e942a4ddfe02cefd3da36b,0,unreachable_padding,diagnostic_stress,LEGACY_EXHAUSTED_NO_WITNESS_UNCERTIFIED,0.596909,,,,,,,,False,False,False,
+fc4cf1bcd840270cc5eb79,0,history_alias,diagnostic_stress,LEGACY_EXHAUSTED_NO_WITNESS_UNCERTIFIED,0.603377,,,,,,,,False,False,False,

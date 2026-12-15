@@ -1,0 +1,15 @@
+% Camera-ready black/white TikZ version of the supplied 3-state AFp example.
+% Include directly within the paper's figure environment.
+\begin{tikzpicture}[>=stealth,baseline,scale=.83,
+  state/.style={circle,draw=black!70,fill=black!3,minimum size=8mm,inner sep=0pt,thick},
+  trans/.style={->,thick,draw=black!75}]
+  \node[state] (s0) at (0,0) {$s_0$};
+  \node[state] (s1) at (1.6,0) {$s_1$};
+  \node[state] (s2) at (3.2,0) {$s_2$};
+  \draw[trans] (s0) -- (s1);
+  \draw[trans] (s1) -- (s2);
+  \draw[trans] (s2) edge[loop above,min distance=11mm,in=45,out=135] (s2);
+  \node[below=4.5mm of s0] {$\neg p$};
+  \node[below=4.5mm of s1] {$\neg p$};
+  \node[below=4.5mm of s2] {$\neg p$};
+\end{tikzpicture}

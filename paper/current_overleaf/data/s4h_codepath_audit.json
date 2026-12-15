@@ -1,0 +1,25 @@
+{
+  "fixed_random_seed": 1,
+  "atomic_propositions": 8,
+  "coalition_agents": 2,
+  "actions_per_agent": 2,
+  "k": 4,
+  "S4H_intermediate_list_counts": {
+    "actions_agent1": {
+      "guarded_action_pairs": 636,
+      "per_action": {
+        "A": 318,
+        "I": 318
+      },
+      "materialized_two_rule_combinations_before_cost": 101124
+    },
+    "actions_agent2": {
+      "guarded_action_pairs": 636,
+      "per_action": {
+        "A": 318,
+        "I": 318
+      },
+      "materialized_two_rule_combinations_before_cost": 101124
+    }
+  }
+}

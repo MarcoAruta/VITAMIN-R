@@ -1,0 +1,35 @@
+PASS: 30 record timestamps unchanged on resume.
+Prepared 30 isolated runs. Source SHA256: 05162593a42af601c6f3510dabab76d8ba03c1f2d4ab26987d382586fb866562
+[1/30] recall full adversarial_trap VERIFIED_FALSE wall=1.038s
+[2/30] memoryless full adversarial_trap VERIFIED_FALSE wall=0.786s
+[3/30] memoryless baseline adversarial_trap VERIFIED_FALSE wall=0.727s
+[4/30] recall cache history_alias VERIFIED_TRUE wall=0.811s
+[5/30] memoryless cex history_alias VERIFIED_FALSE wall=0.746s
+[6/30] recall cache easy_positive VERIFIED_TRUE wall=0.883s
+[7/30] recall baseline easy_positive VERIFIED_TRUE wall=0.728s
+[8/30] memoryless cex adversarial_trap VERIFIED_FALSE wall=0.686s
+[9/30] memoryless cache adversarial_trap VERIFIED_FALSE wall=0.763s
+[10/30] recall baseline adversarial_trap VERIFIED_FALSE wall=0.748s
+[11/30] recall full easy_positive VERIFIED_TRUE wall=0.706s
+[12/30] recall baseline history_alias VERIFIED_TRUE wall=0.683s
+[13/30] recall full history_alias VERIFIED_TRUE wall=0.681s
+[14/30] memoryless cache history_alias VERIFIED_FALSE wall=0.724s
+[15/30] recall cache adversarial_trap VERIFIED_FALSE wall=0.826s
+[16/30] recall cex history_alias VERIFIED_TRUE wall=0.704s
+[17/30] memoryless cache easy_positive VERIFIED_TRUE wall=0.788s
+[18/30] memoryless combined adversarial_trap VERIFIED_FALSE wall=0.786s
+[19/30] recall combined adversarial_trap VERIFIED_FALSE wall=0.723s
+[20/30] memoryless cex easy_positive VERIFIED_TRUE wall=0.892s
+[21/30] recall cex adversarial_trap VERIFIED_FALSE wall=0.806s
+[22/30] recall combined history_alias VERIFIED_TRUE wall=0.724s
+[23/30] memoryless full easy_positive VERIFIED_TRUE wall=0.725s
+[24/30] memoryless full history_alias VERIFIED_FALSE wall=0.703s
+[25/30] recall cex easy_positive VERIFIED_TRUE wall=0.765s
+[26/30] recall combined easy_positive VERIFIED_TRUE wall=0.701s
+[27/30] memoryless combined history_alias VERIFIED_FALSE wall=0.683s
+[28/30] memoryless baseline easy_positive VERIFIED_TRUE wall=0.807s
+[29/30] memoryless combined easy_positive VERIFIED_TRUE wall=0.662s
+[30/30] memoryless baseline history_alias VERIFIED_FALSE wall=0.710s
+Results: /mnt/data/vitamin_release_smoke/results.csv; summary: /mnt/data/vitamin_release_smoke/summary.md
+PASS: changed timeout rejected.
+ERROR: Code, inputs, options, plan or environment changed; choose a NEW output directory

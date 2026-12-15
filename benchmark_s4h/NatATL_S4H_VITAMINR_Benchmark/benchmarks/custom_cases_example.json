@@ -1,0 +1,5 @@
+[
+  {"family": "unavoidable_goal", "states": 10, "agents": 2, "props": 8, "k": 3, "seed": 0, "coalition": 1, "operator": "X", "axis": "custom"},
+  {"family": "easy_positive", "states": 10, "agents": 2, "props": 8, "k": 4, "seed": 0, "coalition": 1, "operator": "F", "axis": "custom"},
+  {"family": "history_alias", "states": 10, "agents": 3, "props": 8, "k": 4, "seed": 0, "coalition": 1, "operator": "F", "axis": "custom"}
+]

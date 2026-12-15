@@ -1,0 +1,21 @@
+{
+  "extension": "Explain Verdict / VITAMIN-R Strategy Lab",
+  "date": "2026-11-16",
+  "base": "VITAMIN_R_Strategy_Lab_AAMAS_PyCharm.zip",
+  "backend_modified": false,
+  "new_dependencies": false,
+  "optional_model_provider": "local Ollama",
+  "checks": "17 Python unit/HTTP tests; JS syntax; Chromium UI fixture visual review",
+  "limitations": "Backend solver not re-executed in this container (PLY unavailable); HTTP tests use mock worker output",
+  "files": {
+    "demo/natatl_counterfactual_demo.py": "40ca6efbc932429db0f5930c1d9d2f678d94923be8a5cf6817542168979e6a20",
+    "demo/natatl_lab/explain_engine.py": "2c1c3b314530704f6f57a985938d093f24af9a903d81af5e49ea62e3f63ea0b8",
+    "demo/natatl_lab/index.html": "08dcd41345fbf568ae931f361dcfb9e4e492371d72ee7756eb1440223d97a7fa",
+    "demo/natatl_lab/app.js": "e26a9a25c232ec4846c6d66b67b514a9815e0378633d07d8351c8a4272de920c",
+    "demo/natatl_lab/style.css": "5f4e2e57eff5af6019d1c20b5f776a229a0dfb5509d0d5d69d4874681c48f502",
+    "demo/natatl_lab/test_explain_engine.py": "7dad1158ae333f6a2967d598f766598f88e0c462fa348679d1d1e5fdfaa0ff0c",
+    "demo/natatl_lab/test_explain_integration.py": "676cb880617ca42316fb5967b39a7585402e173041c59e7c31fd5a636a6b2ff4",
+    "EXPLAIN_VERDICT_START_IT.md": "252b91c9a5d7ae004cf97a79ea50b5a50342b85ce5a728fb1fa67857ce31df88",
+    "demo/natatl_lab/EXPLAIN_VERDICT_ARCHITECTURE.md": "912c456581e30a384a706e549eabfe5844d56ca55a0cb7d8159f963ba3c3e96b"
+  }
+}

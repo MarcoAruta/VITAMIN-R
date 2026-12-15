@@ -1,0 +1,1 @@
+{"http_checks": 2, "baseline_full_agreement": true, "bad_content_type_rejected": true, "cross_origin_rejected": true, "browser": "Chromium offline DOM rendering of real HTTP outputs", "javascript_errors": [], "trace_count": 4}

@@ -1,0 +1,129 @@
+--- a/model_checker/algorithms/explicit/NatATL/Recall/recall_cgs_semantics.py
++++ b/model_checker/algorithms/explicit/NatATL/Recall/recall_cgs_semantics.py
+@@ -67,9 +67,7 @@
+                             f"{raw_joint!r} has {len(raw_components)} components, "
+                             f"expected {n_agents}"
+                         )
+-                elif len(raw_joint) != n_agents and not (
+-                    n_agents == 1 and raw_joint == "IDLE"
+-                ):
++                elif n_agents > 1 and len(raw_joint) != n_agents:
+                     raise ValueError(
+                         f"Invalid compact joint-action arity at {state!r}: "
+                         f"{raw_joint!r} has {len(raw_joint)} characters, "
+@@ -77,7 +75,9 @@
+                     )
+ 
+             destination = states[col_index]
+-            for joint in parse_joint_action_cell(raw_cell, n_agents):
++            for joint in parse_joint_action_cell(
++                raw_cell, n_agents, strict_arity=True
++            ):
+                 profile = tuple(joint)
+                 if len(profile) != n_agents or any(not action for action in profile):
+                     raise ValueError(f"Invalid joint action {profile!r} at {state!r}")
+--- a/model_checker/parsers/game_structures/cgs/cgs_actions.py
++++ b/model_checker/parsers/game_structures/cgs/cgs_actions.py
+@@ -134,7 +134,7 @@
+ 
+ 
+ def extract_actions_for_agents(
+-    graph: list[list], agents: list[int]
++    graph: list[list], agents: list[int], *, num_agents: int | None = None
+ ) -> dict[str, list[str]]:
+     """Return ``agent{n}`` -> action tokens from graph cells for 1-based agent ids.
+ 
+@@ -148,8 +148,13 @@
+         str(elem) for row in graph for elem in row if elem != 0 and elem != "*"
+     )
+ 
+-    # Infer number of agents from the largest agent index we care about
+-    num_agents = max(agent_indices.values()) + 1 if agent_indices else 0
++    # A coalition may omit agents. In that case its maximum index is NOT
++    # the arity of a joint action. Callers with the CGS must supply its full
++    # number of agents to distinguish legacy "AB" from a single-agent name.
++    if num_agents is None:
++        num_agents = max(agent_indices.values()) + 1 if agent_indices else 0
++    if num_agents < max(agents, default=0):
++        raise ValueError("Selected agent index exceeds total number of agents")
+ 
+     for elem_str in valid_elements:
+         if not num_agents:
+--- a/model_checker/algorithms/explicit/NatATL/Memoryless/strategies.py
++++ b/model_checker/algorithms/explicit/NatATL/Memoryless/strategies.py
+@@ -49,7 +49,9 @@
+     logger.debug("Involved agents: %s", agents)
+ 
+     cgs_actions.validate_agent_numbers(agents, cgs.get_number_of_agents())
+-    actions_per_agent = cgs_actions.extract_actions_for_agents(cgs.graph, agents)
++    actions_per_agent = cgs_actions.extract_actions_for_agents(
++        cgs.graph, agents, num_agents=cgs.get_number_of_agents()
++    )
+     logger.debug("Actions per agent: %s", actions_per_agent)
+ 
+     agent_actions = {}
+--- a/model_checker/algorithms/explicit/NatATL/Recall/strategy_initialization.py
++++ b/model_checker/algorithms/explicit/NatATL/Recall/strategy_initialization.py
+@@ -74,7 +74,8 @@
+ 
+     cgs_actions.validate_agent_numbers(agents, model_parser.get_number_of_agents())
+     actions_per_agent = cgs_actions.extract_actions_for_agents(
+-        model_parser.graph, agents
++        model_parser.graph, agents,
++        num_agents=model_parser.get_number_of_agents(),
+     )
+     logger.debug("Actions per agent: %s", actions_per_agent)
+ 
+--- a/model_checker/tests/unit/parsers/models/test_joint_action_normalization.py
++++ b/model_checker/tests/unit/parsers/models/test_joint_action_normalization.py
+@@ -4,6 +4,7 @@
+ 
+ from model_checker.parsers.game_structures.cgs.cgs_actions import (
+     build_action_list,
++    extract_actions_for_agents,
+     parse_joint_action_cell,
+ )
+ 
+@@ -64,3 +65,14 @@
+     ]
+     # VITAMIN's historical permissive behavior is intentionally unchanged.
+     assert parse_joint_action_cell("ABC", 2) == [["A", "B"]]
++
++
++@pytest.mark.unit
++def test_extract_actions_for_partial_coalition_uses_full_joint_arity():
++    """Selecting agent 1 in a 2-agent CGS must not turn AB into action AB."""
++    actions = extract_actions_for_agents([["AB,CD"]], [1], num_agents=2)
++    assert set(actions["agent1"]) == {"A", "C"}
++    nominal = extract_actions_for_agents(
++        [["MOVE_FORWARD|BLOCK_PATH,IDLE|IDLE"]], [1], num_agents=2
++    )
++    assert set(nominal["agent1"]) == {"MOVE_FORWARD", "IDLE"}
+--- a/model_checker/tests/integration/algorithms/natatl/recall/test_correctness.py
++++ b/model_checker/tests/integration/algorithms/natatl/recall/test_correctness.py
+@@ -95,3 +95,25 @@
+     next_result = model_checking("<{1},1> X a", str(filename))
+     assert next_result["Satisfiability"] is False, next_result
+     assert next_result["Status"] == "VERIFIED_FALSE", next_result
++
++
++@pytest.mark.integration
++def test_recall_preflight_accepts_unseparated_nominal_single_agent_action():
++    """The Recall validator must agree with the shared CGS action parser."""
++    from model_checker.algorithms.explicit.NatATL.Recall.recall_cgs_semantics import (
++        validate_recall_cgs_semantics,
++    )
++
++    class SingleAgentCGS:
++        states = ["s0", "goal"]
++        initial_state = "s0"
++        atomic_propositions = ["a"]
++        matrix_prop = [[0], [1]]
++        graph = [["IDLE", "MOVE_FORWARD"], [0, "IDLE,MOVE_FORWARD"]]
++
++        def get_number_of_agents(self):
++            return 1
++
++    transitions = validate_recall_cgs_semantics(SingleAgentCGS())
++    assert transitions["s0"][("MOVE_FORWARD",)] == "goal"
++    assert transitions["s0"][("IDLE",)] == "s0"

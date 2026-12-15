@@ -1,0 +1,16 @@
+{
+  "n_runs": 360,
+  "status_count": {
+    "recall|full|VERIFIED_TRUE": 78,
+    "memoryless|full|VERIFIED_TRUE": 56,
+    "recall|baseline|VERIFIED_TRUE": 73,
+    "memoryless|baseline|VERIFIED_TRUE": 56,
+    "memoryless|full|VERIFIED_FALSE": 13,
+    "memoryless|baseline|UNKNOWN_TIMEOUT": 22,
+    "recall|baseline|VERIFIED_FALSE": 12,
+    "recall|baseline|UNKNOWN_TIMEOUT": 5,
+    "memoryless|full|UNKNOWN_TIMEOUT": 21,
+    "memoryless|baseline|VERIFIED_FALSE": 12,
+    "recall|full|VERIFIED_FALSE": 12
+  }
+}

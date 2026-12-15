@@ -1,0 +1,271 @@
+task_id,case_id,engine,repetition,family,axis,states,agents,props,coalition,k,operator,status,satisfiability,wall_seconds,peak_rss_mb,censored,exit_code,error,case_semantic_bound_equivalent,role
+0d3ea4e84c94843ba51f126a,2db8dc6daac63140c85fe0,vitamin_full,1,unavoidable_goal,states,50,2,4,1,3,F,VERIFIED_TRUE,True,0.289565,45.09,False,0,,False,trivial_agreement_control
+000f5047664767ce0bc2edac,01423501bf27a59ecce3d0,s4h,0,adversarial_trap,states,20,2,4,1,3,F,ERROR,,0.224094,42.102,False,2,No module named 'pkg_resources',False,diagnostic_stress
+bd56c61e9933b07daa88db6d,287db93ac9b644162eec56,vitamin_baseline,1,label_patterns,states,50,2,4,1,3,F,VERIFIED_FALSE,False,0.328651,45.488,False,0,,False,diagnostic_stress
+cb384eb088f1b8950af09afb,eb78f85ba2acedb1940c08,vitamin_full,1,unavoidable_goal,states,100,2,4,1,3,F,VERIFIED_TRUE,True,0.296166,45.656,False,0,,False,trivial_agreement_control
+8e07247386abb5713b3a7f57,01423501bf27a59ecce3d0,s4h,1,adversarial_trap,states,20,2,4,1,3,F,ERROR,,0.226489,42.352,False,2,No module named 'pkg_resources',False,diagnostic_stress
+ec28967ed67ca2ad1f65d58c,b3a6108fc3a0d5819846a7,vitamin_full,0,all_goal,states,6,2,4,1,3,F,VERIFIED_TRUE,True,0.331203,44.781,False,0,,False,trivial_agreement_control
+9fa942c610497566498835c3,b77e40099d9572068aed5b,s4h,2,unavoidable_goal,states,6,2,4,1,3,F,ERROR,,0.227014,42.484,False,2,No module named 'pkg_resources',False,trivial_agreement_control
+cca88ea320c18e8ab333b46f,0631ba5b4f18d35cde17b3,s4h,2,all_goal,states,100,2,4,1,3,F,ERROR,,0.234732,41.781,False,2,No module named 'pkg_resources',False,trivial_agreement_control
+2e3709b66b4072ae8b43a500,df7eef9236fd0183fd9ef2,s4h,0,label_patterns,states,20,2,4,1,3,F,ERROR,,0.231214,41.695,False,2,No module named 'pkg_resources',False,diagnostic_stress
+24469868765aefc5ecdc72f7,b3a6108fc3a0d5819846a7,vitamin_full,2,all_goal,states,6,2,4,1,3,F,VERIFIED_TRUE,True,0.293173,45.047,False,0,,False,trivial_agreement_control
+cda701d28a5e55a7b0c9b340,732e891a5a464898acb4d5,s4h,2,all_goal,states,10,2,4,1,3,F,ERROR,,0.228045,42.684,False,2,No module named 'pkg_resources',False,trivial_agreement_control
+804afa51b14a8c7ff050546f,1a6f4818526beded6a52df,vitamin_baseline,0,unavoidable_goal,states,10,2,4,1,3,F,VERIFIED_TRUE,True,0.363178,44.895,False,0,,False,trivial_agreement_control
+9acff3ea3bf6b1e13f2c8dfe,1a6f4818526beded6a52df,s4h,0,unavoidable_goal,states,10,2,4,1,3,F,ERROR,,0.510649,42.234,False,2,No module named 'pkg_resources',False,trivial_agreement_control
+9275330db0bdf846f1577441,afab196ed30365262a4e22,s4h,0,label_patterns,states,100,2,4,1,3,F,ERROR,,0.338445,42.195,False,2,No module named 'pkg_resources',False,diagnostic_stress
+cf5677b4669cbecba77979af,91d964f698a501cf14a372,vitamin_baseline,0,adversarial_trap,states,4,2,4,1,3,F,VERIFIED_FALSE,False,0.399093,45.035,False,0,,False,diagnostic_stress
+4066ed4d73ae59a8203cc927,8a0656994b19586cc40594,vitamin_baseline,1,adversarial_trap,states,100,2,4,1,3,F,VERIFIED_FALSE,False,0.383629,45.496,False,0,,False,diagnostic_stress
+fa0a316188e43fd97d328848,b77e40099d9572068aed5b,s4h,1,unavoidable_goal,states,6,2,4,1,3,F,ERROR,,0.350123,41.566,False,2,No module named 'pkg_resources',False,trivial_agreement_control
+a7702d4aabb5c2077f1510f4,34167f5660b9a51890bf95,s4h,2,easy_positive,states,4,2,4,1,3,F,ERROR,,0.391909,42.102,False,2,No module named 'pkg_resources',False,diagnostic_stress
+f5f799af8c0c1341118dc9dd,09d0d26b3c68b4ee34b93c,vitamin_full,2,adversarial_trap,states,6,2,4,1,3,F,VERIFIED_FALSE,False,0.392135,45.086,False,0,,False,diagnostic_stress
+babdc1d42b1a7e50f94f11d7,91d964f698a501cf14a372,vitamin_full,2,adversarial_trap,states,4,2,4,1,3,F,VERIFIED_FALSE,False,0.343022,44.137,False,0,,False,diagnostic_stress
+f106df7534bb473c37082646,7876524afab3c3d6f15063,vitamin_full,0,all_goal,states,50,2,4,1,3,F,VERIFIED_TRUE,True,0.309536,44.059,False,0,,False,trivial_agreement_control
+7726550c6363aadf35ae8d7e,287db93ac9b644162eec56,s4h,0,label_patterns,states,50,2,4,1,3,F,ERROR,,0.288895,41.848,False,2,No module named 'pkg_resources',False,diagnostic_stress
+260c23da01ee7b6d4b901643,effe2896e9037472eebadd,s4h,0,unavoidable_goal,states,20,2,4,1,3,F,ERROR,,0.238896,41.969,False,2,No module named 'pkg_resources',False,trivial_agreement_control
+1963a747296a75869e762ffc,49c1f07911d449a3eeca2c,vitamin_baseline,2,easy_positive,states,6,2,4,1,3,F,VERIFIED_TRUE,True,0.319879,44.949,False,0,,False,diagnostic_stress
+2604197df6746439ef26c079,23f9bc99a2298c3f8e4d54,s4h,0,adversarial_trap,states,50,2,4,1,3,F,ERROR,,0.290701,42.719,False,2,No module named 'pkg_resources',False,diagnostic_stress
+2bcbfd46e8ce5ec7a6b96452,09d0d26b3c68b4ee34b93c,s4h,0,adversarial_trap,states,6,2,4,1,3,F,ERROR,,0.288975,42.215,False,2,No module named 'pkg_resources',False,diagnostic_stress
+8f58a4f5b7fc053b86e80daf,2db8dc6daac63140c85fe0,s4h,1,unavoidable_goal,states,50,2,4,1,3,F,ERROR,,0.256263,42.066,False,2,No module named 'pkg_resources',False,trivial_agreement_control
+a6a3866fa0e19134bdddcda7,49c1f07911d449a3eeca2c,vitamin_full,1,easy_positive,states,6,2,4,1,3,F,VERIFIED_TRUE,True,0.290977,45.027,False,0,,False,diagnostic_stress
+b608b2722b5cf07b28279aac,ff39d9564ceac994ef9e18,vitamin_baseline,1,label_patterns,states,4,2,4,1,3,F,VERIFIED_TRUE,True,0.326605,44.648,False,0,,False,diagnostic_stress
+341591edb1ade19928ae8ca5,afab196ed30365262a4e22,s4h,1,label_patterns,states,100,2,4,1,3,F,ERROR,,0.249172,42.227,False,2,No module named 'pkg_resources',False,diagnostic_stress
+c91c234d45546a32820ceffa,1a6f4818526beded6a52df,s4h,2,unavoidable_goal,states,10,2,4,1,3,F,ERROR,,0.24876,42.324,False,2,No module named 'pkg_resources',False,trivial_agreement_control
+251f312d4b820dfe4d2a6558,eb78f85ba2acedb1940c08,vitamin_baseline,0,unavoidable_goal,states,100,2,4,1,3,F,VERIFIED_TRUE,True,0.332416,44.527,False,0,,False,trivial_agreement_control
+12ff3d10e12607fa7ad90bbb,dfca1aac40d6c988db3dbf,vitamin_full,1,easy_positive,states,50,2,4,1,3,F,VERIFIED_TRUE,True,0.33639,45.129,False,0,,False,diagnostic_stress
+78b07e80c46e8c923a4bc220,b3a6108fc3a0d5819846a7,vitamin_baseline,2,all_goal,states,6,2,4,1,3,F,VERIFIED_TRUE,True,0.284937,45.102,False,0,,False,trivial_agreement_control
+2ebb869b762fbfee428a5b88,ff39d9564ceac994ef9e18,vitamin_full,0,label_patterns,states,4,2,4,1,3,F,VERIFIED_TRUE,True,0.28873,45.168,False,0,,False,diagnostic_stress
+b09849d0e50f58ae08412c3d,51fc4e25aecb4017fbda4a,vitamin_full,2,unavoidable_goal,states,4,2,4,1,3,F,VERIFIED_TRUE,True,0.294047,45.234,False,0,,False,trivial_agreement_control
+8db2d81474ae28b7d3134615,b3a6108fc3a0d5819846a7,s4h,1,all_goal,states,6,2,4,1,3,F,ERROR,,0.250923,41.949,False,2,No module named 'pkg_resources',False,trivial_agreement_control
+a3271f98f3232b4c6801faa1,effe2896e9037472eebadd,s4h,1,unavoidable_goal,states,20,2,4,1,3,F,ERROR,,0.259027,42.219,False,2,No module named 'pkg_resources',False,trivial_agreement_control
+b69480e00086672593c31ea5,b77e40099d9572068aed5b,vitamin_baseline,2,unavoidable_goal,states,6,2,4,1,3,F,VERIFIED_TRUE,True,0.299015,44.859,False,0,,False,trivial_agreement_control
+7199409cf111461dd6d3137e,23f9bc99a2298c3f8e4d54,vitamin_full,0,adversarial_trap,states,50,2,4,1,3,F,VERIFIED_FALSE,False,0.335359,44.195,False,0,,False,diagnostic_stress
+65b534491a5c79fdd477efed,01423501bf27a59ecce3d0,vitamin_baseline,0,adversarial_trap,states,20,2,4,1,3,F,VERIFIED_FALSE,False,0.328387,45.102,False,0,,False,diagnostic_stress
+1ea9c95bb56c4346dcab7af7,a365273100aed6c0068e97,s4h,1,easy_positive,states,100,2,4,1,3,F,ERROR,,0.283638,41.871,False,2,No module named 'pkg_resources',False,diagnostic_stress
+48b42986b0d63f1c8d81d74c,2db8dc6daac63140c85fe0,vitamin_full,2,unavoidable_goal,states,50,2,4,1,3,F,VERIFIED_TRUE,True,0.295706,45.281,False,0,,False,trivial_agreement_control
+0ca10c3e3caf82995f7c4559,34167f5660b9a51890bf95,vitamin_baseline,1,easy_positive,states,4,2,4,1,3,F,VERIFIED_TRUE,True,0.288075,45.121,False,0,,False,diagnostic_stress
+ee41993cc1b097d5efa9189b,c3c690922ce61cc69ea29b,vitamin_baseline,2,all_goal,states,20,2,4,1,3,F,VERIFIED_TRUE,True,0.294853,45.188,False,0,,False,trivial_agreement_control
+b28999b3d8b90e6ee0a9ee7f,732e891a5a464898acb4d5,s4h,1,all_goal,states,10,2,4,1,3,F,ERROR,,0.242701,41.645,False,2,No module named 'pkg_resources',False,trivial_agreement_control
+d1bcaa0695de42f65fe182ee,df7eef9236fd0183fd9ef2,s4h,1,label_patterns,states,20,2,4,1,3,F,ERROR,,0.289103,42.293,False,2,No module named 'pkg_resources',False,diagnostic_stress
+73dcc5d0ab1401d10df090e0,732e891a5a464898acb4d5,vitamin_full,0,all_goal,states,10,2,4,1,3,F,VERIFIED_TRUE,True,0.344393,44.492,False,0,,False,trivial_agreement_control
+f80999820969fab77a575a88,8a0656994b19586cc40594,s4h,0,adversarial_trap,states,100,2,4,1,3,F,ERROR,,0.24825,41.508,False,2,No module named 'pkg_resources',False,diagnostic_stress
+7f7a8f7a5510292950fbb429,df7eef9236fd0183fd9ef2,vitamin_baseline,1,label_patterns,states,20,2,4,1,3,F,VERIFIED_FALSE,False,0.336536,44.668,False,0,,False,diagnostic_stress
+83de666ef4531324b67caacd,effe2896e9037472eebadd,vitamin_baseline,1,unavoidable_goal,states,20,2,4,1,3,F,VERIFIED_TRUE,True,0.332282,44.637,False,0,,False,trivial_agreement_control
+e11e261cd9cd5e329606baae,2cf0e19d6161333dc5f6d5,vitamin_full,1,label_patterns,states,10,2,4,1,3,F,VERIFIED_FALSE,False,0.352733,44.957,False,0,,False,diagnostic_stress
+b4fe3bfe77ad877a110c62b7,91d964f698a501cf14a372,vitamin_full,0,adversarial_trap,states,4,2,4,1,3,F,VERIFIED_FALSE,False,0.343264,44.477,False,0,,False,diagnostic_stress
+c7909a3bd0150135510fbebf,49c1f07911d449a3eeca2c,vitamin_baseline,0,easy_positive,states,6,2,4,1,3,F,VERIFIED_TRUE,True,0.434039,45.086,False,0,,False,diagnostic_stress
+cb51c1c697a5cf33cc775d1a,60cc85e78959b1ddc05347,s4h,0,adversarial_trap,states,10,2,4,1,3,F,ERROR,,0.401623,41.883,False,2,No module named 'pkg_resources',False,diagnostic_stress
+e4151d5c8776fca7d8ff878f,60cc85e78959b1ddc05347,vitamin_baseline,1,adversarial_trap,states,10,2,4,1,3,F,VERIFIED_FALSE,False,0.525083,44.582,False,0,,False,diagnostic_stress
+ed63e9f9ca34e50aa45283ab,afab196ed30365262a4e22,s4h,2,label_patterns,states,100,2,4,1,3,F,ERROR,,0.30577,42.129,False,2,No module named 'pkg_resources',False,diagnostic_stress
+d573d7eda86d3a6f25e16026,c3c690922ce61cc69ea29b,vitamin_baseline,1,all_goal,states,20,2,4,1,3,F,VERIFIED_TRUE,True,0.40438,45.09,False,0,,False,trivial_agreement_control
+50c82ee110266c73c30c5627,dfca1aac40d6c988db3dbf,s4h,0,easy_positive,states,50,2,4,1,3,F,ERROR,,0.349974,41.945,False,2,No module named 'pkg_resources',False,diagnostic_stress
+e0d773a129ad3f6c701c83d9,34167f5660b9a51890bf95,s4h,0,easy_positive,states,4,2,4,1,3,F,ERROR,,0.259603,41.797,False,2,No module named 'pkg_resources',False,diagnostic_stress
+b6008da668f8bc6be29d84ee,2cf0e19d6161333dc5f6d5,s4h,0,label_patterns,states,10,2,4,1,3,F,ERROR,,0.262546,42.168,False,2,No module named 'pkg_resources',False,diagnostic_stress
+b22fe2f9eb4b4377ad86c5cf,b77e40099d9572068aed5b,s4h,0,unavoidable_goal,states,6,2,4,1,3,F,ERROR,,0.257953,41.973,False,2,No module named 'pkg_resources',False,trivial_agreement_control
+6695757f7d4b6a2e767e7628,dfca1aac40d6c988db3dbf,vitamin_full,2,easy_positive,states,50,2,4,1,3,F,VERIFIED_TRUE,True,0.343749,44.91,False,0,,False,diagnostic_stress
+f08d4cd2dfc6189c0c56f4e3,2cf0e19d6161333dc5f6d5,vitamin_baseline,1,label_patterns,states,10,2,4,1,3,F,VERIFIED_FALSE,False,0.363465,45.227,False,0,,False,diagnostic_stress
+636b6b3fe0309fadadaf47d6,a365273100aed6c0068e97,vitamin_baseline,0,easy_positive,states,100,2,4,1,3,F,VERIFIED_TRUE,True,0.33666,44.664,False,0,,False,diagnostic_stress
+0ecac4de3e75cd25860cb8d7,1a6f4818526beded6a52df,vitamin_full,0,unavoidable_goal,states,10,2,4,1,3,F,VERIFIED_TRUE,True,0.336555,44.535,False,0,,False,trivial_agreement_control
+c47c31a04fb76d231660e24c,dfca1aac40d6c988db3dbf,vitamin_full,0,easy_positive,states,50,2,4,1,3,F,VERIFIED_TRUE,True,0.354279,45.094,False,0,,False,diagnostic_stress
+cc1f8a75fdbc57cf1e652ce8,909f1b6ee3b477d76f4644,s4h,0,label_patterns,states,6,2,4,1,3,F,ERROR,,0.307523,41.875,False,2,No module named 'pkg_resources',False,diagnostic_stress
+6b5725597d67153fbbc523ed,df7eef9236fd0183fd9ef2,vitamin_baseline,2,label_patterns,states,20,2,4,1,3,F,VERIFIED_FALSE,False,0.371082,45.07,False,0,,False,diagnostic_stress
+4c8d34dc24258136a68d7d4d,2db8dc6daac63140c85fe0,s4h,2,unavoidable_goal,states,50,2,4,1,3,F,ERROR,,0.282095,42.5,False,2,No module named 'pkg_resources',False,trivial_agreement_control
+d7935b71793fa98d25178d03,732e891a5a464898acb4d5,s4h,0,all_goal,states,10,2,4,1,3,F,ERROR,,0.252219,42.066,False,2,No module named 'pkg_resources',False,trivial_agreement_control
+954ff699b5a30fb59026a8c6,732e891a5a464898acb4d5,vitamin_full,1,all_goal,states,10,2,4,1,3,F,VERIFIED_TRUE,True,0.33337,45.051,False,0,,False,trivial_agreement_control
+0e30a128568e42d69020923c,09d0d26b3c68b4ee34b93c,vitamin_baseline,1,adversarial_trap,states,6,2,4,1,3,F,VERIFIED_FALSE,False,0.32086,45.289,False,0,,False,diagnostic_stress
+bec28d92b7997f21d14bf5aa,909f1b6ee3b477d76f4644,vitamin_baseline,0,label_patterns,states,6,2,4,1,3,F,VERIFIED_FALSE,False,0.329839,45.281,False,0,,False,diagnostic_stress
+a031f572b9a78488bff2592d,eb78f85ba2acedb1940c08,s4h,2,unavoidable_goal,states,100,2,4,1,3,F,ERROR,,0.248683,41.973,False,2,No module named 'pkg_resources',False,trivial_agreement_control
+4e21c8f4509fffc6589b3524,34167f5660b9a51890bf95,vitamin_full,2,easy_positive,states,4,2,4,1,3,F,VERIFIED_TRUE,True,0.329635,45.145,False,0,,False,diagnostic_stress
+1c26190dcbb6397afcf95fa8,b77e40099d9572068aed5b,vitamin_baseline,1,unavoidable_goal,states,6,2,4,1,3,F,VERIFIED_TRUE,True,0.328895,44.855,False,0,,False,trivial_agreement_control
+cbaff4d6d681f8fa19623cf5,a365273100aed6c0068e97,vitamin_full,2,easy_positive,states,100,2,4,1,3,F,VERIFIED_TRUE,True,0.323568,44.973,False,0,,False,diagnostic_stress
+76522c04f4236bd1fa2006d5,51fc4e25aecb4017fbda4a,s4h,1,unavoidable_goal,states,4,2,4,1,3,F,ERROR,,0.245593,42.164,False,2,No module named 'pkg_resources',False,trivial_agreement_control
+9c4da8aa1128b6615dc60adc,49c1f07911d449a3eeca2c,s4h,1,easy_positive,states,6,2,4,1,3,F,ERROR,,0.244338,41.883,False,2,No module named 'pkg_resources',False,diagnostic_stress
+25960684f3a4cded95d52e33,0937620fee673121c98484,s4h,0,all_goal,states,4,2,4,1,3,F,ERROR,,0.2406,42.031,False,2,No module named 'pkg_resources',False,trivial_agreement_control
+37c91c215f03cd0e005a389f,01423501bf27a59ecce3d0,vitamin_full,2,adversarial_trap,states,20,2,4,1,3,F,VERIFIED_FALSE,False,0.327731,44.828,False,0,,False,diagnostic_stress
+ea3c668b681b66344a58ead6,287db93ac9b644162eec56,vitamin_full,2,label_patterns,states,50,2,4,1,3,F,VERIFIED_FALSE,False,0.329913,44.781,False,0,,False,diagnostic_stress
+9b2260cbf629fc61d6d69e74,8a0656994b19586cc40594,vitamin_baseline,0,adversarial_trap,states,100,2,4,1,3,F,VERIFIED_FALSE,False,0.335178,45.285,False,0,,False,diagnostic_stress
+35e840114743a98573427834,0937620fee673121c98484,s4h,1,all_goal,states,4,2,4,1,3,F,ERROR,,0.293542,41.977,False,2,No module named 'pkg_resources',False,trivial_agreement_control
+01a0aa81ec529fc5659c040a,287db93ac9b644162eec56,s4h,2,label_patterns,states,50,2,4,1,3,F,ERROR,,0.233014,41.969,False,2,No module named 'pkg_resources',False,diagnostic_stress
+d5b4b84199b551e434d7d65f,bbdf75eb42d2c637adf12a,s4h,0,easy_positive,states,20,2,4,1,3,F,ERROR,,0.247136,42.074,False,2,No module named 'pkg_resources',False,diagnostic_stress
+0d48d06b569f6863a51bd428,2cf0e19d6161333dc5f6d5,vitamin_full,0,label_patterns,states,10,2,4,1,3,F,VERIFIED_FALSE,False,0.321545,44.781,False,0,,False,diagnostic_stress
+a68cd38ebdb5d39015ccfe71,51fc4e25aecb4017fbda4a,vitamin_baseline,1,unavoidable_goal,states,4,2,4,1,3,F,VERIFIED_TRUE,True,0.337443,44.965,False,0,,False,trivial_agreement_control
+56b93e231d3034bd2ffeac89,a365273100aed6c0068e97,vitamin_full,0,easy_positive,states,100,2,4,1,3,F,VERIFIED_TRUE,True,0.327739,44.953,False,0,,False,diagnostic_stress
+42069d242c8d197ac2ae3ffb,23f9bc99a2298c3f8e4d54,vitamin_baseline,1,adversarial_trap,states,50,2,4,1,3,F,VERIFIED_FALSE,False,0.322616,44.406,False,0,,False,diagnostic_stress
+e258eab6a9d7b31ea32262f2,7876524afab3c3d6f15063,vitamin_full,2,all_goal,states,50,2,4,1,3,F,VERIFIED_TRUE,True,0.331864,44.953,False,0,,False,trivial_agreement_control
+af0b6d30adacfde3f3032436,34167f5660b9a51890bf95,vitamin_baseline,2,easy_positive,states,4,2,4,1,3,F,VERIFIED_TRUE,True,0.399954,45.0,False,0,,False,diagnostic_stress
+14f88dcca992594d3790fb2e,909f1b6ee3b477d76f4644,vitamin_full,1,label_patterns,states,6,2,4,1,3,F,VERIFIED_FALSE,False,0.458248,45.031,False,0,,False,diagnostic_stress
+3a10d9f4ac893aed215ed6c0,51fc4e25aecb4017fbda4a,vitamin_full,0,unavoidable_goal,states,4,2,4,1,3,F,VERIFIED_TRUE,True,0.452981,45.172,False,0,,False,trivial_agreement_control
+3f6c4485a3e3cb1442a5ab4f,49c1f07911d449a3eeca2c,s4h,2,easy_positive,states,6,2,4,1,3,F,ERROR,,0.290094,41.934,False,2,No module named 'pkg_resources',False,diagnostic_stress
+a3c87e45e65cfea884de8e22,0937620fee673121c98484,vitamin_full,1,all_goal,states,4,2,4,1,3,F,VERIFIED_TRUE,True,0.359172,44.941,False,0,,False,trivial_agreement_control
+c47393ec10aab3747ece5ed4,1a6f4818526beded6a52df,vitamin_baseline,1,unavoidable_goal,states,10,2,4,1,3,F,VERIFIED_TRUE,True,0.329144,45.027,False,0,,False,trivial_agreement_control
+92ae5628fd906b751d8b2cec,bbdf75eb42d2c637adf12a,s4h,1,easy_positive,states,20,2,4,1,3,F,ERROR,,0.24311,41.809,False,2,No module named 'pkg_resources',False,diagnostic_stress
+bc5d01fb64ed0dc5a9a658c0,8a0656994b19586cc40594,s4h,1,adversarial_trap,states,100,2,4,1,3,F,ERROR,,0.243618,42.145,False,2,No module named 'pkg_resources',False,diagnostic_stress
+803ca0b42079ca36764e5cda,49c1f07911d449a3eeca2c,vitamin_baseline,1,easy_positive,states,6,2,4,1,3,F,VERIFIED_TRUE,True,0.338517,45.012,False,0,,False,diagnostic_stress
+a3a79d48ffc429f719452067,c3c690922ce61cc69ea29b,s4h,1,all_goal,states,20,2,4,1,3,F,ERROR,,0.246344,42.227,False,2,No module named 'pkg_resources',False,trivial_agreement_control
+106a0dcdb9072133762c14bf,eb78f85ba2acedb1940c08,vitamin_baseline,2,unavoidable_goal,states,100,2,4,1,3,F,VERIFIED_TRUE,True,0.32569,45.148,False,0,,False,trivial_agreement_control
+bd2c6c6f094844c91cd79545,b3a6108fc3a0d5819846a7,vitamin_baseline,0,all_goal,states,6,2,4,1,3,F,VERIFIED_TRUE,True,0.364783,45.031,False,0,,False,trivial_agreement_control
+40c0b5af805e1a58870780ad,01423501bf27a59ecce3d0,vitamin_full,0,adversarial_trap,states,20,2,4,1,3,F,VERIFIED_FALSE,False,0.334745,44.32,False,0,,False,diagnostic_stress
+74d1352c694c8fd86f4d5245,ff39d9564ceac994ef9e18,vitamin_baseline,0,label_patterns,states,4,2,4,1,3,F,VERIFIED_TRUE,True,0.32642,44.887,False,0,,False,diagnostic_stress
+091645b6fab8aeeb229cb841,c3c690922ce61cc69ea29b,vitamin_baseline,0,all_goal,states,20,2,4,1,3,F,VERIFIED_TRUE,True,0.319855,45.0,False,0,,False,trivial_agreement_control
+6c0bb0e6958ec8db19f9bb83,60cc85e78959b1ddc05347,vitamin_full,0,adversarial_trap,states,10,2,4,1,3,F,VERIFIED_FALSE,False,0.34897,44.387,False,0,,False,diagnostic_stress
+764cfd676ed144493011223a,7876524afab3c3d6f15063,vitamin_baseline,2,all_goal,states,50,2,4,1,3,F,VERIFIED_TRUE,True,0.330546,44.859,False,0,,False,trivial_agreement_control
+c58bcc3aeb4179ec15a28a71,60cc85e78959b1ddc05347,s4h,2,adversarial_trap,states,10,2,4,1,3,F,ERROR,,0.287642,42.828,False,2,No module named 'pkg_resources',False,diagnostic_stress
+d4db691a325218ab0eb49821,2db8dc6daac63140c85fe0,vitamin_baseline,2,unavoidable_goal,states,50,2,4,1,3,F,VERIFIED_TRUE,True,0.429185,45.262,False,0,,False,trivial_agreement_control
+ae65f2d06fceebf4ff73fc6c,bbdf75eb42d2c637adf12a,vitamin_baseline,2,easy_positive,states,20,2,4,1,3,F,VERIFIED_TRUE,True,0.472,45.176,False,0,,False,diagnostic_stress
+fe5faaef5f9b141d60b34811,9f8265c023098e2d72fbab,vitamin_full,2,easy_positive,states,10,2,4,1,3,F,VERIFIED_TRUE,True,0.39089,44.859,False,0,,False,diagnostic_stress
+044605b601f9c5bb319fefc8,dfca1aac40d6c988db3dbf,s4h,2,easy_positive,states,50,2,4,1,3,F,ERROR,,0.29328,42.469,False,2,No module named 'pkg_resources',False,diagnostic_stress
+d2e49ea2409dd7f25c10c3f9,60cc85e78959b1ddc05347,vitamin_baseline,0,adversarial_trap,states,10,2,4,1,3,F,VERIFIED_FALSE,False,0.375447,44.848,False,0,,False,diagnostic_stress
+7bdc2ab3b279818fd608e7d9,a365273100aed6c0068e97,vitamin_baseline,2,easy_positive,states,100,2,4,1,3,F,VERIFIED_TRUE,True,0.347159,44.727,False,0,,False,diagnostic_stress
+24dd7d4e471e3ff7eb683624,9f8265c023098e2d72fbab,s4h,1,easy_positive,states,10,2,4,1,3,F,ERROR,,0.255503,42.328,False,2,No module named 'pkg_resources',False,diagnostic_stress
+ad4b40157706a71467ec2aa5,9f8265c023098e2d72fbab,vitamin_baseline,0,easy_positive,states,10,2,4,1,3,F,VERIFIED_TRUE,True,0.344027,44.668,False,0,,False,diagnostic_stress
+c49f97254ad156fcef965ba9,ff39d9564ceac994ef9e18,s4h,2,label_patterns,states,4,2,4,1,3,F,ERROR,,0.292817,42.031,False,2,No module named 'pkg_resources',False,diagnostic_stress
+f10f461932a794939ffbcb6c,dfca1aac40d6c988db3dbf,s4h,1,easy_positive,states,50,2,4,1,3,F,ERROR,,0.309601,42.461,False,2,No module named 'pkg_resources',False,diagnostic_stress
+153fb3771fb3937013dd8ed7,eb78f85ba2acedb1940c08,s4h,1,unavoidable_goal,states,100,2,4,1,3,F,ERROR,,0.259263,42.035,False,2,No module named 'pkg_resources',False,trivial_agreement_control
+c6c0940fa2001d410756f05c,8a0656994b19586cc40594,vitamin_baseline,2,adversarial_trap,states,100,2,4,1,3,F,VERIFIED_FALSE,False,0.347399,44.906,False,0,,False,diagnostic_stress
+3cb18d8f55b57894733e7514,0937620fee673121c98484,vitamin_full,0,all_goal,states,4,2,4,1,3,F,VERIFIED_TRUE,True,0.343905,45.25,False,0,,False,trivial_agreement_control
+a280a6a2f38ccaf712e84697,c3c690922ce61cc69ea29b,vitamin_full,1,all_goal,states,20,2,4,1,3,F,VERIFIED_TRUE,True,0.339261,44.668,False,0,,False,trivial_agreement_control
+82419c67416b858a07327d9b,effe2896e9037472eebadd,vitamin_full,1,unavoidable_goal,states,20,2,4,1,3,F,VERIFIED_TRUE,True,0.349211,45.062,False,0,,False,trivial_agreement_control
+27627b9b9a4bc44cbb8bd9f1,c3c690922ce61cc69ea29b,vitamin_full,0,all_goal,states,20,2,4,1,3,F,VERIFIED_TRUE,True,0.333301,44.836,False,0,,False,trivial_agreement_control
+4045531826229735db93d707,51fc4e25aecb4017fbda4a,s4h,2,unavoidable_goal,states,4,2,4,1,3,F,ERROR,,0.28099,42.207,False,2,No module named 'pkg_resources',False,trivial_agreement_control
+48ff0bee7f1f95bd99908275,1a6f4818526beded6a52df,vitamin_baseline,2,unavoidable_goal,states,10,2,4,1,3,F,VERIFIED_TRUE,True,0.378971,44.598,False,0,,False,trivial_agreement_control
+e8552e8c769148921a2d3169,8a0656994b19586cc40594,vitamin_full,0,adversarial_trap,states,100,2,4,1,3,F,VERIFIED_FALSE,False,0.415729,45.531,False,0,,False,diagnostic_stress
+0bfdd9cd31f8310699bef0aa,287db93ac9b644162eec56,vitamin_full,1,label_patterns,states,50,2,4,1,3,F,VERIFIED_FALSE,False,0.415764,45.352,False,0,,False,diagnostic_stress
+4b3ee2d82b06a0f3787f3523,7876524afab3c3d6f15063,vitamin_full,1,all_goal,states,50,2,4,1,3,F,VERIFIED_TRUE,True,0.368979,45.188,False,0,,False,trivial_agreement_control
+4820977b88f79651bef2338f,b3a6108fc3a0d5819846a7,vitamin_baseline,1,all_goal,states,6,2,4,1,3,F,VERIFIED_TRUE,True,0.404677,44.953,False,0,,False,trivial_agreement_control
+637c0aef7756973baa66eda8,df7eef9236fd0183fd9ef2,vitamin_baseline,0,label_patterns,states,20,2,4,1,3,F,VERIFIED_FALSE,False,0.624674,45.18,False,0,,False,diagnostic_stress
+f50606528b06fa6177a2a228,09d0d26b3c68b4ee34b93c,s4h,1,adversarial_trap,states,6,2,4,1,3,F,ERROR,,0.355692,42.531,False,2,No module named 'pkg_resources',False,diagnostic_stress
+4d8dd4c2264b2388b0ac261f,bbdf75eb42d2c637adf12a,vitamin_full,1,easy_positive,states,20,2,4,1,3,F,VERIFIED_TRUE,True,0.369126,45.121,False,0,,False,diagnostic_stress
+03721840edeabf01c720e197,ff39d9564ceac994ef9e18,vitamin_baseline,2,label_patterns,states,4,2,4,1,3,F,VERIFIED_TRUE,True,0.369541,45.148,False,0,,False,diagnostic_stress
+7c6ac0e2616edad7a87372fb,c3c690922ce61cc69ea29b,s4h,2,all_goal,states,20,2,4,1,3,F,ERROR,,0.301403,42.105,False,2,No module named 'pkg_resources',False,trivial_agreement_control
+b6a76719454c12bc2ea719a5,bbdf75eb42d2c637adf12a,vitamin_full,2,easy_positive,states,20,2,4,1,3,F,VERIFIED_TRUE,True,0.405879,45.148,False,0,,False,diagnostic_stress
+a12f30a75bbed5142d2b7dbe,ff39d9564ceac994ef9e18,s4h,1,label_patterns,states,4,2,4,1,3,F,ERROR,,0.311014,42.52,False,2,No module named 'pkg_resources',False,diagnostic_stress
+9e8b90ad5491e4cf3bf004af,2cf0e19d6161333dc5f6d5,s4h,1,label_patterns,states,10,2,4,1,3,F,ERROR,,0.305828,42.207,False,2,No module named 'pkg_resources',False,diagnostic_stress
+2e6949497a6c4e2dcb9a0270,60cc85e78959b1ddc05347,vitamin_full,1,adversarial_trap,states,10,2,4,1,3,F,VERIFIED_FALSE,False,0.362006,45.102,False,0,,False,diagnostic_stress
+7e61e1f502a6b14df81005c5,1a6f4818526beded6a52df,s4h,1,unavoidable_goal,states,10,2,4,1,3,F,ERROR,,0.234989,42.227,False,2,No module named 'pkg_resources',False,trivial_agreement_control
+f73f509ca51e39f2e3977785,9f8265c023098e2d72fbab,vitamin_full,0,easy_positive,states,10,2,4,1,3,F,VERIFIED_TRUE,True,0.293695,44.824,False,0,,False,diagnostic_stress
+b1829be48e27f8980c42c1fd,91d964f698a501cf14a372,vitamin_baseline,2,adversarial_trap,states,4,2,4,1,3,F,VERIFIED_FALSE,False,0.291518,45.031,False,0,,False,diagnostic_stress
+3e10fef4ff9d99bd09144965,0631ba5b4f18d35cde17b3,s4h,0,all_goal,states,100,2,4,1,3,F,ERROR,,0.263558,42.367,False,2,No module named 'pkg_resources',False,trivial_agreement_control
+b41fe852c2611b6923383b53,91d964f698a501cf14a372,s4h,0,adversarial_trap,states,4,2,4,1,3,F,ERROR,,0.262696,42.457,False,2,No module named 'pkg_resources',False,diagnostic_stress
+96723b7be097982ad3eafeb4,7876524afab3c3d6f15063,vitamin_baseline,1,all_goal,states,50,2,4,1,3,F,VERIFIED_TRUE,True,0.359992,45.27,False,0,,False,trivial_agreement_control
+18061be6df918b4a79fca1d6,df7eef9236fd0183fd9ef2,vitamin_full,1,label_patterns,states,20,2,4,1,3,F,VERIFIED_FALSE,False,0.372255,45.023,False,0,,False,diagnostic_stress
+27a62f72e7fd58734a43db7f,eb78f85ba2acedb1940c08,vitamin_full,0,unavoidable_goal,states,100,2,4,1,3,F,VERIFIED_TRUE,True,0.436641,45.422,False,0,,False,trivial_agreement_control
+ee7f55e4dd3c3b65b12d69db,afab196ed30365262a4e22,vitamin_full,0,label_patterns,states,100,2,4,1,3,F,VERIFIED_FALSE,False,0.588307,46.086,False,0,,False,diagnostic_stress
+b8a177ef9f27f4e1f09df960,0631ba5b4f18d35cde17b3,vitamin_baseline,2,all_goal,states,100,2,4,1,3,F,VERIFIED_TRUE,True,0.360714,44.895,False,0,,False,trivial_agreement_control
+6471aec9158d3ffdb48ed02e,91d964f698a501cf14a372,vitamin_full,1,adversarial_trap,states,4,2,4,1,3,F,VERIFIED_FALSE,False,0.362751,45.062,False,0,,False,diagnostic_stress
+d1cabac3b66ce269be4a6ee3,09d0d26b3c68b4ee34b93c,vitamin_baseline,2,adversarial_trap,states,6,2,4,1,3,F,VERIFIED_FALSE,False,0.368033,44.945,False,0,,False,diagnostic_stress
+adf4110e4ef3a920d1a393d3,909f1b6ee3b477d76f4644,vitamin_baseline,2,label_patterns,states,6,2,4,1,3,F,VERIFIED_FALSE,False,0.401592,44.957,False,0,,False,diagnostic_stress
+d8653fc2655a56c6cd141fe3,a365273100aed6c0068e97,s4h,2,easy_positive,states,100,2,4,1,3,F,ERROR,,0.30794,41.91,False,2,No module named 'pkg_resources',False,diagnostic_stress
+ff119489c0ab2b00e51deab4,afab196ed30365262a4e22,vitamin_baseline,2,label_patterns,states,100,2,4,1,3,F,VERIFIED_FALSE,False,0.443361,45.848,False,0,,False,diagnostic_stress
+7e2ae108a61fbea176d8ca1f,b3a6108fc3a0d5819846a7,vitamin_full,1,all_goal,states,6,2,4,1,3,F,VERIFIED_TRUE,True,0.370763,44.539,False,0,,False,trivial_agreement_control
+4489a1591def10bbd24f4663,a365273100aed6c0068e97,vitamin_full,1,easy_positive,states,100,2,4,1,3,F,VERIFIED_TRUE,True,0.324981,45.336,False,0,,False,diagnostic_stress
+20ddbc12d6335e2249664ada,909f1b6ee3b477d76f4644,s4h,1,label_patterns,states,6,2,4,1,3,F,ERROR,,0.303975,41.844,False,2,No module named 'pkg_resources',False,diagnostic_stress
+221d5e59c1831042b52101ee,909f1b6ee3b477d76f4644,vitamin_full,0,label_patterns,states,6,2,4,1,3,F,VERIFIED_FALSE,False,0.482294,45.125,False,0,,False,diagnostic_stress
+437c00a7152605f3ddf98fbb,0631ba5b4f18d35cde17b3,vitamin_baseline,0,all_goal,states,100,2,4,1,3,F,VERIFIED_TRUE,True,0.367467,45.531,False,0,,False,trivial_agreement_control
+30607aa3c19915d650230b84,0631ba5b4f18d35cde17b3,s4h,1,all_goal,states,100,2,4,1,3,F,ERROR,,0.338822,41.801,False,2,No module named 'pkg_resources',False,trivial_agreement_control
+ff816b53d612bf0ee7ff5dcd,60cc85e78959b1ddc05347,s4h,1,adversarial_trap,states,10,2,4,1,3,F,ERROR,,0.322157,42.43,False,2,No module named 'pkg_resources',False,diagnostic_stress
+541b3192c0dd534b0d5f4ed6,2cf0e19d6161333dc5f6d5,vitamin_baseline,2,label_patterns,states,10,2,4,1,3,F,VERIFIED_FALSE,False,0.414708,44.996,False,0,,False,diagnostic_stress
+26357d9b5f1f58056ac720d0,b3a6108fc3a0d5819846a7,s4h,2,all_goal,states,6,2,4,1,3,F,ERROR,,0.445166,41.668,False,2,No module named 'pkg_resources',False,trivial_agreement_control
+dd7f4c96dacc94322a419c84,51fc4e25aecb4017fbda4a,s4h,0,unavoidable_goal,states,4,2,4,1,3,F,ERROR,,0.30297,42.336,False,2,No module named 'pkg_resources',False,trivial_agreement_control
+a3523cbcf91b90105641598d,01423501bf27a59ecce3d0,vitamin_baseline,1,adversarial_trap,states,20,2,4,1,3,F,VERIFIED_FALSE,False,0.385977,44.871,False,0,,False,diagnostic_stress
+8f3c073cb9854952cf4b4349,b77e40099d9572068aed5b,vitamin_full,0,unavoidable_goal,states,6,2,4,1,3,F,VERIFIED_TRUE,True,0.367813,45.133,False,0,,False,trivial_agreement_control
+dd2c08f5f1ebd802df5f8aa0,34167f5660b9a51890bf95,s4h,1,easy_positive,states,4,2,4,1,3,F,ERROR,,0.29986,42.031,False,2,No module named 'pkg_resources',False,diagnostic_stress
+78d25cdfc794f56f10316175,b77e40099d9572068aed5b,vitamin_full,2,unavoidable_goal,states,6,2,4,1,3,F,VERIFIED_TRUE,True,0.394028,44.965,False,0,,False,trivial_agreement_control
+cb2c9ada1b2e3c115a6ad61f,7876524afab3c3d6f15063,vitamin_baseline,0,all_goal,states,50,2,4,1,3,F,VERIFIED_TRUE,True,0.363983,44.934,False,0,,False,trivial_agreement_control
+ed04b0eccdbde0f2746fac89,34167f5660b9a51890bf95,vitamin_baseline,0,easy_positive,states,4,2,4,1,3,F,VERIFIED_TRUE,True,0.333498,44.48,False,0,,False,diagnostic_stress
+58bef7ca9643340f2e213d6e,ff39d9564ceac994ef9e18,vitamin_full,1,label_patterns,states,4,2,4,1,3,F,VERIFIED_TRUE,True,0.37651,45.164,False,0,,False,diagnostic_stress
+d341a6a0fcbf0c1643df615a,732e891a5a464898acb4d5,vitamin_baseline,1,all_goal,states,10,2,4,1,3,F,VERIFIED_TRUE,True,0.365973,44.961,False,0,,False,trivial_agreement_control
+8e466e6ca30dfa28adb6c457,bbdf75eb42d2c637adf12a,vitamin_full,0,easy_positive,states,20,2,4,1,3,F,VERIFIED_TRUE,True,0.373272,44.969,False,0,,False,diagnostic_stress
+4c3e42d0a0845ff6c792e278,0937620fee673121c98484,vitamin_baseline,1,all_goal,states,4,2,4,1,3,F,VERIFIED_TRUE,True,0.352284,44.887,False,0,,False,trivial_agreement_control
+587349f4771f9c51404ea725,bbdf75eb42d2c637adf12a,vitamin_baseline,0,easy_positive,states,20,2,4,1,3,F,VERIFIED_TRUE,True,0.377807,44.848,False,0,,False,diagnostic_stress
+c92ffc2abeea3be06d26e9aa,afab196ed30365262a4e22,vitamin_full,1,label_patterns,states,100,2,4,1,3,F,VERIFIED_FALSE,False,0.335307,45.301,False,0,,False,diagnostic_stress
+fa53c5165c95f6d41bd6c967,287db93ac9b644162eec56,vitamin_baseline,2,label_patterns,states,50,2,4,1,3,F,VERIFIED_FALSE,False,0.374207,45.055,False,0,,False,diagnostic_stress
+8e1068ed3ddbafdc7b54b5d4,34167f5660b9a51890bf95,vitamin_full,1,easy_positive,states,4,2,4,1,3,F,VERIFIED_TRUE,True,0.334294,44.797,False,0,,False,diagnostic_stress
+412cd6747e387b29d1e90d5e,df7eef9236fd0183fd9ef2,s4h,2,label_patterns,states,20,2,4,1,3,F,ERROR,,0.247382,42.176,False,2,No module named 'pkg_resources',False,diagnostic_stress
+7ad956b5500deddf1155ef9e,9f8265c023098e2d72fbab,vitamin_baseline,2,easy_positive,states,10,2,4,1,3,F,VERIFIED_TRUE,True,0.36634,44.984,False,0,,False,diagnostic_stress
+8e10a43a98bdebafbe8a5f2a,51fc4e25aecb4017fbda4a,vitamin_full,1,unavoidable_goal,states,4,2,4,1,3,F,VERIFIED_TRUE,True,0.339846,44.922,False,0,,False,trivial_agreement_control
+187c33235a96b7bfacbde40f,c3c690922ce61cc69ea29b,vitamin_full,2,all_goal,states,20,2,4,1,3,F,VERIFIED_TRUE,True,0.344693,44.398,False,0,,False,trivial_agreement_control
+779292b97a1629bccd147d77,afab196ed30365262a4e22,vitamin_full,2,label_patterns,states,100,2,4,1,3,F,VERIFIED_FALSE,False,0.368623,45.848,False,0,,False,diagnostic_stress
+35e661b03a21451168e62a64,b3a6108fc3a0d5819846a7,s4h,0,all_goal,states,6,2,4,1,3,F,ERROR,,0.311746,42.441,False,2,No module named 'pkg_resources',False,trivial_agreement_control
+ee16f8884ac1dba2a3ca9cfa,7876524afab3c3d6f15063,s4h,2,all_goal,states,50,2,4,1,3,F,ERROR,,0.295106,42.191,False,2,No module named 'pkg_resources',False,trivial_agreement_control
+34e9642abb20a7e78536205d,bbdf75eb42d2c637adf12a,s4h,2,easy_positive,states,20,2,4,1,3,F,ERROR,,0.273862,41.812,False,2,No module named 'pkg_resources',False,diagnostic_stress
+7dc765336d7e0cd503bd62f0,49c1f07911d449a3eeca2c,s4h,0,easy_positive,states,6,2,4,1,3,F,ERROR,,0.323329,42.504,False,2,No module named 'pkg_resources',False,diagnostic_stress
+4831240057245b9a0dcb055a,0631ba5b4f18d35cde17b3,vitamin_full,2,all_goal,states,100,2,4,1,3,F,VERIFIED_TRUE,True,0.372576,45.332,False,0,,False,trivial_agreement_control
+975a5cef72d5c25ee1feffd4,732e891a5a464898acb4d5,vitamin_full,2,all_goal,states,10,2,4,1,3,F,VERIFIED_TRUE,True,0.355927,45.043,False,0,,False,trivial_agreement_control
+f08ccf8a27ec4d0b4c97613c,909f1b6ee3b477d76f4644,vitamin_full,2,label_patterns,states,6,2,4,1,3,F,VERIFIED_FALSE,False,0.311493,45.223,False,0,,False,diagnostic_stress
+1eb6dd5a9a0f132ab5a7b4c2,7876524afab3c3d6f15063,s4h,1,all_goal,states,50,2,4,1,3,F,ERROR,,0.271545,42.238,False,2,No module named 'pkg_resources',False,trivial_agreement_control
+2f289df0fd2d502a9e8b52c6,8a0656994b19586cc40594,vitamin_full,2,adversarial_trap,states,100,2,4,1,3,F,VERIFIED_FALSE,False,0.318611,45.414,False,0,,False,diagnostic_stress
+4f2f4c30b308665dc996c2e6,2cf0e19d6161333dc5f6d5,s4h,2,label_patterns,states,10,2,4,1,3,F,ERROR,,0.285798,42.145,False,2,No module named 'pkg_resources',False,diagnostic_stress
+ac749997303c4056a0385b89,effe2896e9037472eebadd,s4h,2,unavoidable_goal,states,20,2,4,1,3,F,ERROR,,0.271735,42.156,False,2,No module named 'pkg_resources',False,trivial_agreement_control
+287c419871b8ad4faf4ec4c2,df7eef9236fd0183fd9ef2,vitamin_full,2,label_patterns,states,20,2,4,1,3,F,VERIFIED_FALSE,False,0.343571,45.32,False,0,,False,diagnostic_stress
+0d1a48d9705141f018d443fb,afab196ed30365262a4e22,vitamin_baseline,0,label_patterns,states,100,2,4,1,3,F,VERIFIED_FALSE,False,0.500161,45.582,False,0,,False,diagnostic_stress
+e9824230359c5e1f112eeadb,0631ba5b4f18d35cde17b3,vitamin_baseline,1,all_goal,states,100,2,4,1,3,F,VERIFIED_TRUE,True,0.425271,45.066,False,0,,False,trivial_agreement_control
+01a45346848d5c1679e1135c,9f8265c023098e2d72fbab,s4h,2,easy_positive,states,10,2,4,1,3,F,ERROR,,0.303431,42.539,False,2,No module named 'pkg_resources',False,diagnostic_stress
+9a08a2a55c58695a718a31fc,9f8265c023098e2d72fbab,s4h,0,easy_positive,states,10,2,4,1,3,F,ERROR,,0.254816,41.691,False,2,No module named 'pkg_resources',False,diagnostic_stress
+386405e9135e44e0cc730f4d,287db93ac9b644162eec56,vitamin_full,0,label_patterns,states,50,2,4,1,3,F,VERIFIED_FALSE,False,0.346059,45.195,False,0,,False,diagnostic_stress
+43758d207c4cd3fbb444ec5f,09d0d26b3c68b4ee34b93c,vitamin_full,0,adversarial_trap,states,6,2,4,1,3,F,VERIFIED_FALSE,False,0.341526,44.973,False,0,,False,diagnostic_stress
+ff1c6e047db6ddbce8291e47,a365273100aed6c0068e97,s4h,0,easy_positive,states,100,2,4,1,3,F,ERROR,,0.255767,41.945,False,2,No module named 'pkg_resources',False,diagnostic_stress
+e518c7a5745f72c48870ba8f,effe2896e9037472eebadd,vitamin_baseline,2,unavoidable_goal,states,20,2,4,1,3,F,VERIFIED_TRUE,True,0.304836,45.078,False,0,,False,trivial_agreement_control
+7cef77dfc51e17e0e5196802,9f8265c023098e2d72fbab,vitamin_baseline,1,easy_positive,states,10,2,4,1,3,F,VERIFIED_TRUE,True,0.307404,45.398,False,0,,False,diagnostic_stress
+bb40571ec7cf837df66d9c0b,287db93ac9b644162eec56,s4h,1,label_patterns,states,50,2,4,1,3,F,ERROR,,0.254852,42.301,False,2,No module named 'pkg_resources',False,diagnostic_stress
+d005b0cd056872e60d8c378f,23f9bc99a2298c3f8e4d54,vitamin_full,2,adversarial_trap,states,50,2,4,1,3,F,VERIFIED_FALSE,False,0.290774,45.332,False,0,,False,diagnostic_stress
+c5c120fc0930b6d63baef0b7,8a0656994b19586cc40594,vitamin_full,1,adversarial_trap,states,100,2,4,1,3,F,VERIFIED_FALSE,False,0.314257,45.297,False,0,,False,diagnostic_stress
+a1c4abdb296ebd94c5a4ea2c,effe2896e9037472eebadd,vitamin_full,0,unavoidable_goal,states,20,2,4,1,3,F,VERIFIED_TRUE,True,0.34053,44.875,False,0,,False,trivial_agreement_control
+1349b0c51c2dc4e903ea86b2,09d0d26b3c68b4ee34b93c,vitamin_full,1,adversarial_trap,states,6,2,4,1,3,F,VERIFIED_FALSE,False,0.30436,44.52,False,0,,False,diagnostic_stress
+db69ef940f2d148a41f9a436,9f8265c023098e2d72fbab,vitamin_full,1,easy_positive,states,10,2,4,1,3,F,VERIFIED_TRUE,True,0.299116,45.004,False,0,,False,diagnostic_stress
+5c0650bdec89e03b19b00761,2cf0e19d6161333dc5f6d5,vitamin_full,2,label_patterns,states,10,2,4,1,3,F,VERIFIED_FALSE,False,0.305415,45.094,False,0,,False,diagnostic_stress
+2ca599a9ac804190c1664406,09d0d26b3c68b4ee34b93c,vitamin_baseline,0,adversarial_trap,states,6,2,4,1,3,F,VERIFIED_FALSE,False,0.308217,45.215,False,0,,False,diagnostic_stress
+82c04013405c6cb0bfbfe92e,909f1b6ee3b477d76f4644,vitamin_baseline,1,label_patterns,states,6,2,4,1,3,F,VERIFIED_FALSE,False,0.337789,45.301,False,0,,False,diagnostic_stress
+80f2e145991dee9284151ac7,01423501bf27a59ecce3d0,s4h,2,adversarial_trap,states,20,2,4,1,3,F,ERROR,,0.289589,42.199,False,2,No module named 'pkg_resources',False,diagnostic_stress
+01e93be976086753702d4d3d,49c1f07911d449a3eeca2c,vitamin_full,0,easy_positive,states,6,2,4,1,3,F,VERIFIED_TRUE,True,0.40955,45.16,False,0,,False,diagnostic_stress
+0d37034f1c33d79f3e8bad7b,2db8dc6daac63140c85fe0,s4h,0,unavoidable_goal,states,50,2,4,1,3,F,ERROR,,0.358547,41.156,False,2,No module named 'pkg_resources',False,trivial_agreement_control
+6355ba85457ff447cf7d7861,a365273100aed6c0068e97,vitamin_baseline,1,easy_positive,states,100,2,4,1,3,F,VERIFIED_TRUE,True,0.364101,44.969,False,0,,False,diagnostic_stress
+dde44c33d74ba15e2c88669b,0937620fee673121c98484,s4h,2,all_goal,states,4,2,4,1,3,F,ERROR,,0.287706,42.223,False,2,No module named 'pkg_resources',False,trivial_agreement_control
+5284ddebe1d514bce978a338,effe2896e9037472eebadd,vitamin_full,2,unavoidable_goal,states,20,2,4,1,3,F,VERIFIED_TRUE,True,0.394418,45.117,False,0,,False,trivial_agreement_control
+7deca4e94f2685d0b6c49ed9,bbdf75eb42d2c637adf12a,vitamin_baseline,1,easy_positive,states,20,2,4,1,3,F,VERIFIED_TRUE,True,0.509422,44.73,False,0,,False,diagnostic_stress
+e3c2272ad4bb7e84edaafb64,0631ba5b4f18d35cde17b3,vitamin_full,1,all_goal,states,100,2,4,1,3,F,VERIFIED_TRUE,True,0.378537,44.816,False,0,,False,trivial_agreement_control
+a44210a5d7872c949037caf0,afab196ed30365262a4e22,vitamin_baseline,1,label_patterns,states,100,2,4,1,3,F,VERIFIED_FALSE,False,0.336273,45.777,False,0,,False,diagnostic_stress
+965b97a98bd982e8f17adefb,60cc85e78959b1ddc05347,vitamin_full,2,adversarial_trap,states,10,2,4,1,3,F,VERIFIED_FALSE,False,0.331135,44.141,False,0,,False,diagnostic_stress
+6730a374a5cd4c8c6ac0f03b,2db8dc6daac63140c85fe0,vitamin_baseline,0,unavoidable_goal,states,50,2,4,1,3,F,VERIFIED_TRUE,True,0.351124,45.336,False,0,,False,trivial_agreement_control
+920c197ebbe6aae5f8016ad4,1a6f4818526beded6a52df,vitamin_full,2,unavoidable_goal,states,10,2,4,1,3,F,VERIFIED_TRUE,True,0.377143,45.035,False,0,,False,trivial_agreement_control
+62629844f1ad383bc634f235,23f9bc99a2298c3f8e4d54,vitamin_baseline,2,adversarial_trap,states,50,2,4,1,3,F,VERIFIED_FALSE,False,0.426692,44.844,False,0,,False,diagnostic_stress
+81556ee8f3d0f64dd60e1c5e,909f1b6ee3b477d76f4644,s4h,2,label_patterns,states,6,2,4,1,3,F,ERROR,,0.382772,41.727,False,2,No module named 'pkg_resources',False,diagnostic_stress
+5af6d04c4692cf07da13d352,2db8dc6daac63140c85fe0,vitamin_baseline,1,unavoidable_goal,states,50,2,4,1,3,F,VERIFIED_TRUE,True,0.407377,44.668,False,0,,False,trivial_agreement_control
+3f3e9639dcff295e6227f920,0937620fee673121c98484,vitamin_baseline,2,all_goal,states,4,2,4,1,3,F,VERIFIED_TRUE,True,0.409337,44.883,False,0,,False,trivial_agreement_control
+4643e662326b917aff5cbfb4,dfca1aac40d6c988db3dbf,vitamin_baseline,2,easy_positive,states,50,2,4,1,3,F,VERIFIED_TRUE,True,0.370678,44.68,False,0,,False,diagnostic_stress
+ee995f01e6b0eb362871530b,23f9bc99a2298c3f8e4d54,vitamin_full,1,adversarial_trap,states,50,2,4,1,3,F,VERIFIED_FALSE,False,0.375764,44.66,False,0,,False,diagnostic_stress
+a4442e608e656bb9046875be,ff39d9564ceac994ef9e18,vitamin_full,2,label_patterns,states,4,2,4,1,3,F,VERIFIED_TRUE,True,0.375452,45.16,False,0,,False,diagnostic_stress
+2c4d96e9d7c08f8cbec8f287,8a0656994b19586cc40594,s4h,2,adversarial_trap,states,100,2,4,1,3,F,ERROR,,0.335708,42.746,False,2,No module named 'pkg_resources',False,diagnostic_stress
+27f3ed4630f6fc86d14191cd,91d964f698a501cf14a372,s4h,2,adversarial_trap,states,4,2,4,1,3,F,ERROR,,0.536529,41.77,False,2,No module named 'pkg_resources',False,diagnostic_stress
+781712890d8f96fcfb3865f2,01423501bf27a59ecce3d0,vitamin_full,1,adversarial_trap,states,20,2,4,1,3,F,VERIFIED_FALSE,False,0.471165,45.156,False,0,,False,diagnostic_stress
+7993429b254bd43d45382de9,eb78f85ba2acedb1940c08,vitamin_full,2,unavoidable_goal,states,100,2,4,1,3,F,VERIFIED_TRUE,True,0.279979,45.516,False,0,,False,trivial_agreement_control
+db6023bbbe3c96ca16fc2ee5,01423501bf27a59ecce3d0,vitamin_baseline,2,adversarial_trap,states,20,2,4,1,3,F,VERIFIED_FALSE,False,0.283428,45.105,False,0,,False,diagnostic_stress
+7485e4ba7a391f44770af1f7,0937620fee673121c98484,vitamin_full,2,all_goal,states,4,2,4,1,3,F,VERIFIED_TRUE,True,0.339468,44.641,False,0,,False,trivial_agreement_control
+2123b8f23e6ab1a92fc4edb3,1a6f4818526beded6a52df,vitamin_full,1,unavoidable_goal,states,10,2,4,1,3,F,VERIFIED_TRUE,True,0.292187,45.02,False,0,,False,trivial_agreement_control
+f0f4edf49a4e739a4828cad9,0631ba5b4f18d35cde17b3,vitamin_full,0,all_goal,states,100,2,4,1,3,F,VERIFIED_TRUE,True,0.288131,45.516,False,0,,False,trivial_agreement_control
+3a06f5627f04bdfeb8bb919b,91d964f698a501cf14a372,vitamin_baseline,1,adversarial_trap,states,4,2,4,1,3,F,VERIFIED_FALSE,False,0.286486,44.367,False,0,,False,diagnostic_stress
+a094182a2e86ce0e78e19f44,2cf0e19d6161333dc5f6d5,vitamin_baseline,0,label_patterns,states,10,2,4,1,3,F,VERIFIED_FALSE,False,0.33062,44.816,False,0,,False,diagnostic_stress
+663bc9076af48a2ed486c867,ff39d9564ceac994ef9e18,s4h,0,label_patterns,states,4,2,4,1,3,F,ERROR,,0.291525,42.168,False,2,No module named 'pkg_resources',False,diagnostic_stress
+29e09c874f65fece1fcb37b0,7876524afab3c3d6f15063,s4h,0,all_goal,states,50,2,4,1,3,F,ERROR,,0.304062,42.297,False,2,No module named 'pkg_resources',False,trivial_agreement_control
+5f3e630225e622248b37e750,0937620fee673121c98484,vitamin_baseline,0,all_goal,states,4,2,4,1,3,F,VERIFIED_TRUE,True,0.384645,44.496,False,0,,False,trivial_agreement_control
+efe77ae5b6b18ad27257ffa9,51fc4e25aecb4017fbda4a,vitamin_baseline,2,unavoidable_goal,states,4,2,4,1,3,F,VERIFIED_TRUE,True,0.379497,44.426,False,0,,False,trivial_agreement_control
+6e9bcfa98c75239e930a4e50,732e891a5a464898acb4d5,vitamin_baseline,2,all_goal,states,10,2,4,1,3,F,VERIFIED_TRUE,True,0.373132,45.125,False,0,,False,trivial_agreement_control
+715ddfe38bb69c9f873d023e,eb78f85ba2acedb1940c08,vitamin_baseline,1,unavoidable_goal,states,100,2,4,1,3,F,VERIFIED_TRUE,True,0.376423,44.586,False,0,,False,trivial_agreement_control
+398f4f1dad4df1333959e0a4,effe2896e9037472eebadd,vitamin_baseline,0,unavoidable_goal,states,20,2,4,1,3,F,VERIFIED_TRUE,True,0.383865,44.699,False,0,,False,trivial_agreement_control
+3681bb22043f4b9936d19ac1,c3c690922ce61cc69ea29b,s4h,0,all_goal,states,20,2,4,1,3,F,ERROR,,0.300137,42.336,False,2,No module named 'pkg_resources',False,trivial_agreement_control
+bb986f1e2e84200faee036cb,09d0d26b3c68b4ee34b93c,s4h,2,adversarial_trap,states,6,2,4,1,3,F,ERROR,,0.256843,41.828,False,2,No module named 'pkg_resources',False,diagnostic_stress
+07936f55bc12bef6807bf809,49c1f07911d449a3eeca2c,vitamin_full,2,easy_positive,states,6,2,4,1,3,F,VERIFIED_TRUE,True,0.296954,44.902,False,0,,False,diagnostic_stress
+eaa5f7900dabebb9821b5df3,60cc85e78959b1ddc05347,vitamin_baseline,2,adversarial_trap,states,10,2,4,1,3,F,VERIFIED_FALSE,False,0.294231,45.035,False,0,,False,diagnostic_stress
+58587ee7e7cb83d26bdeaf07,b77e40099d9572068aed5b,vitamin_baseline,0,unavoidable_goal,states,6,2,4,1,3,F,VERIFIED_TRUE,True,0.291743,44.156,False,0,,False,trivial_agreement_control
+683deec8428fa86f0da769b5,dfca1aac40d6c988db3dbf,vitamin_baseline,0,easy_positive,states,50,2,4,1,3,F,VERIFIED_TRUE,True,0.29306,45.285,False,0,,False,diagnostic_stress
+bd905188d2ee6e681678c955,287db93ac9b644162eec56,vitamin_baseline,0,label_patterns,states,50,2,4,1,3,F,VERIFIED_FALSE,False,0.343851,45.504,False,0,,False,diagnostic_stress
+5ac2e7e953d2ac2153a6f06a,df7eef9236fd0183fd9ef2,vitamin_full,0,label_patterns,states,20,2,4,1,3,F,VERIFIED_FALSE,False,0.307065,45.051,False,0,,False,diagnostic_stress
+e1596b57a37466b6bc7808e9,23f9bc99a2298c3f8e4d54,s4h,1,adversarial_trap,states,50,2,4,1,3,F,ERROR,,0.262532,42.184,False,2,No module named 'pkg_resources',False,diagnostic_stress
+4e81e1608972602f2b08a83d,b77e40099d9572068aed5b,vitamin_full,1,unavoidable_goal,states,6,2,4,1,3,F,VERIFIED_TRUE,True,0.295882,45.121,False,0,,False,trivial_agreement_control
+4badb0d173e3cc24347fa405,23f9bc99a2298c3f8e4d54,s4h,2,adversarial_trap,states,50,2,4,1,3,F,ERROR,,0.256772,41.613,False,2,No module named 'pkg_resources',False,diagnostic_stress
+7b16aca80a7f9368692ebcb1,2db8dc6daac63140c85fe0,vitamin_full,0,unavoidable_goal,states,50,2,4,1,3,F,VERIFIED_TRUE,True,0.297347,45.219,False,0,,False,trivial_agreement_control
+bbc43e69503dc0658168df66,23f9bc99a2298c3f8e4d54,vitamin_baseline,0,adversarial_trap,states,50,2,4,1,3,F,VERIFIED_FALSE,False,0.29708,44.316,False,0,,False,diagnostic_stress
+ae935416bd12b421d2c46c15,eb78f85ba2acedb1940c08,s4h,0,unavoidable_goal,states,100,2,4,1,3,F,ERROR,,0.306356,41.984,False,2,No module named 'pkg_resources',False,trivial_agreement_control
+4f876ef9f952ea83751e5b3b,51fc4e25aecb4017fbda4a,vitamin_baseline,0,unavoidable_goal,states,4,2,4,1,3,F,VERIFIED_TRUE,True,0.39365,44.797,False,0,,False,trivial_agreement_control
+70abfe8a7b6b0a9c5768c2af,34167f5660b9a51890bf95,vitamin_full,0,easy_positive,states,4,2,4,1,3,F,VERIFIED_TRUE,True,0.383922,44.645,False,0,,False,diagnostic_stress
+926648dd34a85170f70e8732,dfca1aac40d6c988db3dbf,vitamin_baseline,1,easy_positive,states,50,2,4,1,3,F,VERIFIED_TRUE,True,0.387724,45.008,False,0,,False,diagnostic_stress
+fd33cbd1ec9612b4329f26d9,732e891a5a464898acb4d5,vitamin_baseline,0,all_goal,states,10,2,4,1,3,F,VERIFIED_TRUE,True,0.389684,44.66,False,0,,False,trivial_agreement_control
+d9d4992a1ba9a45ae3f53a83,91d964f698a501cf14a372,s4h,1,adversarial_trap,states,4,2,4,1,3,F,ERROR,,0.308684,42.191,False,2,No module named 'pkg_resources',False,diagnostic_stress

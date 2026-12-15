@@ -1,0 +1,174 @@
+"""Handler functions for CTL temporal operators (EX/AX/EF/AF/EG/AG/AR/EU/AU/ER).
+
+Boolean connectives (NOT/OR/AND/IMPLIES) are handled by
+``shared.boolean_operators`` and wired in ``CTL.solver``.
+"""
+
+from types import SimpleNamespace
+from typing import TYPE_CHECKING, Any
+
+from model_checker.algorithms.explicit.CTL.preimage import (
+    pre_image_all,
+    pre_image_exist,
+    pre_release_universal,
+)
+from model_checker.algorithms.explicit.shared.fixpoint_iter import (
+    greatest_fixpoint,
+    least_fixpoint,
+)
+from model_checker.utils.literals import parse_state_set_literal
+
+if TYPE_CHECKING:
+    from model_checker.parsers.game_structures.cgs.cgs import CGS
+
+
+def handle_ex(cgs: "CGS", node: Any) -> None:
+    """Handle EX operator: there exists a next state satisfying phi."""
+    states = parse_state_set_literal(node.left.value)
+    reverse_index = (
+        cgs.get_reverse_index() if hasattr(cgs, "get_reverse_index") else None
+    )
+    edges = cgs.get_edges()
+    result = {
+        str(s) for s in pre_image_exist(edges, states, reverse_index=reverse_index)
+    }
+    node.value = str(tuple(sorted({str(s) for s in result})))
+
+
+def handle_ax(cgs: "CGS", node: Any) -> None:
+    """Handle AX operator: all next states satisfy phi."""
+    states = parse_state_set_literal(node.left.value)
+    result = {str(s) for s in pre_image_all(cgs.get_edges(), cgs.states, states)}
+    node.value = str(tuple(sorted({str(s) for s in result})))
+
+
+def handle_ef(cgs: "CGS", node: Any) -> None:
+    """Handle EF operator: there exists a path eventually reaching phi."""
+    target = parse_state_set_literal(node.left.value)
+    edges = cgs.get_edges()
+    reverse_index = (
+        cgs.get_reverse_index() if hasattr(cgs, "get_reverse_index") else None
+    )
+
+    def update(T: set[str]) -> set[str]:
+        return T.union(pre_image_exist(edges, T, reverse_index=reverse_index))
+
+    result = least_fixpoint(target, update)
+    node.value = str(tuple(sorted({str(s) for s in result})))
+
+
+def _compute_af(cgs: "CGS", node: Any, cached_edges=None) -> set[str]:
+    """Compute AF phi = all_states - EG not_phi. Returns the state set."""
+    all_states = cgs.all_states_set
+    not_phi = all_states - parse_state_set_literal(node.left.value)
+    edges = cached_edges if cached_edges is not None else cgs.get_edges()
+    reverse_index = (
+        cgs.get_reverse_index() if hasattr(cgs, "get_reverse_index") else None
+    )
+
+    def update(T: set[str]) -> set[str]:
+        return not_phi.intersection(
+            pre_image_exist(edges, T, reverse_index=reverse_index)
+        )
+
+    eg_not_phi = greatest_fixpoint(all_states.copy(), update)
+    return all_states - eg_not_phi
+
+
+def handle_af(cgs: "CGS", node: Any) -> None:
+    """Handle AF operator: all paths eventually reach phi."""
+    node.value = str(tuple(sorted({str(s) for s in _compute_af(cgs, node)})))
+
+
+def _compute_eg(cgs: "CGS", node: Any, cached_edges=None) -> set[str]:
+    """Compute EG phi. Returns the state set."""
+    all_states = cgs.all_states_set
+    target = parse_state_set_literal(node.left.value)
+    edges = cached_edges if cached_edges is not None else cgs.get_edges()
+    reverse_index = (
+        cgs.get_reverse_index() if hasattr(cgs, "get_reverse_index") else None
+    )
+
+    def update(T: set[str]) -> set[str]:
+        return target.intersection(
+            pre_image_exist(edges, T, reverse_index=reverse_index)
+        )
+
+    return greatest_fixpoint(all_states.copy(), update)
+
+
+def handle_eg(cgs: "CGS", node: Any) -> None:
+    """Handle EG operator: there exists a path where phi holds globally."""
+    node.value = str(tuple(sorted({str(s) for s in _compute_eg(cgs, node)})))
+
+
+def handle_ag(cgs: "CGS", node: Any) -> None:
+    """Handle AG operator: all paths satisfy phi globally."""
+    all_states = cgs.all_states_set
+    not_phi = all_states - parse_state_set_literal(node.left.value)
+    edges = cgs.get_edges()
+
+    def update(T: set[str]) -> set[str]:
+        return T.union(pre_image_exist(edges, T))
+
+    ef_not_phi = least_fixpoint(not_phi, update)
+    node.value = str(tuple(sorted({str(s) for s in all_states - ef_not_phi})))
+
+
+def handle_ar(cgs: "CGS", node: Any) -> None:
+    """Handle AR operator: universal release A(phi R psi)."""
+    phi_states = parse_state_set_literal(node.left.value)
+    psi_states = parse_state_set_literal(node.right.value)
+    result = {str(s) for s in pre_release_universal(cgs, phi_states, psi_states)}
+    node.value = str(tuple(sorted({str(s) for s in result})))
+
+
+def handle_eu(cgs: "CGS", node: Any) -> None:
+    """Handle EU operator: exists path where phi holds until psi."""
+    phi_states = parse_state_set_literal(node.left.value)
+    psi_states = parse_state_set_literal(node.right.value)
+    edges = cgs.get_edges()
+    reverse_index = (
+        cgs.get_reverse_index() if hasattr(cgs, "get_reverse_index") else None
+    )
+
+    def update(T: set[str]) -> set[str]:
+        return T.union(
+            phi_states.intersection(
+                pre_image_exist(edges, T, reverse_index=reverse_index)
+            )
+        )
+
+    result = least_fixpoint(psi_states, update)
+    node.value = str(tuple(sorted({str(s) for s in result})))
+
+
+def _compute_au(cgs: "CGS", node: Any, cached_edges=None) -> set[str]:
+    """Compute A(phi U psi) = mu Y. psi or (phi and AX Y). Returns the state set."""
+    phi_states = {str(s) for s in parse_state_set_literal(node.left.value)}
+    psi_states = parse_state_set_literal(node.right.value)
+    all_states = cgs.all_states_set
+    edges = cached_edges if cached_edges is not None else cgs.get_edges()
+
+    def update(T: set[str]) -> set[str]:
+        return T.union(phi_states.intersection(pre_image_all(edges, all_states, T)))
+
+    return least_fixpoint(psi_states, update)
+
+
+def handle_au(cgs: "CGS", node: Any) -> None:
+    """Handle AU operator: all paths satisfy phi until psi."""
+    node.value = str(tuple(sorted({str(s) for s in _compute_au(cgs, node)})))
+
+
+def handle_er(cgs: "CGS", node: Any) -> None:
+    """Handle ER operator: E(phi R psi) = not A(not phi U not psi)."""
+    all_states = cgs.all_states_set
+    not_phi = all_states - parse_state_set_literal(node.left.value)
+    not_psi = all_states - parse_state_set_literal(node.right.value)
+    dual = SimpleNamespace(
+        left=SimpleNamespace(value=str(tuple(sorted({str(s) for s in not_phi})))),
+        right=SimpleNamespace(value=str(tuple(sorted({str(s) for s in not_psi})))),
+    )
+    a_not_phi_u_not_psi = _compute_au(cgs, dual)
+    node.value = str(tuple(sorted({str(s) for s in all_states - a_not_phi_u_not_psi})))

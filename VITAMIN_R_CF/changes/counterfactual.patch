@@ -1,0 +1,2832 @@
+--- a/README.md
++++ b/README.md
+@@ -95,3 +95,11 @@
+ Distributed under the SOURCE-AVAILABLE NON-COMMERCIAL LICENSE. See LICENSE for
+ the full text. Commercial use requires prior written permission from the
+ copyright holder.
++
++
++## Experimental NatATL failure-guided extension (2026-11-14)
++
++See [START_HERE_IT.md](START_HERE_IT.md) for the new opt-in CLI, local demo,
++regressions and reproducible ablation runner. This working-copy extension is
++not an official upstream release. Semantic arguments and limits are in
++[COUNTERFACTUAL_SOUNDNESS.md](docs/NatATL/COUNTERFACTUAL_SOUNDNESS.md).
+--- a/model_checker/algorithms/explicit/NatATL/Memoryless/NatATL.py
++++ b/model_checker/algorithms/explicit/NatATL/Memoryless/NatATL.py
+@@ -12,10 +12,12 @@
+     value_error_to_response,
+ )
+ 
++from model_checker.algorithms.explicit.NatATL.search_control import SearchLimit
++
+ logger = logging.getLogger(__name__)
+ 
+ 
+-def model_checking(formula: str, model_path: str, *, appropriateness="first-match", return_all_states=True) -> dict[str, Any]:
++def model_checking(formula: str, model_path: str, *, appropriateness="first-match", return_all_states=True, search_options=None) -> dict[str, Any]:
+     """Check NatATL under bounded memoryless natural strategies."""
+ 
+     if not isinstance(formula, str) or not formula.strip():
+@@ -29,7 +31,11 @@
+         )
+ 
+     try:
+-        return check_memoryless_formula(formula, model_path, appropriateness=appropriateness, return_all_states=return_all_states)
++        return check_memoryless_formula(formula, model_path, appropriateness=appropriateness, return_all_states=return_all_states, search_options=search_options)
++
++    except SearchLimit as exc:
++        return {"Satisfiability": None, "Status": "UNKNOWN_LIMIT", "Limit": str(exc),
++                "Search Statistics": exc.statistics, "State Set Complete": False}
+ 
+     except FileNotFoundError:
+         return create_error_response(
+--- a/model_checker/algorithms/explicit/NatATL/Memoryless/lazy_generation.py
++++ b/model_checker/algorithms/explicit/NatATL/Memoryless/lazy_generation.py
+@@ -71,6 +71,7 @@
+     actions_by_agent: Mapping[int, Sequence[str]],
+     propositions: Sequence[str],
+     bound: int,
++    *, reject_prefix=None,
+ ) -> Iterator[list[dict]]:
+     """
+     Generate collective strategies in increasing total complexity.
+@@ -121,11 +122,15 @@
+                     "condition_action_pairs": rules
+                 })
+ 
+-                yield from at_cost(
+-                    index + 1,
+-                    remaining - individual_cost,
+-                    profile,
+-                )
++                # A callback may reject only if EVERY completion is losing.
++                # Do not call it for complete profiles: those use the normal checker.
++                if not (reject_prefix is not None and index + 1 < len(agents)
++                        and reject_prefix(agents[:index + 1], tuple(profile))):
++                    yield from at_cost(
++                        index + 1,
++                        remaining - individual_cost,
++                        profile,
++                    )
+ 
+                 profile.pop()
+ 
+--- a/model_checker/algorithms/explicit/NatATL/Memoryless/modal_backend.py
++++ b/model_checker/algorithms/explicit/NatATL/Memoryless/modal_backend.py
+@@ -73,21 +73,29 @@
+         current = updated
+ 
+ 
+-def make_modal_backend(cgs, model_path: str, *, appropriateness="first-match") -> Callable:
+-    """Build one run-local evaluator; full state-set results are the default.
+-
+-    ``needed`` is only for callers explicitly requesting a partial decision.
+-    Never pass the initial state as ``needed`` for nested state-set operands.
++def make_modal_backend(cgs, model_path: str, *, appropriateness="first-match",
++                       search_options=None, session=None) -> Callable:
++    """Run-local exact memoryless backend. Baseline behavior is preserved.
++
++    New reuse is scoped to each modality. Partial root decisions never stand in
++    for exact truth sets of nested operands. No cache is global or model-mutable.
+     """
++    from time import perf_counter
+     from model_checker.parsers.game_structures.cgs.semantic_snapshot import prepare_cgs
+     from model_checker.algorithms.explicit.NatATL.Memoryless.pruning import compile_memoryless_profile
+     from model_checker.algorithms.explicit.NatATL.strategy_errors import InadmissibleStrategy
++    from model_checker.algorithms.explicit.NatATL.search_control import SearchSession, atl_winning
++    from model_checker.algorithms.explicit.NatATL.counterfactual import (
++        BoundedCache, FailureStore, extract_failure, replay_memoryless,
++    )
++    session = session or SearchSession(search_options)
++    options, stats = session.options, session.stats
+     snapshot = prepare_cgs(cgs)
+-    names = snapshot.states
+-    states = set(names)
+-    guard_cache = {}
++    names, states, guard_cache = snapshot.states, set(snapshot.states), {}
+ 
+     def backend(agents, k, op, left, right, *, needed=None):
++        session.check()
++        stats["Searches"] += 1
+         if type(k) is not int or k < 0 or len(set(agents)) != len(agents):
+             raise ValueError("Invalid coalition or complexity bound")
+         if any(type(a) is not int or a < 1 or a > snapshot.number_of_agents for a in agents):
+@@ -95,43 +103,121 @@
+         required_states = states if needed is None else set(needed)
+         if not required_states <= states:
+             raise ValueError("Unknown requested state")
++        if op not in {"X", "F", "G", "U", "W"} or ((op in {"U", "W"}) != (right is not None)):
++            raise ValueError("Invalid temporal objective")
++        if not set(left) <= states or (right is not None and not set(right) <= states):
++            raise ValueError("Unknown temporal operand")
++        backend.witnesses = {}
++        if options.atl_prefilter:
++            begin = perf_counter()
++            possible = atl_winning(snapshot, agents, op, left, right)
++            stats["ATL Seconds"] += perf_counter() - begin
++            stats["ATL Filtered States"] += len(required_states - possible)
++            required_states = required_states & possible
++        if not required_states:
++            return set()
+         actions_by_agent = {a: sorted(set().union(*(snapshot.enabled[s][a] for s in names)))
+                             for a in agents}
+-        winners = set()
+-        backend.witnesses = {}
+-        backend.stats = {"Candidates Examined": 0, "Duplicate Policies Skipped": 0,
+-                         "Temporal Checks": 0}
+-        seen = set()
+-        for candidate in collective_strategies(
++        winners, seen = set(), set()
++        failures, cache = FailureStore(op, left, right, session), BoundedCache(session)
++
++        def reject_prefix(assigned, prefix):
++            session.check()
++            unresolved = required_states - winners
++            if not unresolved or any(s not in failures.by_start for s in unresolved):
++                return False
++            begin = perf_counter()
++            stats["Prefix Checks"] += 1
++            try:
++                selected = compile_memoryless_profile(
++                    snapshot, assigned, prefix, appropriateness=appropriateness,
++                    guard_cache=guard_cache)
++            except InadmissibleStrategy:
++                stats["Inadmissible Prefixes Pruned"] += 1
++                stats["Prefix Seconds"] += perf_counter() - begin
++                return True
++            rejected = failures.covers(unresolved, lambda c: replay_memoryless(
++                c, snapshot, agents, assigned, selected, session))
++            stats["Prefix Seconds"] += perf_counter() - begin
++            if rejected:
++                stats["Prefixes Pruned"] += 1
++            return rejected
++
++        iterator = iter(collective_strategies(
+             agents=agents, actions_by_agent=actions_by_agent,
+             propositions=snapshot.propositions, bound=k,
+-        ):
+-            backend.stats["Candidates Examined"] += 1
++            **({"reject_prefix": reject_prefix} if options.prefix_pruning else {}),
++        ))
++        while True:
++            session.check()
++            begin = perf_counter()
++            try:
++                candidate = next(iterator)
++            except StopIteration:
++                stats["Generation Seconds"] += perf_counter() - begin
++                break
++            stats["Generation Seconds"] += perf_counter() - begin
++            session.candidate()
++            begin = perf_counter()
+             try:
+                 selected = compile_memoryless_profile(
+                     snapshot, agents, candidate, appropriateness=appropriateness,
+-                    guard_cache=guard_cache,
+-                )
++                    guard_cache=guard_cache)
+             except InadmissibleStrategy:
++                stats["Inadmissible Candidates"] += 1
++                stats["Validation Seconds"] += perf_counter() - begin
+                 continue
++            stats["Validation Seconds"] += perf_counter() - begin
++            stats["Admissible Candidates"] += 1
+             signature = tuple(selected[state] for state in names)
+             if signature in seen:
+-                backend.stats["Duplicate Policies Skipped"] += 1
++                stats["Duplicate Policies Skipped"] += 1
+                 continue
+-            seen.add(signature)
++            seen.add(signature)  # Existing snapshot optimization, in EVERY mode.
++            if options.counterexamples:
++                begin = perf_counter()
++                rejected = failures.covers(required_states - winners, lambda c: replay_memoryless(
++                    c, snapshot, agents, agents, selected, session))
++                stats["Replay Seconds"] += perf_counter() - begin
++                if rejected:
++                    stats["Counterexample Rejections"] += 1
++                    continue
++            begin = perf_counter()
+             successors = {s: {t for t, joint in snapshot.outgoing[s]
+                               if all(joint[a-1] == action for a, action in zip(agents, selected[s]))}
+                           for s in names}
+-            backend.stats["Temporal Checks"] += 1
+-            winning_states = universal_temporal_states(successors, op, left, right)
+-            for state in winning_states - winners:
++            stats["Product Seconds"] += perf_counter() - begin
++            stats["Products Built"] += 1
++            stats["Product Nodes Total"] += len(successors)
++            stats["Product Nodes Peak"] = max(stats["Product Nodes Peak"], len(successors))
++            stats["Product Edges Total"] += sum(map(len, successors.values()))
++            cached, key = False, None
++            if options.graph_cache:
++                begin = perf_counter()
++                key = tuple(tuple(sorted(successors[s])) for s in names)
++                cached, winning_states = cache.get(key)
++                stats["Cache Seconds"] += perf_counter() - begin
++            if not cached:
++                begin = perf_counter()
++                stats["Temporal Checks"] += 1
++                winning_states = universal_temporal_states(successors, op, left, right)
++                stats["Temporal Seconds"] += perf_counter() - begin
++                if options.graph_cache:
++                    cache.put(key, frozenset(winning_states))
++            if options.counterexamples:
++                begin = perf_counter()
++                for state in sorted(required_states - winners - set(winning_states)):
++                    failures.add(extract_failure(successors, state, op, set(left),
++                                                None if right is None else set(right),
++                                                set(winning_states)))
++                stats["Certificate Seconds"] += perf_counter() - begin
++            for state in set(winning_states) - winners:
+                 backend.witnesses[state] = candidate
+             winners.update(winning_states)
+             if required_states <= winners:
+                 break
+         return winners
+-    backend.witnesses = {}
+-    backend.stats = {}
++    backend.witnesses, backend.stats, backend.session = {}, stats, session
+     return backend
+ 
+ 
+@@ -139,7 +225,7 @@
+ def check_memoryless_formula(
+     formula: str,
+     model_path: str,
+-    *, appropriateness="first-match", return_all_states=True,
++    *, appropriateness="first-match", return_all_states=True, search_options=None, session=None,
+ ) -> dict:
+     """Compositional NatATL memoryless verification."""
+ 
+@@ -178,7 +264,8 @@
+             for child in node[1:]:
+                 validate_atoms(child)
+     validate_atoms(ast)
+-    modal_backend = make_modal_backend(cgs, model_path, appropriateness=appropriateness)
++    modal_backend = make_modal_backend(cgs, model_path, appropriateness=appropriateness,
++                                       search_options=search_options, session=session)
+ 
+     root_modal = (isinstance(ast, tuple) and isinstance(ast[0], str)
+                   and MODAL.fullmatch(ast[0]))
+@@ -252,5 +339,7 @@
+     if not result["State Set Complete"]:
+         result["Queried States"] = [initial]
+         result["Satisfying Queried States"] = result.pop("Satisfying States")
+-    result["Search Statistics"] = dict(modal_backend.stats)
++    result["Search Statistics"] = modal_backend.session.finish()
++    if modal_backend.session.options.collect_evidence:
++        result["Failure Evidence"] = list(modal_backend.session.evidence)
+     return result
+--- a/model_checker/algorithms/explicit/NatATL/Recall/recall_compositional.py
++++ b/model_checker/algorithms/explicit/NatATL/Recall/recall_compositional.py
+@@ -52,6 +52,8 @@
+     initial_state: str | None = None,
+     generator: str = "canonical",
+     complete_supported_grammar: bool = False,
++    search_options=None,
++    session=None,
+ ) -> dict[str, Any]:
+     """Evaluate NatATL Recall recursively on every CGS state.
+ 
+@@ -67,6 +69,9 @@
+     if complete_supported_grammar and generator != "extended":
+         raise ValueError("Complete supported-grammar checking requires generator='extended'")
+     from model_checker.algorithms.explicit.NatATL.Recall.recall_context import RecallContext
++    from time import perf_counter
++    from model_checker.algorithms.explicit.NatATL.search_control import SearchSession, atl_winning
++    session = session or SearchSession(search_options)
+     context = RecallContext(cgs)
+     view = context.snapshot
+     states, propositions, n_agents = view.states, view.propositions, view.number_of_agents
+@@ -136,6 +141,7 @@
+         return Evidence(yes_set, no_set)
+ 
+     def evaluate(node: Any) -> Evidence:
++        session.check()
+         try:
+             if node in cache:
+                 return cache[node]
+@@ -206,7 +212,19 @@
+                         raise AssertionError(
+                             "A child of complete Recall checking is not two-valued"
+                         )
++                atl_possible = None
++                if session.options.atl_prefilter and complete_supported_grammar:
++                    tick = perf_counter()
++                    atl_possible = atl_winning(view, coalition, op, left.true,
++                                               right.true if right is not None else None)
++                    session.stats["ATL Seconds"] += perf_counter() - tick
+                 for state in states:
++                    session.check()
++                    if atl_possible is not None and state not in atl_possible:
++                        no.add(state)
++                        refutations[(node, state)] = (bound, "ATL_OVERAPPROXIMATION_NEGATIVE")
++                        session.stats["ATL Filtered States"] += 1
++                        continue
+                     # Exact negative certificates independent of regex generation.
+                     if bound < len(coalition):
+                         no.add(state)
+@@ -223,7 +241,7 @@
+                         initial_state=state,
+                         generator=generator,
+                         certify_restricted_exhaustion=complete_supported_grammar,
+-                        context=context,
++                        context=context, session=session,
+                     )
+                     if search["Satisfiability"] is True:
+                         yes.add(state)
+@@ -269,7 +287,7 @@
+         "State Set Complete": evidence.true | evidence.false == universe,
+         "Proven True States": sorted(evidence.true),
+         "Undecided States": sorted(universe - evidence.true - evidence.false),
+-        "Search Statistics": dict(context.stats),
++        "Search Statistics": {**context.stats, **session.finish()},
+         "State Verdicts": {
+             state: ("TRUE" if state in evidence.true else "FALSE" if state in evidence.false else "INCONCLUSIVE")
+             for state in states
+@@ -287,6 +305,8 @@
+         cost, reason = refutations[(ast, start)]
+         output["Complexity Bound"] = cost
+         output["Negative Certificate"] = reason
++    if session.options.collect_evidence:
++        output["Failure Evidence"] = list(session.evidence)
+     return output
+ 
+ 
+@@ -297,6 +317,8 @@
+     initial_state: str | None = None,
+     generator: str = "canonical",
+     complete_supported_grammar: bool = False,
++    search_options=None,
++    session=None,
+ ) -> dict[str, Any]:
+     """Parse a textual NatATL formula using VITAMIN's native parser."""
+     if not isinstance(formula, str) or not formula.strip():
+@@ -310,4 +332,5 @@
+     return check_compositional_recall_ast(
+         cgs, ast, initial_state=initial_state, generator=generator,
+         complete_supported_grammar=complete_supported_grammar,
++        search_options=search_options, session=session,
+     )
+--- a/model_checker/algorithms/explicit/NatATL/Recall/recall_context.py
++++ b/model_checker/algorithms/explicit/NatATL/Recall/recall_context.py
+@@ -1,4 +1,5 @@
+ """Run-local Recall snapshot and caches; no state is attached to the mutable CGS."""
++from time import perf_counter
+ from model_checker.algorithms.explicit.NatATL.Recall.history_automaton import HistoryRegex
+ from model_checker.parsers.game_structures.cgs.semantic_snapshot import prepare_cgs
+ 
+@@ -8,11 +9,13 @@
+         self.monitors = {}
+         self.rule_results = {}
+         self.stats = {"Regex Compilations": 0, "Appropriateness Checks": 0,
+-                      "Appropriateness Cache Hits": 0}
++                      "Appropriateness Cache Hits": 0, "Regex Compilation Seconds": 0.0}
+ 
+     def monitor(self, pattern):
+         if pattern not in self.monitors:
++            begin = perf_counter()
+             self.monitors[pattern] = HistoryRegex(pattern, self.snapshot.propositions)
++            self.stats["Regex Compilation Seconds"] += perf_counter() - begin
+             self.stats["Regex Compilations"] += 1
+         return self.monitors[pattern]
+ 
+--- a/model_checker/algorithms/explicit/NatATL/Recall/recall_full_strategy_generation.py
++++ b/model_checker/algorithms/explicit/NatATL/Recall/recall_full_strategy_generation.py
+@@ -73,6 +73,7 @@
+     actions_by_agent: Mapping[int, Sequence[str]],
+     propositions: Sequence[str],
+     bound: int,
++    *, reject_prefix=None,
+ ) -> Iterator[list[dict]]:
+     """Enumerate collective strategies in nondecreasing total cost <= bound.
+ 
+@@ -118,7 +119,9 @@
+                 agent_cost, inventories[coalition[index]], propositions
+             ):
+                 prefix.append(strategy)
+-                yield from assign(index + 1, remaining - agent_cost, prefix)
++                if not (reject_prefix is not None and index + 1 < n_agents
++                        and reject_prefix(coalition[:index + 1], tuple(prefix))):
++                    yield from assign(index + 1, remaining - agent_cost, prefix)
+                 prefix.pop()
+ 
+     for total_cost in range(n_agents, bound + 1):
+--- a/model_checker/algorithms/explicit/NatATL/Recall/recall_solver.py
++++ b/model_checker/algorithms/explicit/NatATL/Recall/recall_solver.py
+@@ -43,6 +43,8 @@
+     generator: str = "canonical",
+     certify_restricted_exhaustion: bool = False,
+     context=None,
++    search_options=None,
++    session=None,
+ ) -> dict[str, Any]:
+     """Find a globally appropriate bounded strategy for a universal objective.
+ 
+@@ -109,30 +111,103 @@
+     }
+     context.require_idle(coalition)
+ 
+-    checked = 0
+-    appropriate = 0
+-    # Costs grow from |A| through bound in either generator.
+-    for profile in enumerate_profiles(
+-        coalition, action_inventory, props, bound
+-    ):
++    from time import perf_counter
++    from model_checker.algorithms.explicit.NatATL.search_control import SearchSession
++    from model_checker.algorithms.explicit.NatATL.counterfactual import (
++        BoundedCache, FailureStore, RecallController, replay_recall,
++        bisimulation_key, extract_failure,
++    )
++    from model_checker.algorithms.explicit.NatATL.Recall.recall_appropriateness import validate_recall_profile
++    from model_checker.algorithms.explicit.NatATL.Recall.recall_product import build_recall_product
++    from model_checker.algorithms.explicit.NatATL.Recall.recall_temporal import universal_temporal_states
++    session = session or SearchSession(search_options)
++    options, stats = session.options, session.stats
++    stats["Searches"] += 1
++    failures = FailureStore(op, left, right, session)
++    cache = BoundedCache(session)
++    checked = appropriate = 0
++
++    def reject_prefix(assigned, prefix):
++        session.check()
++        if start not in failures.by_start:
++            return False
++        begin = perf_counter()
++        stats["Prefix Checks"] += 1
++        try:
++            validate_recall_profile(cgs, assigned, prefix, context=context)
++        except InappropriateRecallRule:
++            stats["Inadmissible Prefixes Pruned"] += 1
++            stats["Prefix Seconds"] += perf_counter() - begin
++            return True
++        controller = RecallController(context, assigned, prefix)
++        rejected = failures.covers({start}, lambda c: replay_recall(
++            c, view, coalition, controller, session))
++        stats["Prefix Seconds"] += perf_counter() - begin
++        if rejected:
++            stats["Prefixes Pruned"] += 1
++        return rejected
++
++    iterator = iter(enumerate_profiles(
++        coalition, action_inventory, props, bound,
++        **({"reject_prefix": reject_prefix}
++           if options.prefix_pruning and generator == "extended" else {}),
++    ))
++    while True:
++        session.check()
++        begin = perf_counter()
++        try:
++            profile = next(iterator)
++        except StopIteration:
++            stats["Generation Seconds"] += perf_counter() - begin
++            break
++        stats["Generation Seconds"] += perf_counter() - begin
++        session.candidate()
+         checked += 1
++        begin = perf_counter()
+         try:
+-            product = build_validated_recall_product(
+-                cgs, coalition, profile, initial_state=start, context=context
+-            )
++            validate_recall_profile(cgs, coalition, profile, context=context)
+         except InappropriateRecallRule:
+-            # Inadmissible candidates are expected during enumeration.
++            stats["Inadmissible Candidates"] += 1
++            stats["Validation Seconds"] += perf_counter() - begin
+             continue
+-
++        stats["Validation Seconds"] += perf_counter() - begin
+         appropriate += 1
+-        left_product = {
+-            node for node in product.successors if node.state in left
+-        }
+-        right_product = (
+-            {node for node in product.successors if node.state in right}
+-            if right is not None else None
+-        )
+-        if check_initial(product, op, left_product, right_product):
++        stats["Admissible Candidates"] += 1
++        if options.counterexamples:
++            begin = perf_counter()
++            controller = RecallController(context, coalition, profile)
++            rejected = failures.covers({start}, lambda c: replay_recall(
++                c, view, coalition, controller, session))
++            stats["Replay Seconds"] += perf_counter() - begin
++            if rejected:
++                stats["Counterexample Rejections"] += 1
++                continue
++        begin = perf_counter()
++        product = build_recall_product(cgs, coalition, profile, initial_state=start, context=context)
++        stats["Product Seconds"] += perf_counter() - begin
++        stats["Products Built"] += 1
++        stats["Product Nodes Total"] += len(product.successors)
++        stats["Product Nodes Peak"] = max(stats["Product Nodes Peak"], len(product.successors))
++        stats["Product Edges Total"] += sum(map(len, product.successors.values()))
++        left_product = {node for node in product.successors if node.state in left}
++        right_product = ({node for node in product.successors if node.state in right}
++                         if right is not None else None)
++        cached, key = False, None
++        if options.graph_cache:
++            begin = perf_counter()
++            key = bisimulation_key(product.successors, lambda n: n.state, product.initial)
++            cached, success = cache.get(key)
++            stats["Cache Seconds"] += perf_counter() - begin
++        winning = None
++        if not cached:
++            begin = perf_counter()
++            stats["Temporal Checks"] += 1
++            winning = universal_temporal_states(product, op, left_product, right_product)
++            success = product.initial in winning
++            stats["Temporal Seconds"] += perf_counter() - begin
++            if options.graph_cache:
++                cache.put(key, success)
++        if success:
+             cost = profile_cost(profile)
+             result = {
+                 "Satisfiability": True,
+@@ -143,6 +218,7 @@
+                 "Coalition": coalition,
+                 "Candidates Examined": checked,
+                 "Admissible Candidates": appropriate,
++                "Search Statistics": session.finish(),
+                 "res": "Result: True",
+                 "initial_state": f"Initial state {start}: True",
+                 "Search Scope": scope,
+@@ -151,6 +227,11 @@
+             if certify_restricted_exhaustion:
+                 result["Restricted Fragment Complete"] = True
+             return result
++        if options.counterexamples and not cached:
++            begin = perf_counter()
++            failures.add(extract_failure(product.successors, product.initial, op,
++                left_product, right_product, winning, lambda n: n.state))
++            stats["Certificate Seconds"] += perf_counter() - begin
+ 
+     if certify_restricted_exhaustion:
+         return {
+@@ -160,6 +241,7 @@
+             "Coalition": coalition,
+             "Candidates Examined": checked,
+             "Admissible Candidates": appropriate,
++            "Search Statistics": session.finish(),
+             "res": "Result: False",
+             "initial_state": f"Initial state {start}: False",
+             "Search Scope": scope,
+@@ -179,6 +261,7 @@
+         "Coalition": coalition,
+         "Candidates Examined": checked,
+         "Admissible Candidates": appropriate,
++        "Search Statistics": session.finish(),
+         "res": f"Result: Inconclusive ({generator} recall fragment exhausted)",
+         "initial_state": f"Initial state {start}: Inconclusive",
+         "Search Scope": scope,
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -48,6 +48,7 @@
+ Changelog = "https://github.com/VITAMIN-organisation/vitamin-model-checker/blob/main/CHANGELOG.md"
+ 
+ [project.optional-dependencies]
++benchmarks = ["psutil>=5.9"]
+ dev = [
+     "pytest>=7.4.0",
+     "pytest-cov>=4.1.0",
+--- /dev/null
++++ b/START_HERE_IT.md
+@@ -0,0 +1,146 @@
++# VITAMIN-R: counterexample-guided search -- guida operativa
++
++**Snapshot sperimentale del 14 novembre 2026.** Si parte dallo ZIP allegato
++`vitamin-model-checker-feat-natatl-memoryless-recall.zip`, che contiene gia'
++entrambe le implementazioni e le correzioni documentate dopo la review.
++Non e' una release ufficiale di VITAMIN, ne' un aggiornamento pubblicato su GitHub.
++Il commento dell'archivio identifica il commit
++`2908c73c03bafb9108e62c4dbad6dc2e40936913`; non e' stata verificata la sua
++posizione rispetto al branch remoto. Provenienza e differenze sono in `PROVENANCE.json`.
++
++## 1. Ambiente e verifica iniziale
++
++Usa **Python 3.12** (anche 3.11 e' coerente con le dipendenze del progetto).
++Evita Python 3.13 in un nuovo ambiente: il pin NumPy ereditato e' 1.26.x.
++Esegui tutti i comandi dalla cartella estratta, quella contenente `pyproject.toml`.
++
++```bash
++python -m venv .venv
++```
++
++Attiva con `.venv\Scripts\Activate.ps1` in Windows PowerShell oppure
++`source .venv/bin/activate` su Linux/macOS. Su PyCharm seleziona questo stesso
++interprete e questa cartella come working directory.
++
++```bash
++python -m pip install --upgrade pip
++python -m pip install -e ".[dev,benchmarks]"
++python -m pytest -q model_checker/tests/unit/algorithms/natatl/test_counterfactual.py
++python -m pytest -q model_checker/tests
++```
++
++`dev` installa gli strumenti di test; `benchmarks` aggiunge psutil, usato per la
++memoria del processo. Nessun LLM, servizio cloud o chiave API e' necessario.
++La validazione locale del pacchetto e le differenze dell'ambiente sono riportate
++in `validation/VALIDATION_REPORT.md`: i test non sostituiscono una prova formale.
++
++## 2. Demo interattiva locale
++
++```bash
++python demo/natatl_counterfactual_demo.py
++```
++
++Apri l'indirizzo localhost stampato dal programma. L'interfaccia permette di
++modificare modello TXT, formula, bound/coalizione, semantica, ablation e timeout;
++mostra witness, tracce/lassi fallimentari e contatori, anche affiancando baseline
++ed esecuzione ottimizzata. Lo scenario `history_alias` ha osservazioni correnti
++identiche ma richiede GO seguito da IDLE: a bound 3 e coalizione {1,2} il backend
++recall vince, quello memoryless no. Non e' una comparazione generale di velocita'.
++Il server e' per uso personale locale, non un servizio pubblico multiutente.
++
++## 3. Singola verifica da terminale
++
++```bash
++python -m model_checker.natatl_cli --model examples/natatl_cf/history_alias.txt --formula "<{1,2},3>F goal" --semantics recall --mode full --timeout 30 --collect-evidence --json runs/example.json
++```
++
++Per memoryless cambia `--semantics memoryless`; la sua convenzione ereditata e'
++`--appropriateness first-match`. Puoi scegliere esplicitamente `global`.
++Recall usa sempre appropriatezza globale e fallback obbligatorio IDLE.
++Le differenze semantiche non vengono nascoste: stesso k non significa stesso
++problema nei due backend. Per file formula usa `--formula-file formula.txt`.
++
++La nuova API Python e' `model_checker.algorithms.explicit.NatATL.optimized.model_checking`.
++Le vecchie entrypoint mantengono il comportamento baseline: per attivare tutte
++le nuove ottimizzazioni usa la CLI/API qui descritta, non un vecchio main.py.
++
++## 4. Campagne locali, nell'ordine consigliato
++
++**Smoke di compatibilita':** 30 processi isolati, nessuna pretesa di performance.
++
++```bash
++python experiments/natatl_cf/run.py --preset smoke --out runs/smoke --timeout 30 --memory-mb 4096
++```
++
++**Pilot:** 360 esecuzioni predefinite, tre ripetizioni, cinque ablation, entrambi
++i backend. Serve a scegliere limiti ragionevoli prima delle campagne piu' grandi.
++
++```bash
++python experiments/natatl_cf/run.py --preset pilot --out runs/pilot --timeout 60 --memory-mb 4096
++```
++
++**Bound k:** separa controlli positivi facili, ricerca fallimentare e sequenze
++history-dependent. Il fatto che k=32 termini non prova un witness minimo di costo 32.
++
++```bash
++python experiments/natatl_cf/run.py --preset k --out runs/k --timeout 120 --memory-mb 4096
++```
++
++Per gli altri assi sostituisci `k` con `states`, `props` o `coalition` e cambia
++cartella di output. `--preset suite` combina gli assi (2280 esecuzioni predefinite).
++Controlla prima il piano senza eseguirlo:
++
++```bash
++python experiments/natatl_cf/run.py --preset suite --out runs/suite --timeout 120 --memory-mb 4096 --plan-only
++python experiments/natatl_cf/run.py --preset suite --out runs/suite --timeout 120 --memory-mb 4096 --resume
++```
++
++Per riprendere un'esecuzione interrotta, ripeti **lo stesso comando** aggiungendo
++`--resume`. Codice, ambiente, input e opzioni devono coincidere. Per cambiare
++un limite o il codice crea una nuova cartella. `--retry-unknown` con `--resume`
++riprova timeout/errori senza cambiare il protocollo.
++
++Il filtro ATL e' inizialmente **disattivato**: su istanze ATL-negative altrimenti
++nasconderebbe il contributo del riuso dei fallimenti. Valutalo come ablation
++separata aggiungendo `--atl-prefilter` e usando una nuova cartella di output.
++
++Il dettaglio di famiglie, configurazioni personalizzate, metriche e cautele e'
++in `experiments/natatl_cf/README.md`.
++
++## 5. Cosa e' implementato e cosa no
++
++- Cache memoryless dell'esatta relazione dei successori; cache recall del
++  quoziente per bisimulazione del prodotto, preservando gli stati originali.
++- Riuso di prefissi finiti e lassi ottenuti da strategie complete, ammissibili e
++  verificate false. Con recall il lasso viene rieseguito sui **nuovi monitor**:
++  la ripetizione del solo stato CGS non giustifica il pruning.
++- Pruning anticipato di profili collettivi parziali: alcune strategie individuali
++  sono complete, gli altri agenti della coalizione ancora non assegnati.
++  Il certificato deve valere per **tutte** le loro azioni ammesse.
++- La generazione delle guardie/strategie rimane quella bounded del progetto;
++  non e' stata sostituita da POS2NAT. Non si apprendono vincoli su qualsiasi
++  regex o lista di regole ancora incompleta. Con un solo agente non esiste il
++  pruning di prefissi collettivi, ma rimangono replay e cache.
++- La cache recall entra **dopo** aver costruito il prodotto; il replay puo'
++  evitarne la costruzione, ma dopo aver controllato l'appropriatezza.
++- Limiti di tempo, memoria e candidati danno UNKNOWN, mai FALSE. Il limite
++  interno al replay rinuncia soltanto al filtro e prosegue la verifica normale.
++
++## 6. Risultati da conservare e paper
++
++Per ogni campagna conserva l'intera cartella: `results.csv`, `summary.md/json`,
++`manifest.json`, `plan.json`, modelli, log e JSON per caso. Non inviare soltanto
++medie o screenshot: i risultati UNKNOWN e i contatori parziali sono essenziali.
++
++```bash
++python experiments/natatl_cf/summarize.py --out runs/pilot
++```
++
++Il paper Overleaf e' consegnato in un archivio separato. Descrive il software e
++il protocollo, ma lascia **esplicitamente in sospeso i risultati prestazionali**.
++Prima della submission servono campagne completate e analizzate, URL del video,
++URL dell'artefatto pubblicato, conferma dei metadati e nota del supervisore.
++
++`by_configuration.csv` aggrega le ripetizioni dello stesso problema e modalita', con contatori e tempi per studiare i bottleneck senza mescolare famiglie e valori di k.
++
++I report e le patch storiche nella radice sono conservati dallo ZIP originale: per il contratto attuale usa `docs/NatATL/SEMANTIC_CONTRACT.md`, `RECALL_COMPLETENESS.md`, `REVIEW_RESOLUTION.md` e la nuova nota `COUNTERFACTUAL_SOUNDNESS.md`. Non riapplicare vecchie patch alla cieca.
+--- /dev/null
++++ b/demo/natatl_counterfactual_demo.html
+@@ -0,0 +1,22 @@
++<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
++<title>VITAMIN-R | Failure-guided verification</title>
++<style>
++:root{font-family:system-ui,sans-serif;color:#182536;background:#f3f5f7}body{max-width:1180px;margin:auto;padding:28px}header{border-bottom:2px solid #1a7773;margin-bottom:24px}h1{font-size:30px;margin:0 0 8px}h2{font-size:21px}p{line-height:1.5}.muted{color:#536173}.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}.card{background:white;border:1px solid #d5dde4;border-radius:8px;padding:20px;margin-bottom:20px}label{display:block;font-weight:600;margin:12px 0 5px}input,select,textarea,button{font:inherit;padding:8px;border:1px solid #b9c5cf;border-radius:4px;box-sizing:border-box}input[type=text],textarea,select{width:100%}textarea{font-family:ui-monospace,monospace;font-size:12px;line-height:1.5;height:300px;white-space:pre}button{background:#155e5a;color:white;border:0;cursor:pointer;padding:11px 18px}button:disabled{opacity:.5}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;max-height:360px;overflow:auto;background:#f5f7f9;padding:12px}table{border-collapse:collapse;width:100%;font-size:13px}td,th{text-align:left;padding:6px;border-bottom:1px solid #e0e5ea}.badge{display:inline-block;font-weight:700;padding:5px 9px;border-radius:5px;background:#e3f0ef}.trace{font:13px ui-monospace,monospace;padding:8px;background:#f0f4f8;margin:7px 0;overflow-wrap:anywhere}.error{color:#a52c2c}.check{display:flex;align-items:center;gap:8px;font-weight:400}.check input{width:auto}footer{font-size:13px;margin:20px 0} @media(max-width:750px){.grid{grid-template-columns:1fr}}
++</style>
++<header><h1>VITAMIN-R</h1><p class="muted">Bounded natural strategies. Memoryless and recall verification. Inspectable failure reuse.</p></header>
++<div class="grid"><section class="card"><h2>1. Model and objective</h2><label for="example">Example</label><select id="example"></select><label for="model">Concurrent game structure (TXT)</label><textarea id="model" spellcheck="false"></textarea><label for="formula">NatATL formula</label><input id="formula" type="text" value="<{1,2},3>F goal"><p class="muted">The coalition and its total guard-cost bound are in the formula. All opponent responses are retained.</p></section>
++<section class="card"><h2>2. Verification controls</h2><label for="semantics">Strategy semantics</label><select id="semantics"><option value="recall">Recall: regular history guards, global appropriateness</option><option value="memoryless">Memoryless: Boolean guards</option></select><label for="appropriateness">Memoryless appropriateness</label><select id="appropriateness"><option value="first-match">Effective first-match (input snapshot default)</option><option value="global">Global rule appropriateness</option></select><label for="mode">Optimization</label><select id="mode"><option value="full">Full: graph cache + counterexamples + coalition-prefix pruning</option><option value="combined">Graph cache + counterexamples</option><option value="cex">Counterexamples only</option><option value="cache">Graph cache only</option><option value="baseline">Uploaded baseline optimizations only</option></select><label for="timeout">Hard timeout per run (seconds)</label><input id="timeout" type="number" value="15" min="0.1" max="300"><label class="check"><input id="compare" type="checkbox" checked>Compare against the same-backend baseline</label><label class="check"><input id="atl" type="checkbox">Enable ATL-negative prefilter</label><p class="muted">Memoryless and recall have different fallback conventions. Compare optimization modes within one backend; a larger requested k is not a proven larger minimum witness cost.</p><button id="run">Verify</button><p id="status" role="status"></p></section></div>
++<div id="results" class="grid"></div><footer class="muted">Localhost-only interface. Finite automata products, not depth-bounded unfolding. Timeouts are UNKNOWN, never FALSE. Prefix pruning fixes complete policies for a proper subset of coalition agents; it does not prune arbitrary unfinished regular expressions.</footer>
++<script>
++const el=id=>document.getElementById(id);let examples=[];
++function loadExample(){const x=examples[Number(el('example').value)];el('model').value=x.text;el('formula').value=x.formula;}
++fetch('/api/examples').then(r=>r.json()).then(xs=>{examples=xs;xs.forEach((x,i)=>{const o=document.createElement('option');o.value=i;o.textContent=x.name;el('example').append(o);});loadExample();}).catch(e=>el('status').textContent=e);
++el('example').onchange=loadExample;
++function text(parent,tag,value,cls){const x=document.createElement(tag);x.textContent=value;if(cls)x.className=cls;parent.append(x);return x;}
++function render(run){const a=run.result;const card=document.createElement('section');card.className='card';text(card,'h2',run.mode);text(card,'span',a.Status,'badge');text(card,'p',`Initial-state verdict: ${a.Satisfiability===null?'UNKNOWN':a.Satisfiability}. End-to-end wall: ${run.elapsed.toFixed(3)} s.`);const stats=a['Search Statistics']||{};const table=document.createElement('table');
++['Candidates Examined','Prefixes Pruned','Counterexample Rejections','Graph Cache Hits','Products Built','Temporal Checks','Product Nodes Peak','Replay Inconclusive','Generation Seconds','Prefix Seconds','Validation Seconds','Product Seconds','Temporal Seconds','Replay Seconds','Cache Seconds'].forEach(k=>{if(stats[k]!==undefined){const row=document.createElement('tr');text(row,'td',k);text(row,'td',typeof stats[k]==='number'&&!Number.isInteger(stats[k])?stats[k].toFixed(6):stats[k]);table.append(row);}});card.append(table);
++if(a['Winning Strategy per agent']){text(card,'h3',`Winning ordered rules (cost ${a['Witness Complexity']})`);text(card,'pre',JSON.stringify(a['Winning Strategy per agent'],null,2));}
++const cs=a['Failure Evidence']||[];if(cs.length){text(card,'h3','Learned failing executions');cs.slice(0,8).forEach(c=>text(card,'div',`${c.operator}: ${c.states.join(' -> ')}${c.loop_start!==null?' -> repeat from position '+c.loop_start:''}`,'trace'));text(card,'p','These executions refute individual policies, not necessarily the existential NatATL formula. A recall lasso is reused only after all new monitor states and the word phase repeat.','muted');}
++const details=document.createElement('details');text(details,'summary','Full result JSON');text(details,'pre',JSON.stringify(a,null,2));card.append(details);el('results').append(card);}
++el('run').onclick=async()=>{el('run').disabled=true;el('status').textContent='Running isolated local checks...';el('results').replaceChildren();try{const r=await fetch('/api/check',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:el('model').value,formula:el('formula').value,semantics:el('semantics').value,appropriateness:el('appropriateness').value,mode:el('mode').value,timeout:Number(el('timeout').value),compare:el('compare').checked,atl:el('atl').checked})});const data=await r.json();if(!r.ok)throw new Error(data.error);data.runs.forEach(render);const definite=data.runs.map(x=>x.result.Satisfiability).filter(x=>typeof x==='boolean');el('status').textContent=new Set(definite).size>1?'STOP: definitive results disagree.':'Checks finished. Inspect verdicts, costs and saved failure evidence.';}catch(e){el('status').textContent=e.message;}finally{el('run').disabled=false;}};
++</script></html>
+--- /dev/null
++++ b/demo/natatl_counterfactual_demo.py
+@@ -0,0 +1,117 @@
++#!/usr/bin/env python3
++"""Offline localhost demonstration. Each verification runs in an isolated process."""
++from __future__ import annotations
++import argparse
++import json
++import os
++import subprocess
++import sys
++import tempfile
++from urllib.parse import urlsplit
++from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
++from pathlib import Path
++from time import perf_counter
++
++ROOT=Path(__file__).resolve().parents[1]
++EXAMPLES=ROOT/"examples/natatl_cf"
++PAGE=Path(__file__).with_name("natatl_counterfactual_demo.html")
++
++
++def execute(payload):
++    if not isinstance(payload, dict):
++        raise ValueError("Expected a JSON object")
++    model=payload.get("model","")
++    formula=payload.get("formula","")
++    semantics=payload.get("semantics","recall")
++    mode=payload.get("mode","full")
++    timeout=float(payload.get("timeout",15))
++    if not isinstance(model,str) or len(model.encode())>1_000_000 or not model.strip():
++        raise ValueError("Supply a nonempty TXT model of at most 1 MB")
++    if not isinstance(formula,str) or not formula.strip() or len(formula)>10000:
++        raise ValueError("Supply a valid-size formula")
++    if semantics not in {"memoryless","recall"} or mode not in {"baseline","cache","cex","combined","full"}:
++        raise ValueError("Unsupported semantics or optimization mode")
++    if not 0.1<=timeout<=300:
++        raise ValueError("Use a per-run timeout between 0.1 and 300 seconds")
++    modes=["baseline",mode] if payload.get("compare") and mode!="baseline" else [mode]
++    output=[]
++    env=dict(os.environ)
++    env["PYTHONPATH"]=str(ROOT)+os.pathsep+env.get("PYTHONPATH","")
++    with tempfile.TemporaryDirectory(prefix="vitamin_cf_") as folder:
++        folder=Path(folder);path=folder/"model.txt";path.write_text(model,encoding="utf-8")
++        for selected in modes:
++            result=folder/(selected+".json")
++            cmd=[sys.executable,"-m","model_checker.natatl_cli","--model",str(path),
++                 "--formula",formula,"--semantics",semantics,"--mode",selected,
++                 "--json",str(result),"--collect-evidence","--timeout",str(timeout)]
++            if payload.get("atl"):
++                cmd.append("--atl-prefilter")
++            if semantics=="memoryless":
++                cmd += ["--appropriateness",payload.get("appropriateness","first-match")]
++            begin=perf_counter()
++            with (folder/(selected+".stdout")).open("w") as out, (folder/(selected+".stderr")).open("w") as err:
++                try:
++                    subprocess.run(cmd,cwd=ROOT,env=env,stdout=out,stderr=err,timeout=timeout,check=False)
++                    answer=json.loads(result.read_text()) if result.exists() else {
++                        "Status":"ERROR","Satisfiability":None,"Error":"No result from worker"}
++                except subprocess.TimeoutExpired:
++                    answer={"Status":"UNKNOWN_TIMEOUT","Satisfiability":None,"State Set Complete":False}
++            output.append(dict(mode=selected,elapsed=perf_counter()-begin,result=answer))
++    return {"runs":output}
++
++
++class Handler(BaseHTTPRequestHandler):
++    def send(self, status, body, kind="application/json; charset=utf-8"):
++        raw=body if isinstance(body,bytes) else json.dumps(body).encode()
++        self.send_response(status);self.send_header("Content-Type",kind)
++        self.send_header("Content-Length",str(len(raw)))
++        self.send_header("X-Content-Type-Options","nosniff")
++        self.end_headers();self.wfile.write(raw)
++
++    def do_GET(self):
++        if self.path=="/":
++            self.send(200,PAGE.read_bytes(),"text/html; charset=utf-8")
++        elif self.path=="/api/examples":
++            cases=json.loads((EXAMPLES/"cases.json").read_text())
++            self.send(200,[dict(name=c["id"],formula=c["formula"],
++                text=(EXAMPLES/c["model"]).read_text()) for c in cases])
++        else:
++            self.send(404,{"error":"Not found"})
++
++    def do_POST(self):
++        if self.path!="/api/check":
++            return self.send(404,{"error":"Not found"})
++        try:
++            if self.headers.get("Content-Type", "").split(";", 1)[0].strip().lower() != "application/json":
++                raise ValueError("Content-Type must be application/json")
++            origin = self.headers.get("Origin")
++            if origin and urlsplit(origin).netloc != self.headers.get("Host"):
++                raise ValueError("Cross-origin requests are not accepted")
++            size=int(self.headers.get("Content-Length","0"))
++            if not 0<size<=1_100_000:
++                raise ValueError("Request body too large or empty")
++            answer=execute(json.loads(self.rfile.read(size)))
++            self.send(200,answer)
++        except (ValueError,KeyError,TypeError,json.JSONDecodeError) as exc:
++            self.send(400,{"error":str(exc)})
++        except Exception as exc:
++            self.send(500,{"error":f"{type(exc).__name__}: {exc}"})
++
++
++def main():
++    p=argparse.ArgumentParser(description=__doc__);p.add_argument("--port",type=int,default=8765)
++    args=p.parse_args()
++    if not 1024<=args.port<=65535:
++        p.error("Use a port in 1024..65535")
++    server=ThreadingHTTPServer(("127.0.0.1",args.port),Handler)
++    print(f"VITAMIN-R local demo: http://127.0.0.1:{args.port}  (Ctrl+C to stop)",flush=True)
++    try:
++        server.serve_forever()
++    except KeyboardInterrupt:
++        pass
++    finally:
++        server.server_close()
++
++
++if __name__=="__main__":
++    main()
+--- /dev/null
++++ b/docs/NatATL/COUNTERFACTUAL_SOUNDNESS.md
+@@ -0,0 +1,127 @@
++# Failure reuse: scope, arguments and implementation map
++
++This document states the **new optimization arguments**, relative to the
++uploaded bounded generators, grammar, costs, admissibility checks, CGS semantics
++and temporal evaluators. It is not a mechanized proof of the whole inherited
++checker. See `SEMANTIC_CONTRACT.md`, `RECALL_COMPLETENESS.md` and
++`REVIEW_RESOLUTION.md` for the inherited contracts.
++
++## Fixed context and outcomes
++
++Fix a validated finite deterministic, total, rectangular CGS M, a coalition A,
++an initial state q and a single temporal objective X L, F L, G L, L U R, or L W R.
++L and R are exact sets of original CGS states, evaluated compositionally before
++this modal search. W is an evaluator-level operator; the public text parser
++retains the uploaded X,F,G,U fragment. An admissible collective policy sigma
++fixes coalition actions but retains **every** opponent response. Temporal
++checking is universal over those outcomes. Candidate syntax, collective cost
++and first-match behavior are unchanged by this patch.
++
++Memoryless default appropriateness is effective first-match; global checking is
++an explicit option inherited from the source. Recall always checks every rule
++globally, on legal histories, and has the mandatory (T*, IDLE) fallback. The
++memoryless fallback permits any enabled action. Do not identify these search
++spaces merely because their numerical bounds agree.
++
++## 1. Reusing a finite bad execution
++
++A failed, admissible fixed policy yields a finite state word for X/G, finite U
++failure, or finite W failure. The extractor verifies that the word actually
++refutes the objective and each edge belongs to the losing reduced graph or
++product. A later policy tau is rejected only after replay shows that the same
++word is an outcome prefix of tau. The word's state labels still violate the
++fixed objective, so a universal temporal objective cannot hold under tau.
++An invalid policy or construction error is not a temporal certificate.
++
++## 2. Reusing an infinite bad execution with recall
++
++F and infinite U failures yield a lasso in the finite **CGS x all guard monitors**
++product. Projecting the lasso onto original states defines one ultimately
++periodic word w; this projection does not equate the old and new memories.
++Replay initializes tau's monitor vector using the initial state's valuation,
++then advances all monitors along w and checks action compatibility at every
++edge. Only a repetition of `(word_position, complete_new_monitor_vector)`
++certifies infinite replay. From that repeated configuration, determinism of
++monitor updates and first-match action selection repeats every later check.
++Thus w is an infinite outcome under tau and still violates the objective.
++A cycle in the CGS alone is insufficient: tau may exit after several turns.
++`test_recall_lasso_replay_detects_late_memory_exit` covers this failure mode. Replay resource exhaustion returns None
++and falls back to ordinary verification; it never becomes a rejection.
++
++## 3. Sound pruning of uncompleted coalition profiles
++
++The prefix hook fixes **complete** strategies only for B, a proper subset of A.
++It does not act on an incomplete individual rule list or regex. For a stored
++bad word and each required edge s -> t, the implementation establishes
++
++    for every enabled action tuple u of A \ B,
++    there exists an enabled opponent tuple v,
++    delta(s, action_B(history), u, v) = t.
++
++Rectangular total joint-action tables are essential here. Coverage is checked
++by projecting edge-compatible joint actions onto all unassigned coalition
++components, not by letting the opponents choose those components. Consequently,
++whatever admissible complete policies the remaining agents will receive, the
++opponents can preserve the bad word. In recall replay, the assigned agents'
++monitor vector plus word phase must repeat; unassigned agents may have arbitrary
++history-sensitive behavior because coverage is universal over their actions at
++every visit. All admissible completions therefore lose at q.
++
++A memoryless all-state search prunes only when a certificate refutes **every
++still-required initial state**, not merely one state. Recall's prefix hooks are
++scoped to the current single-state modal search. No strategy subfamily that
++could establish an unresolved required state is removed by a one-state failure.
++The generator still explores every non-rejected completion in its original
++cost order. Prefix rejection reduces the number of *complete candidates
++emitted*, unlike only filtering already-emitted profiles.
++
++## 4. Cache keys
++
++For memoryless, within one fixed modal context, the cache key is the exact
++successor relation in the fixed original-state order; values are full temporal
++truth sets. Labels and objective are fixed by the cache's scope.
++
++For recall, the reachable product is partition-refined to strong bisimulation,
++with original CGS state identity as the initial color. The canonical tuple key
++preserves the pointed quotient's original-state labels and successor classes.
++Strong bisimulation preserves X,F,G,U,W over the fixed original-state operands.
++Only exact tuple equality reuses a verdict; no lossy graph hash, same-size
++heuristic or CGS-only projection is used. The quotient is computed **after**
++product construction. Cache hits save temporal checking, not product building.
++Certificate stores and result caches are local to a fixed modal query and
++starting-state scope, so they cannot contaminate other nested objectives.
++Bounded storage/eviction only discards optimization opportunities.
++
++## 5. Consequences and qualifications
++
++If the inherited generator/checker decides the supported bounded grammar
++correctly, these filters preserve its successful exhaustive True/False verdicts:
++accepted witnesses are checked as before; rejected profiles or entire prefix
++subfamilies have a preserved bad outcome; cache results are equivalent for the
++fixed objective. Resource exhaustion is UNKNOWN, not exhaustive negative
++information. The optional perfect-information ATL prefilter is only an upper
++bound: ATL-negative implies bounded-NatATL-negative; ATL-positive is not a
++NatATL witness. Nested operands are evaluated exactly before this filter.
++
++This does not prove completeness for alternative guard syntax, alternate cost
++metrics, imperfect-information semantics, nonrectangular CGSs, or unrestricted
++recall. It does not prove that the filters are faster: replay, appropriateness
++and quotient construction have measurable overhead. It does not eliminate
++syntax-generation blow-up. In particular, one-agent cases cannot benefit from
++coalition-prefix pruning, and guard generation may still exhaust resources
++before enough failing profiles have been learned.
++
++## Module map and validation
++
++- `search_control.py`: options, counters, resource limits, ATL upper bound.
++- `counterfactual.py`: certificates, replays, coverage, quotient, scoped stores.
++- `Memoryless/modal_backend.py`: complete-policy and partial-profile hooks.
++- `Recall/recall_solver.py`: validated replay, product cache and prefix hooks.
++- `optimized.py` and `model_checker/natatl_cli.py`: opt-in API and CLI.
++- `tests/unit/algorithms/natatl/test_counterfactual.py`: exact small-graph
++  certificate oracles; delayed recall escape; universal completion coverage;
++  seeded differential cases; nested/U scope; cache hits; prefix generation
++  reduction; budget and malformed-model behavior.
++
++Experimental validation and unit tests corroborate these arguments but do not
++constitute a machine-checked, unbounded proof of the entire implementation.
+--- /dev/null
++++ b/examples/natatl_cf/adversarial_trap.formula.txt
+@@ -0,0 +1 @@
++<{1,2},3>F goal
+--- /dev/null
++++ b/examples/natatl_cf/adversarial_trap.txt
+@@ -0,0 +1,18 @@
++Transition
++IDLE|IDLE|IDLE,IDLE|IDLE|GO,IDLE|GO|IDLE,IDLE|GO|GO 0 GO|IDLE|IDLE,GO|GO|IDLE GO|IDLE|GO,GO|GO|GO
++0 IDLE|IDLE|IDLE,IDLE|IDLE|GO,IDLE|GO|IDLE,IDLE|GO|GO GO|IDLE|IDLE,GO|GO|IDLE GO|IDLE|GO,GO|GO|GO
++0 0 IDLE|IDLE|IDLE,IDLE|IDLE|GO,IDLE|GO|IDLE,IDLE|GO|GO,GO|IDLE|IDLE,GO|IDLE|GO,GO|GO|IDLE,GO|GO|GO 0
++0 0 0 IDLE|IDLE|IDLE,IDLE|IDLE|GO,IDLE|GO|IDLE,IDLE|GO|GO,GO|IDLE|IDLE,GO|IDLE|GO,GO|GO|IDLE,GO|GO|GO
++Name_State
++s0 s1 s2 s3
++Initial_State
++s0
++Atomic_propositions
++goal p1
++Labelling
++0 0
++0 1
++0 0
++1 1
++Number_of_agents
++3
+--- /dev/null
++++ b/examples/natatl_cf/cases.json
+@@ -0,0 +1,96 @@
++[
++  {
++    "id": "easy_positive",
++    "model": "easy_positive.txt",
++    "formula": "<{1,2},3>F goal",
++    "metadata": {
++      "family": "easy_positive",
++      "states": 4,
++      "propositions": 2,
++      "agents": 3,
++      "seed": 0,
++      "labeling_classes": 3,
++      "joint_profiles": 32,
++      "action_alphabet": [
++        "IDLE",
++        "GO"
++      ],
++      "query_scope": "all_states",
++      "guaranteed_minimum_cost": null,
++      "notes": "Large k can be solved by a low-cost constant witness; a control, not high-k hardness evidence."
++    },
++    "family": "easy_positive"
++  },
++  {
++    "id": "adversarial_trap",
++    "model": "adversarial_trap.txt",
++    "formula": "<{1,2},3>F goal",
++    "metadata": {
++      "family": "adversarial_trap",
++      "states": 4,
++      "propositions": 2,
++      "agents": 3,
++      "seed": 0,
++      "labeling_classes": 3,
++      "joint_profiles": 32,
++      "action_alphabet": [
++        "IDLE",
++        "GO"
++      ],
++      "query_scope": "all_states",
++      "guaranteed_minimum_cost": null,
++      "notes": "Other coalition agents except agent 1 are redundant; the final agent can veto. Disable ATL filtering to study failed-candidate reuse."
++    },
++    "family": "adversarial_trap"
++  },
++  {
++    "id": "history_alias",
++    "model": "history_alias.txt",
++    "formula": "<{1,2},3>F goal",
++    "metadata": {
++      "family": "history_alias",
++      "states": 4,
++      "propositions": 2,
++      "agents": 3,
++      "seed": 0,
++      "labeling_classes": 2,
++      "joint_profiles": 32,
++      "action_alphabet": [
++        "IDLE",
++        "GO"
++      ],
++      "query_scope": "all_states",
++      "guaranteed_minimum_cost": null,
++      "recall_witness_extra_cost_upper_bound": 1,
++      "required_action_word": [
++        "GO",
++        "IDLE"
++      ],
++      "memoryless_initial_impossible": true,
++      "notes": "All non-goal observations coincide. Alternating finite action word needs recall; no minimum recall-cost claim."
++    },
++    "family": "history_alias"
++  },
++  {
++    "id": "joint_coordination",
++    "model": "joint_coordination.txt",
++    "formula": "<{1,2},3>F goal",
++    "metadata": {
++      "family": "joint_coordination",
++      "states": 4,
++      "propositions": 2,
++      "agents": 3,
++      "seed": 0,
++      "labeling_classes": 3,
++      "joint_profiles": 32,
++      "action_alphabet": [
++        "IDLE",
++        "GO"
++      ],
++      "query_scope": "all_states",
++      "guaranteed_minimum_cost": null,
++      "notes": "First min(3,n) agents must choose GO together; coalition sweeps intentionally change strategic ability."
++    },
++    "family": "joint_coordination"
++  }
++]
+\ No newline at end of file
+--- /dev/null
++++ b/examples/natatl_cf/easy_positive.formula.txt
+@@ -0,0 +1 @@
++<{1,2},3>F goal
+--- /dev/null
++++ b/examples/natatl_cf/easy_positive.txt
+@@ -0,0 +1,18 @@
++Transition
++IDLE|IDLE|IDLE,IDLE|IDLE|GO,IDLE|GO|IDLE,IDLE|GO|GO GO|IDLE|IDLE,GO|IDLE|GO,GO|GO|IDLE,GO|GO|GO 0 0
++0 IDLE|IDLE|IDLE,IDLE|IDLE|GO,IDLE|GO|IDLE,IDLE|GO|GO 0 GO|IDLE|IDLE,GO|IDLE|GO,GO|GO|IDLE,GO|GO|GO
++0 0 IDLE|IDLE|IDLE,IDLE|IDLE|GO,IDLE|GO|IDLE,IDLE|GO|GO,GO|IDLE|IDLE,GO|IDLE|GO,GO|GO|IDLE,GO|GO|GO 0
++0 0 0 IDLE|IDLE|IDLE,IDLE|IDLE|GO,IDLE|GO|IDLE,IDLE|GO|GO,GO|IDLE|IDLE,GO|IDLE|GO,GO|GO|IDLE,GO|GO|GO
++Name_State
++s0 s1 s2 s3
++Initial_State
++s0
++Atomic_propositions
++goal p1
++Labelling
++0 0
++0 1
++0 0
++1 1
++Number_of_agents
++3
+--- /dev/null
++++ b/examples/natatl_cf/history_alias.formula.txt
+@@ -0,0 +1 @@
++<{1,2},3>F goal
+--- /dev/null
++++ b/examples/natatl_cf/history_alias.txt
+@@ -0,0 +1,18 @@
++Transition
++0 GO|IDLE|IDLE,GO|IDLE|GO,GO|GO|IDLE,GO|GO|GO IDLE|IDLE|IDLE,IDLE|IDLE|GO,IDLE|GO|IDLE,IDLE|GO|GO 0
++0 0 GO|IDLE|IDLE,GO|IDLE|GO,GO|GO|IDLE,GO|GO|GO IDLE|IDLE|IDLE,IDLE|IDLE|GO,IDLE|GO|IDLE,IDLE|GO|GO
++0 0 IDLE|IDLE|IDLE,IDLE|IDLE|GO,IDLE|GO|IDLE,IDLE|GO|GO,GO|IDLE|IDLE,GO|IDLE|GO,GO|GO|IDLE,GO|GO|GO 0
++0 0 0 IDLE|IDLE|IDLE,IDLE|IDLE|GO,IDLE|GO|IDLE,IDLE|GO|GO,GO|IDLE|IDLE,GO|IDLE|GO,GO|GO|IDLE,GO|GO|GO
++Name_State
++s0 s1 s2 s3
++Initial_State
++s0
++Atomic_propositions
++goal p1
++Labelling
++0 0
++0 0
++0 0
++1 0
++Number_of_agents
++3
+--- /dev/null
++++ b/examples/natatl_cf/joint_coordination.formula.txt
+@@ -0,0 +1 @@
++<{1,2},3>F goal
+--- /dev/null
++++ b/examples/natatl_cf/joint_coordination.txt
+@@ -0,0 +1,18 @@
++Transition
++IDLE|IDLE|IDLE,IDLE|IDLE|GO,IDLE|GO|IDLE,IDLE|GO|GO,GO|IDLE|IDLE,GO|IDLE|GO,GO|GO|IDLE GO|GO|GO 0 0
++0 IDLE|IDLE|IDLE,IDLE|IDLE|GO,IDLE|GO|IDLE,IDLE|GO|GO,GO|IDLE|IDLE,GO|IDLE|GO,GO|GO|IDLE 0 GO|GO|GO
++0 0 IDLE|IDLE|IDLE,IDLE|IDLE|GO,IDLE|GO|IDLE,IDLE|GO|GO,GO|IDLE|IDLE,GO|IDLE|GO,GO|GO|IDLE,GO|GO|GO 0
++0 0 0 IDLE|IDLE|IDLE,IDLE|IDLE|GO,IDLE|GO|IDLE,IDLE|GO|GO,GO|IDLE|IDLE,GO|IDLE|GO,GO|GO|IDLE,GO|GO|GO
++Name_State
++s0 s1 s2 s3
++Initial_State
++s0
++Atomic_propositions
++goal p1
++Labelling
++0 0
++0 1
++0 0
++1 1
++Number_of_agents
++3
+--- /dev/null
++++ b/experiments/natatl_cf/README.md
+@@ -0,0 +1,205 @@
++# NatATL counterfactual ablation protocol
++
++Run from the project root. Install with Python 3.11/3.12:
++`python -m pip install -e ".[dev,benchmarks]"`.
++All algorithms run locally; no LLM calls, remote solver or external benchmark
++service is used. The source snapshot, inputs and environment are fingerprinted.
++
++## Scientific questions
++
++1. How much work is spent generating guarded-action syntax, validating policies,
++   building products, replaying certificates, constructing cache keys and checking
++   universal temporal fixpoints?
++2. Do scoped failure certificates save full products/checks, and does universal
++   completion coverage prevent entire collective subtrees from being generated?
++3. When do the added filters cost more than they save?
++4. Does raising k expose harder necessary witnesses, or merely loosen a bound
++   already satisfied by a cheap witness? No preset asserts a general minimum-k
++   theorem. Metadata's recall witness costs are upper bounds, not minima.
++
++## Five modes, per semantics
++
++| Mode | New graph cache | Failure replay | Coalition-prefix pruning |
++|---|---|---|---|
++| baseline | no | no | no |
++| cache | yes | no | no |
++| cex | no | yes | no |
++| combined | yes | yes | no |
++| full | yes | yes | yes |
++
++Baseline is the **uploaded corrected checker**, including its existing policy
++and monitor caches, NOT the faulty old S4H program. All modes share generation,
++budget, parsing, semantic conventions, query scope and admissibility.
++The optional ATL-negative prefilter is independent of these modes. First run
++without it to expose failing-candidate reuse; then repeat with
++`--atl-prefilter` into a different output directory.
++
++Memoryless defaults to first-match appropriateness; `--appropriateness global`
++is available. Recall is globally appropriate with mandatory IDLE fallback.
++The default task is the **complete truth set of original states**, not only s0.
++Unreachable padding may therefore increase work. Direct CLI `--initial-only` is
++available only for memoryless and is deliberately not mixed into these presets.
++Do not pool memoryless and recall speedups or assume equal k means equal semantics.
++
++## Presets
++
++Default: all five modes, both backends, 3 repetitions (smoke has 1).
++
++| Preset | Configurations | Default isolated runs | Main variation |
++|---|---:|---:|---|
++| smoke | 3 | 30 | transport, verdict and output validation |
++| pilot | 12 | 360 | k=2,3,4 on four small families |
++| k | 40 | 1200 | k=1,2,3,4,5,6,8,10,16,32 |
++| states | 20 | 600 | states=4,6,10,20,40; AP fixed at 3 |
++| props | 10 | 300 | AP=2,3,4,6,8; states fixed at 6 |
++| coalition | 6 | 180 | coalition=1,2,3 of 4 agents; k=|A|+2 |
++| suite | 76 | 2280 | union of k/states/props/coalition axes |
++
++The coalition sweep holds the budget **above mandatory fallback cost** fixed,
++not the absolute k. Changing coalition membership also changes ability. To
++study fixed absolute k explicitly override `--k`, using a separate output.
++Total agents never change within the coalition preset. Generation of a dense
++rectangular CGS itself scales with joint-action arity; this phase is outside
++worker timing, while parsing is inside end-to-end wall time.
++
++### Families
++
++- `easy_positive`: constant GO suffices; control for cheap witnesses at high k.
++- `adversarial_trap`: the final agent can veto a move to goal; low-dimensional
++  failures recur across choices of redundant coalition agents. With the final
++  agent outside A, ATL-negative filtering would hide the candidate bottleneck.
++- `joint_coordination`: the first up to three agents must coordinate GO.
++- `label_patterns`: required choices vary along a chain; genuine labeling-class
++  count is recorded and no minimal guard-cost claim is made.
++- `equivalent_props`: p_i duplicate one valuation bit. For AP>=2, additional
++  names enlarge syntactic generation without adding a new separating feature.
++- `history_alias` and `history_sequence`: non-goal labels coincide while the
++  required finite action word varies. Exact-length regular guards provide a
++  constructive upper bound; they need not be the cheapest representation.
++- `unreachable_padding`: s0's component stays small; the all-state query still
++  includes the extra states. Not evidence of reachable-state scalability.
++
++The benchmark game generator uses {IDLE,GO} for every agent; it does not increase
++or vary the action alphabet. Add real inputs and other action alphabets via
++`--cases`. Synthetic families are diagnostic and are not a representative
++benchmark of arbitrary industrial systems or a NatSTV comparison.
++
++## Commands
++
++```bash
++python experiments/natatl_cf/run.py --preset smoke --out runs/smoke --timeout 30 --memory-mb 4096
++python experiments/natatl_cf/run.py --preset pilot --out runs/pilot --timeout 60 --memory-mb 4096
++python experiments/natatl_cf/run.py --preset k --out runs/k --timeout 120 --memory-mb 4096
++python experiments/natatl_cf/run.py --preset states --out runs/states --timeout 120 --memory-mb 4096
++python experiments/natatl_cf/run.py --preset props --out runs/props --timeout 120 --memory-mb 4096
++python experiments/natatl_cf/run.py --preset coalition --out runs/coalition --timeout 120 --memory-mb 4096
++```
++
++Commands are intentionally one line for Windows PowerShell compatibility. In
++PyCharm use `experiments/natatl_cf/run.py`, repository root working directory,
++the installed environment, and arguments such as
++`--preset pilot --out runs/pilot --timeout 60 --memory-mb 4096`.
++
++Use `--plan-only` before a long campaign; follow with the **same options** plus
++`--resume` to execute. The hard per-process timeout includes startup and parsing;
++cooperative search timeout starts later. Process RSS is sampled every 20 ms and
++includes descendants where supported by psutil. It is a sampled peak, not exact
++kernel maximum. A memory ceiling requires psutil and kills the worker, returning
++UNKNOWN_MEMORY_LIMIT. Missing psutil leaves RSS unavailable, not zero. Run-order is
++seeded and shuffled; runs are sequential to avoid parallel-load confounding.
++Close unrelated heavy applications, keep power/CPU settings fixed and preserve
++the manifest. Repetitions vary process starts, not model seeds.
++
++Useful restrictions/overrides:
++
++```bash
++python experiments/natatl_cf/run.py --preset k --semantics recall --modes baseline,full --k 2:6 --repeat 1 --out runs/recall_pilot --timeout 60
++python experiments/natatl_cf/run.py --preset coalition --k 5 --out runs/coalition_fixed_k --timeout 60
++python experiments/natatl_cf/run.py --preset pilot --atl-prefilter --out runs/pilot_atl --timeout 60 --memory-mb 4096
++```
++
++`--families` filters families present in the preset. `--states`, `--props`,
++`--agents` and `--coalition` replace the corresponding fixed metadata. `--seed`
++controls run order and PYTHONHASHSEED; each model's explicit seed is also logged.
++`--max-candidates` is an optional total formula-search budget, not a false cutoff.
++`--max-replay-steps` bounds only each replay; on exhaustion normal verification
++continues. Cache and certificate caps affect only speed, not correctness.
++
++## Existing input.txt and formula.txt
++
++Create `my_cases.json` next to the model/formula files:
++
++```json
++[
++  {
++    "id": "actual_case",
++    "model": "input.txt",
++    "formula_file": "formula.txt",
++    "semantics": ["memoryless", "recall"],
++    "metadata": {"family": "my_benchmark", "k": 5, "coalition_size": 2}
++  }
++]
++```
++
++A literal `"formula": "<{1,2},5>F goal"` can replace `formula_file`. Paths are
++relative to the JSON file; an explicit semantics array restricts that case.
++Add one JSON entry per formula/model variant. Metadata should describe actual
++inputs and is not interpreted as a transformation of the formula. The generic
++`--k`/size overrides apply to generated presets, **not** custom cases.
++
++```bash
++python experiments/natatl_cf/run.py --cases my_cases.json --out runs/real_models --timeout 120 --memory-mb 4096
++```
++
++## Resumption and error handling
++
++After interruption, repeat the exact command with `--resume`. It refuses code,
++input, environment or option changes; use a new output for those. `--retry-unknown`
++with resume reruns saved unknown/error cases with the same protocol. A completed
++record is written atomically before checkpointing the CSV. Summary can also be
++regenerated from individual record files if execution was interrupted.
++
++TIMEOUT, MEMORY, cooperative candidate/time LIMIT, exception ERROR and a completed
++False result are **distinct**. No result is inferred from an absent result file.
++On hard interruption only the latest ~1s progress checkpoint may survive; those
++counters are partial and can be missing if startup was interrupted. The runner
++never converts partial counters to exhaustive proof. A source edit during an
++active campaign is unsupported: stop, keep old output, start a fresh campaign.
++
++## Outputs and metrics
++
++`manifest.json`: code/input/plan/environment fingerprints, dependency versions,
++CPU/platform/RAM and sampling settings. `plan.json`: full randomized run list.
++`models/`: immutable per-problem TXT copies. `cases/<id>/`: command, formula,
++stdout/stderr, result JSON, progress, measurement and atomic `record.json`.
++`results.csv`: one row per process. `summary.json/md`: completion categories,
++same-problem verdict/state-set disagreement detection and paired solved speedups.
++
++The summary compares modes **within one backend**, including exact truth sets,
++not merely s0. Any definitive disagreement must be investigated before timing
++claims; summary exits with code 2 on disagreement. Ratios include only pairs
++solved by both baseline and variant and are therefore selection-biased; also
++report solved/timeout/error counts, never only ratios. No timeout is assigned
++an invented successful runtime. Do not pool different workloads or semantics.
++
++Counters: candidates actually emitted, admissible/inadmissible policies,
++preexisting duplicate policies, learned failures, replay rejections/inconclusive
++replays, partial-profile nodes pruned, graph hits, products/nodes/edges and
++fixpoint checks. `Prefixes Pruned` counts **search nodes**, not an estimated
++number of eliminated descendants. Timing counters separate generation,
++validation, products, cache keys, temporal checks and failure processing.
++`Generation Seconds` **includes** prefix callbacks; `Prefix Seconds` is a nested
++timer. Regex-compilation time is also included in its calling phases. Do not
++sum overlapping timer columns into total wall time. Use the manifest and raw
++JSON to distinguish unmeasured/partial counters from true zeros.
++
++## What is still pending
++
++The included smoke and regression evidence validate the implementation workflow;
++they do not establish a scaling frontier, a maximum feasible k, or superiority
++over NatSTV/POS2NAT. After local campaigns, add paired tables/plots and a resource
++frontier (per family, backend and machine), quantify overhead and avoided work,
++and distinguish cheap-witness upper bounds from proved hard thresholds.
++Retain the complete `runs/<campaign>` folder for review; do not send only its CSV.
++
++`by_configuration.csv` groups only repetitions of an identical problem/backend/mode. Use it for per-family, per-k and per-size bottleneck analysis. Its phase medians exclude unknown runs; use raw per-run records for partial timeout diagnostics. The overview table pools heterogeneous configurations and is not a scaling frontier.
+--- /dev/null
++++ b/experiments/natatl_cf/models.py
+@@ -0,0 +1,132 @@
++"""Deterministic total CGS families for ONE-FACTOR diagnostic sweeps.
++
++All agent action alphabets are {IDLE, GO}. Values of k are upper bounds;
++only explicitly derived witness upper bounds below are claimed, not minima.
++"""
++from __future__ import annotations
++from itertools import product
++from random import Random
++from pathlib import Path
++
++FAMILIES = ("easy_positive", "adversarial_trap", "joint_coordination",
++            "label_patterns", "equivalent_props", "history_alias", "history_sequence",
++            "unreachable_padding")
++
++
++def generate(family: str, *, states: int = 4, props: int = 2,
++             agents: int = 3, seed: int = 0) -> tuple[str, dict]:
++    if family not in FAMILIES:
++        raise ValueError(f"Unknown family: {family}")
++    if states < 4 or props < 1 or not 1 <= agents <= 8:
++        raise ValueError("Need states >= 4, props >= 1 and 1 <= agents <= 8")
++    if states > 1000 or props > 128:
++        raise ValueError("Dense fixture generation is capped at 1000 states and 128 AP; use --cases for larger custom inputs")
++    rng = Random(seed)
++    goal, trap = states - 1, states - 2
++    phases = states - 2
++    required = ["GO", "IDLE"] + [rng.choice(("GO", "IDLE")) for _ in range(max(0,phases-2))]
++    if family == "history_alias":
++        required = ["GO" if i % 2 == 0 else "IDLE" for i in range(phases)]
++    ap = ["goal"] + [f"p{i}" for i in range(1, props)]
++    labels = []
++    for s in range(states):
++        if family in {"history_alias", "history_sequence"}:
++            bits = [0] * (props - 1)
++        elif family == "equivalent_props":
++            bits = [s % 2] * (props - 1)
++        else:
++            bits = [(s >> i) & 1 for i in range(props - 1)]
++        labels.append([int(s == goal), *bits])
++
++    def delta(s, joint):
++        if s == goal or s == trap:
++            return s
++        first = joint[0]
++        if family == "easy_positive":
++            return (s + 1 if s + 1 < trap else goal) if first == "GO" else s
++        if family == "adversarial_trap":
++            if first == "IDLE":
++                return s
++            # With >=2 agents, the final agent is an adversarial veto player
++            # UNLESS it is explicitly included in the formula's coalition.
++            return goal if agents == 1 or joint[-1] == "GO" else trap
++        if family == "joint_coordination":
++            return (s + 1 if s + 1 < trap else goal) if all(
++                x == "GO" for x in joint[:min(3, agents)]) else s
++        if family in {"history_alias", "history_sequence"}:
++            return (s + 1 if s + 1 < trap else goal) if first == required[s] else trap
++        if family == "unreachable_padding":
++            # Initial component consists only of s0 and goal; other states are
++            # genuinely unreachable. Full-state checking still queries them.
++            return goal if s == 0 and first == "GO" else s
++        # Nonconstant choices on a chain, matching a labeling-based bit pattern.
++        desired = "GO" if (s.bit_count() % 2 == 0) else "IDLE"
++        return (s + 1 if s + 1 < trap else goal) if first == desired else trap
++
++    matrix = [[[] for _ in range(states)] for _ in range(states)]
++    for s in range(states):
++        for joint in product(("IDLE", "GO"), repeat=agents):
++            matrix[s][delta(s, joint)].append("|".join(joint))
++    rows = [" ".join(",".join(cell) if cell else "0" for cell in row) for row in matrix]
++    content = "\n".join([
++        "Transition", *rows, "Name_State", " ".join(f"s{i}" for i in range(states)),
++        "Initial_State", "s0", "Atomic_propositions", " ".join(ap), "Labelling",
++        *(" ".join(map(str, row)) for row in labels), "Number_of_agents", str(agents), "",
++    ])
++    meta = dict(family=family, states=states, propositions=props, agents=agents, seed=seed,
++                labeling_classes=len({tuple(row) for row in labels}),
++                joint_profiles=states * 2**agents,
++                action_alphabet=["IDLE", "GO"],
++                query_scope="all_states", guaranteed_minimum_cost=None)
++    if family in {"history_alias", "history_sequence"}:
++        # Exact-length T tests select GO at the required positions; IDLE is fallback.
++        # For coalition size c, total upper bound is c + this extra guard cost.
++        meta["recall_witness_extra_cost_upper_bound"] = sum(2*i+1 for i,a in enumerate(required) if a=="GO")
++        meta["required_action_word"] = required
++        meta["memoryless_initial_impossible"] = len(set(required)) > 1
++    meta["notes"] = {
++        "easy_positive": "Large k can be solved by a low-cost constant witness; a control, not high-k hardness evidence.",
++        "adversarial_trap": "Other coalition agents except agent 1 are redundant; the final agent can veto. Disable ATL filtering to study failed-candidate reuse.",
++        "joint_coordination": "First min(3,n) agents must choose GO together; coalition sweeps intentionally change strategic ability.",
++        "label_patterns": "Fixed AP count in state sweeps; labeling-class count is reported separately. No minimal-cost theorem claimed.",
++        "equivalent_props": "Extra p_i exactly duplicate the same bit. At props>=2, AP growth adds syntax but no new distinguishing power or cheaper representatives.",
++        "history_alias": "All non-goal observations coincide. Alternating finite action word needs recall; no minimum recall-cost claim.",
++        "history_sequence": "All non-goal observations coincide. Seeded finite action word; witness bound is an upper bound only.",
++        "unreachable_padding": "Added states are unreachable from s0 but not free for the full-state-set query scope.",
++    }[family]
++    return content, meta
++
++
++def configurations(preset: str) -> list[dict]:
++    base = dict(states=4, props=2, agents=3, coalition=1, k=3, seed=0)
++    out = []
++    def add(family, axis, **updates):
++        out.append(dict(base, family=family, axis=axis, **updates))
++    if preset == "smoke":
++        for fam in ("easy_positive", "adversarial_trap", "history_alias"):
++            add(fam, "smoke", coalition=2, k=3)
++        return out
++    if preset == "pilot":
++        for fam in ("easy_positive", "adversarial_trap", "history_alias", "label_patterns"):
++            for k in (2, 3, 4):
++                add(fam, "pilot", k=k)
++        return out
++    if preset in {"k", "suite"}:
++        for fam in ("easy_positive", "adversarial_trap", "label_patterns", "history_sequence"):
++            for k in (1,2,3,4,5,6,8,10,16,32):
++                add(fam, "k", k=k)
++    if preset in {"states", "suite"}:
++        for fam in ("easy_positive", "label_patterns", "history_sequence", "unreachable_padding"):
++            for n in (4,6,10,20,40):
++                add(fam, "states", states=n, props=3, k=4)
++    if preset in {"props", "suite"}:
++        for fam in ("equivalent_props", "label_patterns"):
++            for n in (2,3,4,6,8):
++                add(fam, "props", props=n, states=6, k=4)
++    if preset in {"coalition", "suite"}:
++        for fam in ("adversarial_trap", "joint_coordination"):
++            for c in (1,2,3):
++                add(fam, "coalition", agents=4, coalition=c, k=c+2)
++    if not out:
++        raise ValueError(f"Unknown preset {preset}")
++    return out
+--- /dev/null
++++ b/experiments/natatl_cf/run.py
+@@ -0,0 +1,349 @@
++#!/usr/bin/env python3
++"""Isolated, resumable NatATL ablations. Run from the project root.
++
++Example: python experiments/natatl_cf/run.py --preset smoke --out runs/smoke
++No timeout, crash or memory limit is interpreted as a negative formula verdict.
++"""
++from __future__ import annotations
++import argparse
++import csv
++import hashlib
++import importlib.metadata
++import itertools
++import json
++import math
++import os
++import platform
++import random
++import signal
++import subprocess
++import sys
++import time
++from datetime import datetime, timezone
++from pathlib import Path
++
++ROOT = Path(__file__).resolve().parents[2]
++sys.path.insert(0, str(ROOT))
++from models import configurations, generate
++from model_checker.natatl_cli import atomic_json
++
++try:
++    import psutil
++except ImportError:
++    psutil = None
++
++MODES = ("baseline", "cache", "cex", "combined", "full")
++SEMANTICS = ("memoryless", "recall")
++
++
++def sha(value: bytes) -> str:
++    return hashlib.sha256(value).hexdigest()
++
++
++def digest(value) -> str:
++    return sha(json.dumps(value, sort_keys=True, separators=(",", ":")).encode())
++
++
++def code_digest() -> str:
++    h = hashlib.sha256()
++    for folder in (ROOT / "model_checker", Path(__file__).resolve().parent):
++        for file in sorted(folder.rglob("*.py")):
++            if "tests" in file.parts or "generated" in file.parts or "__pycache__" in file.parts:
++                continue
++            h.update(str(file.relative_to(ROOT)).encode())
++            h.update(file.read_bytes())
++    h.update((ROOT / "pyproject.toml").read_bytes())
++    return h.hexdigest()
++
++
++def environment() -> dict:
++    deps = {}
++    for name in ("numpy", "ply", "pydantic", "psutil"):
++        try:
++            deps[name] = importlib.metadata.version(name)
++        except importlib.metadata.PackageNotFoundError:
++            deps[name] = "not installed as distribution"
++    return dict(python=sys.version, executable=sys.executable, platform=platform.platform(),
++                machine=platform.machine(), processor=platform.processor(), cpu_count=os.cpu_count(),
++                dependencies=deps, rss_sampling_seconds=0.02,
++                ram_total_bytes=psutil.virtual_memory().total if psutil else None)
++
++
++def select(text: str, allowed) -> list[str]:
++    items = list(dict.fromkeys(t.strip() for t in text.split(",") if t.strip()))
++    if not items or any(t not in allowed for t in items):
++        raise ValueError(f"Choose a nonempty subset of {tuple(allowed)}")
++    return items
++
++
++def integers(text):
++    out = []
++    for part in text.split(","):
++        if ":" in part:
++            start, end = map(int, part.split(":"))
++            if end < start:
++                raise ValueError("Descending ranges are unsupported")
++            out.extend(range(start, end + 1))
++        else:
++            out.append(int(part))
++    return list(dict.fromkeys(out))
++
++
++def make_inputs(args):
++    inputs = []
++    if args.cases:
++        spec_path = args.cases.resolve()
++        spec = json.loads(spec_path.read_text(encoding="utf-8"))
++        if not isinstance(spec, list) or not spec:
++            raise ValueError("--cases expects a nonempty JSON array")
++        for i, item in enumerate(spec):
++            path = (spec_path.parent / item["model"]).resolve()
++            formula = item.get("formula")
++            if formula is None:
++                formula = (spec_path.parent / item["formula_file"]).read_text(encoding="utf-8-sig").strip()
++            if not isinstance(formula,str) or not formula.strip():
++                raise ValueError("Each custom case needs a nonempty formula or formula_file")
++            raw = path.read_text(encoding="utf-8-sig")
++            meta = dict(item.get("metadata", {}), source_model=str(path),
++                        source_sha256=sha(path.read_bytes()), family=item.get("family",item.get("metadata",{}).get("family","custom")),
++                        axis="custom", name=item.get("id", f"custom_{i}"), query_scope="all_states")
++            inputs.append(dict(text=raw, formula=formula, metadata=meta,
++                               semantics=item.get("semantics",args.semantics.split(","))))
++    else:
++        configs = configurations(args.preset)
++        if args.families:
++            chosen = set(args.families.split(","))
++            configs = [c for c in configs if c["family"] in chosen]
++        expanded = []
++        for original in configs:
++            for kval in (integers(args.k) if args.k else [original["k"]]):
++                c = dict(original, k=kval)
++                for key in ("states", "props", "agents", "coalition"):
++                    if getattr(args,key) is not None:
++                        c[key] = getattr(args,key)
++                expanded.append(c)
++        configs = list({digest(c): c for c in expanded}.values())
++        for c in configs:
++            if c["k"] < 0 or not 1 <= c["coalition"] <= c["agents"]:
++                raise ValueError(f"Invalid k/coalition configuration: {c}")
++            text, metadata = generate(c["family"],states=c["states"],props=c["props"],
++                                      agents=c["agents"],seed=c["seed"])
++            coalition = ",".join(str(a) for a in range(1,c["coalition"]+1))
++            formula = f"<{{{coalition}}},{c['k']}>F goal"
++            metadata.update(axis=c["axis"], k=c["k"],coalition_size=c["coalition"],
++                            discretionary_budget=c["k"]-c["coalition"])
++            inputs.append(dict(text=text,formula=formula,metadata=metadata,semantics=args.semantics.split(",")))
++    if not inputs:
++        raise ValueError("No cases selected")
++    return inputs
++
++
++def write_csv(path: Path, rows: list[dict]):
++    keys = set().union(*(r.keys() for r in rows)) if rows else set()
++    first = ["task_id","problem_id","semantics","mode","repetition","family","axis","k",
++             "coalition_size","agents","states","propositions","status","satisfiability",
++             "wall_seconds","peak_rss_bytes"]
++    columns = [k for k in first if k in keys] + sorted(keys-set(first))
++    tmp = path.with_suffix(".csv.tmp")
++    with tmp.open("w",encoding="utf-8",newline="") as f:
++        writer = csv.DictWriter(f,fieldnames=columns)
++        writer.writeheader(); writer.writerows(rows)
++    os.replace(tmp,path)
++
++
++def flatten(record):
++    task, result, measurement = record["task"],record["result"],record["measurement"]
++    row = {k:v for k,v in task["metadata"].items() if isinstance(v,(str,int,float,bool)) or v is None}
++    row.update({k:task[k] for k in ("task_id","problem_id","semantics","mode","repetition")})
++    row.update(status=result.get("Status","ERROR"), satisfiability=result.get("Satisfiability"),
++               witness_complexity=result.get("Witness Complexity"), **measurement)
++    for key,value in result.get("Search Statistics",{}).items():
++        if isinstance(value,(str,int,float)):
++            row[key.lower().replace(" ","_")] = value
++    row["formula"] = task["formula"]
++    return row
++
++
++def kill_process(process):
++    if os.name == "posix":
++        try:
++            os.killpg(process.pid,signal.SIGKILL)
++        except ProcessLookupError:
++            pass
++    else:
++        if psutil:
++            try:
++                for child in psutil.Process(process.pid).children(recursive=True):
++                    child.kill()
++            except psutil.Error:
++                pass
++        try:
++            process.kill()
++        except ProcessLookupError:
++            pass
++    process.wait()
++
++
++def run_one(task,args,out):
++    folder = out / "cases" / task["task_id"]
++    folder.mkdir(parents=True,exist_ok=True)
++    result_path, progress_path = folder/"checker_result.json", folder/"progress.json"
++    for old in (result_path,progress_path):
++        old.unlink(missing_ok=True)
++    command = [sys.executable,"-m","model_checker.natatl_cli",
++               "--model",str(out/task["model"]),"--formula",task["formula"],
++               "--semantics",task["semantics"],"--mode",task["mode"],
++               "--appropriateness",args.appropriateness,"--json",str(result_path),
++               "--progress-file",str(progress_path),"--timeout",str(args.timeout),
++               "--max-replay-steps",str(args.max_replay_steps),
++               "--max-certificates",str(args.max_certificates),
++               "--max-cache-entries",str(args.max_cache_entries)]
++    if args.atl_prefilter:
++        command.append("--atl-prefilter")
++    if args.max_candidates is not None:
++        command += ["--max-candidates",str(args.max_candidates)]
++    if args.collect_evidence:
++        command.append("--collect-evidence")
++    env = dict(os.environ, PYTHONHASHSEED=str(args.seed))
++    env["PYTHONPATH"] = str(ROOT) + os.pathsep + env.get("PYTHONPATH","")
++    start, peak, limit = time.perf_counter(), None, None
++    with (folder/"stdout.log").open("w",encoding="utf-8") as stdout, (folder/"stderr.log").open("w",encoding="utf-8") as stderr:
++        process = subprocess.Popen(command,cwd=ROOT,env=env,stdout=stdout,stderr=stderr,
++                                   start_new_session=(os.name=="posix"))
++        monitor = psutil.Process(process.pid) if psutil else None
++        while process.poll() is None:
++            if monitor:
++                try:
++                    rss = monitor.memory_info().rss + sum(p.memory_info().rss for p in monitor.children(recursive=True))
++                    peak = max(peak or 0, rss)
++                    if args.memory_mb is not None and rss > args.memory_mb * 1024**2:
++                        limit = "UNKNOWN_MEMORY_LIMIT"
++                except psutil.Error:
++                    pass
++            if limit is None and time.perf_counter()-start >= args.timeout:
++                limit = "UNKNOWN_TIMEOUT"
++            if limit:
++                kill_process(process)
++                break
++            time.sleep(0.02)
++    elapsed = time.perf_counter()-start
++    if limit:
++        try:
++            stats = json.loads(progress_path.read_text()) if progress_path.exists() else {}
++        except (OSError,json.JSONDecodeError):
++            stats = {}
++        result = {"Satisfiability":None,"Status":limit,"Search Statistics":stats,
++                  "Partial Statistics":True,"State Set Complete":False}
++    elif result_path.exists():
++        result = json.loads(result_path.read_text(encoding="utf-8"))
++    else:
++        result = {"Satisfiability":None,"Status":"ERROR", "Error":"Worker ended without a result JSON",
++                  "Return Code":process.returncode}
++    record = {"task":task,"result":result,
++              "measurement":dict(wall_seconds=elapsed,peak_rss_bytes=peak,
++                    worker_returncode=process.returncode,timeout_seconds=args.timeout,
++                    checker_wall_seconds=result.get("Wall Seconds"),
++                    partial_statistics=result.get("Partial Statistics",False)),
++              "command":command,"completed_utc":datetime.now(timezone.utc).isoformat()}
++    atomic_json(folder/"record.json",record)
++    return record
++
++
++def main(argv=None):
++    p=argparse.ArgumentParser(description=__doc__)
++    group=p.add_mutually_exclusive_group()
++    group.add_argument("--preset",choices=("smoke","pilot","k","states","props","coalition","suite"),default="smoke")
++    group.add_argument("--cases",type=Path,help="Custom case array; paths relative to that JSON")
++    p.add_argument("--out",type=Path,required=True)
++    p.add_argument("--semantics",default="memoryless,recall")
++    p.add_argument("--modes",default=",".join(MODES))
++    p.add_argument("--families")
++    p.add_argument("--k",help="Override k: comma list or inclusive 1:6")
++    for key in ("states","props","agents","coalition"):
++        p.add_argument("--"+key,type=int)
++    p.add_argument("--repeat",type=int)
++    p.add_argument("--timeout",type=float,default=60.0,help="Hard wall limit per process, including startup")
++    p.add_argument("--memory-mb",type=float,help="Sampled RSS ceiling in MiB; requires psutil")
++    p.add_argument("--max-candidates",type=int)
++    p.add_argument("--max-replay-steps",type=int,default=100000)
++    p.add_argument("--max-certificates",type=int,default=64)
++    p.add_argument("--max-cache-entries",type=int,default=10000)
++    p.add_argument("--appropriateness",choices=("first-match","global"),default="first-match")
++    p.add_argument("--atl-prefilter",action="store_true")
++    p.add_argument("--collect-evidence",action="store_true")
++    p.add_argument("--seed",type=int,default=42,help="Run-order and PYTHONHASHSEED; model seeds are in metadata")
++    p.add_argument("--max-cases",type=int,default=5000)
++    p.add_argument("--plan-only",action="store_true")
++    p.add_argument("--resume",action="store_true")
++    p.add_argument("--retry-unknown",action="store_true")
++    args=p.parse_args(argv)
++    try:
++        modes=select(args.modes,MODES); semantics=select(args.semantics,SEMANTICS)
++        args.semantics=",".join(semantics)
++        repeats=args.repeat if args.repeat is not None else (1 if args.preset=="smoke" else 3)
++        if repeats<1 or not math.isfinite(args.timeout) or args.timeout<=0 or args.seed<0 or args.max_cases<1:
++            raise ValueError("Invalid repetition, time, seed or case limit")
++        if args.memory_mb is not None and (not math.isfinite(args.memory_mb) or args.memory_mb<=0 or psutil is None):
++            raise ValueError("--memory-mb needs a positive limit and installed psutil")
++        if args.retry_unknown and not args.resume:
++            raise ValueError("--retry-unknown requires --resume")
++        out=args.out.resolve()
++        if out.exists() and any(out.iterdir()) and not args.resume:
++            raise ValueError("Output directory already populated; use --resume or a NEW directory")
++        inputs=make_inputs(args)
++        plan=[]
++        for item in inputs:
++            item["problem_id"]=digest({"text":item["text"],"formula":item["formula"],"meta":item["metadata"]})[:20]
++            for sem,mode,rep in itertools.product(item["semantics"],modes,range(repeats)):
++                if sem not in SEMANTICS:
++                    raise ValueError("Invalid custom-case semantics")
++                task=dict(problem_id=item["problem_id"],semantics=sem,mode=mode,repetition=rep,
++                          model=f"models/{item['problem_id']}.txt",formula=item["formula"],metadata=item["metadata"])
++                task["task_id"]=digest(task)[:24]
++                plan.append(task)
++        if len(plan)>args.max_cases:
++            raise ValueError(f"{len(plan)} runs exceed --max-cases {args.max_cases}")
++        random.Random(args.seed).shuffle(plan)
++        options={k:str(v) if isinstance(v,Path) else v for k,v in vars(args).items()
++                 if k not in {"out","resume","retry_unknown","plan_only"}}
++        signature=dict(options=options,code_sha256=code_digest(),environment=environment(),plan_sha256=digest(plan))
++        if args.resume:
++            if not (out/"manifest.json").exists():
++                raise ValueError("Cannot resume without manifest.json")
++            old=json.loads((out/"manifest.json").read_text())
++            if old["signature"]!=signature:
++                raise ValueError("Code, inputs, options, plan or environment changed; choose a NEW output directory")
++        else:
++            out.mkdir(parents=True,exist_ok=True)
++            atomic_json(out/"manifest.json",dict(signature=signature,
++                created_utc=datetime.now(timezone.utc).isoformat(),run_count=len(plan),
++                note="Same-backend ablations; memoryless and recall k are NOT semantically interchangeable."))
++        (out/"models").mkdir(exist_ok=True)
++        for item in inputs:
++            (out/"models"/(item["problem_id"]+".txt")).write_text(item["text"],encoding="utf-8")
++        atomic_json(out/"plan.json",plan)
++        print(f"Prepared {len(plan)} isolated runs. Source SHA256: {signature['code_sha256']}",flush=True)
++        if args.plan_only:
++            return 0
++        rows=[]; errors=0
++        for i,task in enumerate(plan,1):
++            saved=out/"cases"/task["task_id"]/"record.json"
++            record=json.loads(saved.read_text()) if saved.exists() else None
++            retry=record and args.retry_unknown and record["result"].get("Satisfiability") is None
++            if record is None or retry:
++                record=run_one(task,args,out)
++            row=flatten(record); rows.append(row); write_csv(out/"results.csv",rows)
++            errors+=int(row["status"]=="ERROR")
++            print(f"[{i}/{len(plan)}] {task['semantics']} {task['mode']} {task['metadata']['family']} "
++                  f"{row['status']} wall={row['wall_seconds']:.3f}s",flush=True)
++        from summarize import summarize
++        report=summarize(out)
++        print(f"Results: {out/'results.csv'}; summary: {out/'summary.md'}",flush=True)
++        return 2 if report["disagreements"] else (1 if errors else 0)
++    except (OSError,ValueError,KeyError,json.JSONDecodeError) as exc:
++        print(f"ERROR: {exc}",file=sys.stderr)
++        return 2
++
++
++if __name__=="__main__":
++    raise SystemExit(main())
+--- /dev/null
++++ b/experiments/natatl_cf/summarize.py
+@@ -0,0 +1,103 @@
++#!/usr/bin/env python3
++"""Summarize measured runs, not extrapolations; detect definitive disagreements."""
++from __future__ import annotations
++import argparse
++import collections
++import csv
++import json
++import math
++import statistics
++from pathlib import Path
++
++
++def summarize(out: Path) -> dict:
++    records=[json.loads(p.read_text(encoding="utf-8")) for p in sorted((out/"cases").glob("*/record.json"))]
++    by_problem=collections.defaultdict(dict)
++    groups=collections.defaultdict(list)
++    for rec in records:
++        t=rec["task"]
++        by_problem[t["problem_id"],t["semantics"],t["repetition"]][t["mode"]]=rec
++        groups[t["semantics"],t["mode"]].append(rec)
++    disagreements=[]; paired=collections.defaultdict(list)
++    for key,modes in by_problem.items():
++        definite={m:r for m,r in modes.items() if type(r["result"].get("Satisfiability")) is bool}
++        signatures={}
++        for mode,rec in definite.items():
++            ans=rec["result"]
++            states=ans.get("Satisfying States",ans.get("Proven True States"))
++            signatures[mode]=(ans["Satisfiability"],None if states is None else tuple(states))
++        if len(set(signatures.values()))>1:
++            disagreements.append(dict(problem=list(key),mode_verdicts=signatures))
++        if "baseline" in definite:
++            for mode,rec in definite.items():
++                if mode!="baseline" and signatures[mode]==signatures["baseline"]:
++                    paired[key[1],mode].append(definite["baseline"]["measurement"]["wall_seconds"] /
++                                               max(rec["measurement"]["wall_seconds"],1e-12))
++    summaries=[]
++    problem_groups=collections.defaultdict(list)
++    for rec in records:
++        t=rec["task"]
++        problem_groups[t["problem_id"],t["semantics"],t["mode"]].append(rec)
++    detailed=[]
++    for (pid,sem,mode),items in sorted(problem_groups.items()):
++        solved=[r for r in items if type(r["result"].get("Satisfiability")) is bool]
++        row={k:v for k,v in items[0]["task"]["metadata"].items() if isinstance(v,(str,int,float,bool)) or v is None}
++        row.update(problem_id=pid,semantics=sem,mode=mode,repetitions=len(items),solved=len(solved),
++                   unknown=sum(r["result"].get("Status", "").startswith("UNKNOWN") for r in items),
++                   errors=sum(r["result"].get("Status")=="ERROR" for r in items))
++        row["median_solved_wall_seconds"]=statistics.median(r["measurement"]["wall_seconds"] for r in solved) if solved else None
++        rss=[r["measurement"].get("peak_rss_bytes") for r in items]
++        rss=[v for v in rss if isinstance(v,(int,float))]
++        row["maximum_sampled_rss_bytes"]=max(rss) if rss else None
++        stat_keys=set().union(*(r["result"].get("Search Statistics",{}).keys() for r in solved))
++        for key in sorted(stat_keys):
++            values=[r["result"].get("Search Statistics",{}).get(key) for r in solved]
++            values=[v for v in values if isinstance(v,(int,float))]
++            row["median_solved_"+key.lower().replace(" ","_")]=statistics.median(values) if values else None
++        detailed.append(row)
++    if detailed:
++        columns=sorted(set().union(*(r.keys() for r in detailed)))
++        with (out/"by_configuration.csv").open("w",encoding="utf-8",newline="") as f:
++            writer=csv.DictWriter(f,fieldnames=columns);writer.writeheader();writer.writerows(detailed)
++    phase_keys=("Generation Seconds","Validation Seconds","Product Seconds","Temporal Seconds",
++                "Cache Seconds","Replay Seconds","Certificate Seconds")
++    for (sem,mode),items in sorted(groups.items()):
++        solved=[r for r in items if type(r["result"].get("Satisfiability")) is bool]
++        unknown=[r for r in items if r["result"].get("Status","").startswith("UNKNOWN")]
++        phases={p:statistics.median([r["result"].get("Search Statistics",{}).get(p,0) for r in solved])
++                for p in phase_keys} if solved else {}
++        entry=dict(semantics=sem,mode=mode,total=len(items),solved=len(solved),unknown=len(unknown),
++                   errors=sum(r["result"].get("Status")=="ERROR" for r in items),
++                   median_solved_wall_seconds=statistics.median(r["measurement"]["wall_seconds"] for r in solved) if solved else None,
++                   median_recorded_phase_seconds=phases)
++        ratios=paired.get((sem,mode),[])
++        entry["paired_solved_count"]=len(ratios)
++        entry["paired_geomean_wall_speedup"]=math.exp(statistics.mean(map(math.log,ratios))) if ratios else None
++        summaries.append(entry)
++    report=dict(records=len(records),groups=summaries,configuration_groups=detailed,disagreements=disagreements,
++                cautions=["Overview aggregates heterogeneous cases; use by_configuration.csv for k/state/AP/coalition bottlenecks.",
++                          "Per-mode solved medians have selection bias; compare paired solved cases.",
++                          "Generation Seconds includes Prefix Seconds; Regex Compilation Seconds is inclusive in other phases.",
++                          "RSS is sampled, not an exact OS high-water mark. Partial timeout statistics are incomplete.",
++                          "Large requested k does not imply a large minimum winning strategy cost.",
++                          "No direct NatSTV or cross-semantics speedup claim follows from these ablations."])
++    (out/"summary.json").write_text(json.dumps(report,indent=2),encoding="utf-8")
++    text=["# Measured NatATL ablations", "",f"Records: {len(records)}. Definitive disagreements: {len(disagreements)}.","",
++          "| Semantics | Mode | Solved / total | Unknown | Errors | Solved median wall (s) | Paired speedup vs baseline |",
++          "|---|---|---:|---:|---:|---:|---:|"]
++    for row in summaries:
++        wall="--" if row["median_solved_wall_seconds"] is None else f"{row['median_solved_wall_seconds']:.4f}"
++        speed="--" if row["paired_geomean_wall_speedup"] is None else f"{row['paired_geomean_wall_speedup']:.3f} ({row['paired_solved_count']} pairs)"
++        text.append(f"| {row['semantics']} | {row['mode']} | {row['solved']}/{row['total']} | {row['unknown']} | {row['errors']} | {wall} | {speed} |")
++    text += ["", "## Interpretation", "", *["- "+x for x in report["cautions"]]]
++    if disagreements:
++        text += ["", "## STOP: correctness disagreement", "", "Inspect summary.json and the per-case evidence before interpreting performance."]
++    (out/"summary.md").write_text("\n".join(text)+"\n",encoding="utf-8")
++    return report
++
++
++if __name__=="__main__":
++    p=argparse.ArgumentParser(description=__doc__);p.add_argument("--out",type=Path,required=True)
++    args=p.parse_args();report=summarize(args.out.resolve())
++    print(json.dumps(report,indent=2))
++    raise SystemExit(2 if report["disagreements"] else 0)
+--- /dev/null
++++ b/model_checker/algorithms/explicit/NatATL/counterfactual.py
+@@ -0,0 +1,283 @@
++"""Sound failure reuse on finite strategy graphs and regular-history monitors.
++
++Certificates are finite ORIGINAL-STATE words or ultimately periodic words.
++Recall replay checks (word position, ALL monitor states), not just the CGS
++cycle. Partial-profile pruning universally quantifies over every enabled
++choice of unassigned coalition agents, existentially over the opponents.
++Caches/certificates are owned by ONE fixed modality and model snapshot.
++"""
++from __future__ import annotations
++
++from collections import OrderedDict, deque
++from dataclasses import asdict, dataclass
++from math import prod
++from time import perf_counter
++from typing import Callable, Hashable, Mapping
++
++
++@dataclass(frozen=True)
++class FailureCertificate:
++    states: tuple[str, ...]
++    loop_start: int | None = None
++
++    def __post_init__(self):
++        if not self.states:
++            raise ValueError("Empty counterexample")
++        if self.loop_start is not None and not 0 <= self.loop_start < len(self.states):
++            raise ValueError("Invalid loop entry")
++
++    @property
++    def initial(self):
++        return self.states[0]
++
++    def as_dict(self):
++        return asdict(self)
++
++    def refutes(self, op, left, right=None) -> bool:
++        """Check the temporal word, independently of how it was extracted."""
++        word = self.states
++        if op == "X":
++            return self.loop_start is None and len(word) == 2 and word[1] not in left
++        if op == "G":
++            return self.loop_start is None and word[-1] not in left
++        if op == "F":
++            return self.loop_start is not None and all(s not in left for s in word)
++        if op in {"U", "W"} and right is not None:
++            if self.loop_start is not None:
++                return op == "U" and all(s not in right for s in word)
++            return (word[-1] not in left and word[-1] not in right
++                    and all(s not in right for s in word[:-1]))
++        return False
++
++
++def extract_failure(successors: Mapping, start: Hashable, op: str, left: set,
++                    right: set | None, winning: set,
++                    state_of: Callable = str) -> FailureCertificate:
++    """Extract a finite bad prefix or a lasso from a *losing* total graph.
++
++    Graph nodes may include automaton memory. Only after the full graph witness
++    has been extracted are nodes projected to original CGS state names.
++    """
++    if start in winning:
++        raise ValueError("Cannot extract a failure from a winning state")
++    if start not in successors or any(not ds for ds in successors.values()):
++        raise ValueError("Counterexample extraction needs a total graph")
++    order = lambda ds: sorted(ds, key=repr)
++    if op == "X":
++        bad = next(t for t in order(successors[start]) if t not in left)
++        certificate = FailureCertificate((state_of(start), state_of(bad)))
++    elif op in {"G", "W"}:
++        allowed = set(successors) if op == "G" else set(successors) - set(right)
++        bad = (set(successors) - left if op == "G"
++               else set(successors) - left - set(right))
++        parent = {start: None}
++        queue = deque([start])
++        target = None
++        while queue:
++            node = queue.popleft()
++            if node in bad:
++                target = node
++                break
++            for child in order(successors[node]):
++                if child in allowed and child not in parent:
++                    parent[child] = node
++                    queue.append(child)
++        if target is None:
++            raise AssertionError("Losing safety/weak-until state has no finite counterexample")
++        path = []
++        while target is not None:
++            path.append(state_of(target))
++            target = parent[target]
++        certificate = FailureCertificate(tuple(reversed(path)))
++    elif op in {"F", "U"}:
++        path, positions = [], {}
++        node = start
++        while node not in positions:
++            positions[node] = len(path)
++            path.append(node)
++            if op == "U" and node not in left and node not in right:
++                return FailureCertificate(tuple(state_of(q) for q in path))
++            candidates = set(successors[node]) - winning
++            if not candidates:
++                raise AssertionError("Losing liveness state lacks a losing successor")
++            node = order(candidates)[0]
++        certificate = FailureCertificate(tuple(state_of(q) for q in path), positions[node])
++    else:
++        raise ValueError("Unsupported counterexample operator")
++    return certificate
++
++
++def edge_for_all_completions(snapshot, coalition, assigned_agents, actions,
++                             source: str, target: str) -> bool:
++    """forall unassigned coalition moves, exists opponent move yielding target.
++
++    Rectangular total action tables are validated before this function. Counting
++    distinct projections avoids materializing a Cartesian product of opponents.
++    """
++    remaining = tuple(a for a in coalition if a not in assigned_agents)
++    covered = set()
++    for dest, joint in snapshot.outgoing[source]:
++        if dest == target and all(joint[a - 1] == act for a, act in zip(assigned_agents, actions)):
++            covered.add(tuple(joint[a - 1] for a in remaining))
++    expected = prod(len(snapshot.enabled[source][a]) for a in remaining)
++    return len(covered) == expected
++
++
++def replay_memoryless(certificate, snapshot, coalition, assigned_agents, selected, session) -> bool:
++    session.stats["Replay Calls"] += 1
++    word = certificate.states
++    for i, source in enumerate(word):
++        if i == len(word) - 1 and certificate.loop_start is None:
++            return True
++        session.check()
++        target = word[i + 1] if i + 1 < len(word) else word[certificate.loop_start]
++        session.stats["Replay Steps"] += 1
++        if not edge_for_all_completions(snapshot, coalition, assigned_agents,
++                                        selected[source], source, target):
++            return False
++    return True
++
++
++class RecallController:
++    """Monitor vector for a validated complete or partial coalition profile."""
++    def __init__(self, context, agents, profile):
++        from model_checker.parsers.game_structures.cgs.cgs_actions import normalize_action_token
++        self.context, self.agents = context, tuple(agents)
++        self.monitors, self.spans = [], []
++        for strategy in profile:
++            begin = len(self.monitors)
++            actions = []
++            for pattern, action in strategy["condition_action_pairs"]:
++                self.monitors.append(context.monitor(pattern))
++                actions.append(normalize_action_token(action))
++            self.spans.append((begin, len(self.monitors), tuple(actions)))
++
++    def initial(self, state):
++        labels = self.context.snapshot.labels[state]
++        return tuple(m.step(m.initial, labels) for m in self.monitors)
++
++    def step(self, memory, state):
++        labels = self.context.snapshot.labels[state]
++        return tuple(m.step(q, labels) for m, q in zip(self.monitors, memory))
++
++    def select(self, memory):
++        result = []
++        for begin, end, actions in self.spans:
++            chosen = next((i for i in range(begin, end)
++                           if self.monitors[i].is_accepting(memory[i])), None)
++            if chosen is None:
++                raise AssertionError("Validated recall profile lacks a matching fallback")
++            result.append(actions[chosen - begin])
++        return tuple(result)
++
++
++def replay_recall(certificate, snapshot, coalition, controller, session) -> bool | None:
++    """None means a conservative replay cap, NOT a preserved counterexample."""
++    session.stats["Replay Calls"] += 1
++    word = certificate.states
++    memory, index, seen = controller.initial(word[0]), 0, set()
++    steps = 0
++    while True:
++        if index == len(word) - 1 and certificate.loop_start is None:
++            return True
++        marker = (index, memory)
++        if marker in seen:
++            return True  # All monitor states and the word phase repeat.
++        if steps >= session.options.max_replay_steps:
++            session.stats["Replay Inconclusive"] += 1
++            return None
++        session.check()
++        seen.add(marker)
++        next_index = index + 1 if index + 1 < len(word) else certificate.loop_start
++        source, target = word[index], word[next_index]
++        steps += 1
++        session.stats["Replay Steps"] += 1
++        if not edge_for_all_completions(snapshot, coalition, controller.agents,
++                                        controller.select(memory), source, target):
++            return False
++        memory = controller.step(memory, target)
++        index = next_index
++
++
++def bisimulation_key(successors: Mapping, state_of: Callable, initial: Hashable):
++    """Canonical exact strong-bisimulation quotient, preserving original states.
++
++    Only reachable nodes are included. Same keys imply isomorphic labeled
++    quotients and equal CTL truth for fixed original-state operands. Action
++    names are intentionally omitted AFTER strategies have fixed coalition moves.
++    No truncated digest, guessed hash, finite-depth equivalence or CGS-only
++    projection is used.
++    """
++    found, todo = {initial}, [initial]
++    while todo:
++        for child in successors[todo.pop()]:
++            if child not in found:
++                found.add(child)
++                todo.append(child)
++    labels = {node: state_of(node) for node in found}
++    ids = {value: i for i, value in enumerate(sorted(set(labels.values())))}
++    blocks = {node: ids[labels[node]] for node in found}
++    while True:
++        signatures = {node: (labels[node], tuple(sorted({blocks[t] for t in successors[node]})))
++                      for node in found}
++        ordered = sorted(set(signatures.values()))
++        numbers = {sig: i for i, sig in enumerate(ordered)}
++        refined = {node: numbers[signatures[node]] for node in found}
++        stable = len(set(refined.values())) == len(set(blocks.values()))
++        blocks = refined
++        if stable:
++            quotient = [None] * len(ordered)
++            for node in found:
++                quotient[blocks[node]] = (labels[node], tuple(sorted({blocks[t] for t in successors[node]})))
++            return blocks[initial], tuple(quotient)
++
++
++class FailureStore:
++    """Bounded run-local certificates; eviction sacrifices speed, never soundness."""
++    def __init__(self, op, left, right, session):
++        self.op, self.left, self.right = op, set(left), None if right is None else set(right)
++        self.session = session
++        self.by_start: dict[str, OrderedDict] = {}
++
++    def add(self, certificate):
++        if not certificate.refutes(self.op, self.left, self.right):
++            raise AssertionError("Extracted word does not refute the scoped temporal objective")
++        bucket = self.by_start.setdefault(certificate.initial, OrderedDict())
++        if certificate in bucket:
++            return
++        bucket[certificate] = None
++        self.session.stats["Counterexamples Learned"] += 1
++        if len(bucket) > self.session.options.max_certificates:
++            bucket.popitem(last=False)
++        count = sum(len(b) for b in self.by_start.values())
++        self.session.stats["Certificates Retained Peak"] = max(
++            self.session.stats["Certificates Retained Peak"], count)
++        if self.session.options.collect_evidence and len(self.session.evidence) < 100:
++            self.session.evidence.append({"operator": self.op, **certificate.as_dict()})
++
++    def covers(self, starts, replay) -> bool:
++        """Every unresolved queried state has at least one preserved bad word."""
++        for state in sorted(starts):
++            if not any(replay(c) is True for c in self.by_start.get(state, ())):
++                return False
++        return True
++
++
++class BoundedCache:
++    def __init__(self, session):
++        self.session = session
++        self.data = OrderedDict()
++
++    def get(self, key):
++        if key in self.data:
++            self.session.stats["Graph Cache Hits"] += 1
++            return True, self.data[key]
++        return False, None
++
++    def put(self, key, value):
++        self.data[key] = value
++        if len(self.data) > self.session.options.max_cache_entries:
++            self.data.popitem(last=False)
++            self.session.stats["Graph Cache Evictions"] += 1
++        self.session.stats["Graph Cache Entries Peak"] = max(
++            self.session.stats["Graph Cache Entries Peak"], len(self.data))
+--- /dev/null
++++ b/model_checker/algorithms/explicit/NatATL/optimized.py
+@@ -0,0 +1,42 @@
++"""Opt-in, instrumented NatATL API; existing VITAMIN entry points stay compatible."""
++from time import perf_counter
++from model_checker.algorithms.explicit.NatATL.search_control import SearchOptions, SearchSession, SearchLimit
++
++
++def model_checking(formula: str, model_path: str, *, semantics: str = "recall",
++                   mode: str = "full", options: SearchOptions | None = None,
++                   appropriateness: str = "first-match", return_all_states: bool = True, progress=None) -> dict:
++    """Check the supplied TXT model. Incompatible inputs raise explicit errors.
++
++    The memoryless and recall modes retain the input snapshot's DIFFERENT
++    fallback and appropriateness conventions; equal numerical k is not a
++    controlled cross-semantics comparison. Limits return UNKNOWN, not False.
++    """
++    if semantics not in {"memoryless", "recall"}:
++        raise ValueError("semantics must be memoryless or recall")
++    if not return_all_states and semantics == "recall":
++        raise ValueError("Recall currently computes exact full state sets")
++    opts = options or SearchOptions.mode(mode)
++    session = SearchSession(opts)
++    session.progress = progress
++    begin = perf_counter()
++    try:
++        if semantics == "memoryless":
++            from model_checker.algorithms.explicit.NatATL.Memoryless.modal_backend import check_memoryless_formula
++            result = check_memoryless_formula(formula, model_path, appropriateness=appropriateness,
++                        return_all_states=return_all_states, session=session)
++        else:
++            from model_checker.parsers.game_structures.cgs import CGS
++            from model_checker.algorithms.explicit.NatATL.Recall.recall_compositional import check_compositional_recall
++            cgs = CGS()
++            cgs.read_file(model_path)
++            result = check_compositional_recall(cgs, formula, generator="extended",
++                                                complete_supported_grammar=True, session=session)
++    except SearchLimit as exc:
++        result = {"Satisfiability": None, "Status": "UNKNOWN_LIMIT", "Limit": str(exc),
++                  "State Set Complete": False, "Partial Statistics": True, "Search Statistics": session.finish()}
++    result["Semantics"] = semantics
++    result["Optimization Options"] = opts.as_dict()
++    result["Wall Seconds"] = perf_counter() - begin
++    result.setdefault("Status", "VERIFIED_TRUE" if result["Satisfiability"] else "VERIFIED_FALSE")
++    return result
+--- /dev/null
++++ b/model_checker/algorithms/explicit/NatATL/search_control.py
+@@ -0,0 +1,161 @@
++"""Run-local search controls. Resource exhaustion is UNKNOWN, never False."""
++from __future__ import annotations
++
++from dataclasses import asdict, dataclass
++from math import isfinite
++from time import perf_counter
++
++
++@dataclass(frozen=True)
++class SearchOptions:
++    graph_cache: bool = False
++    counterexamples: bool = False
++    prefix_pruning: bool = False
++    atl_prefilter: bool = False
++    max_certificates: int = 64
++    max_cache_entries: int = 10000
++    max_replay_steps: int = 100000
++    max_candidates: int | None = None
++    timeout: float | None = None
++    collect_evidence: bool = False
++
++    def __post_init__(self):
++        for key in ("graph_cache", "counterexamples", "prefix_pruning", "atl_prefilter", "collect_evidence"):
++            if type(getattr(self, key)) is not bool:
++                raise ValueError(f"{key} must be Boolean")
++        for key in ("max_certificates", "max_cache_entries", "max_replay_steps"):
++            if type(getattr(self, key)) is not int or getattr(self, key) < 1:
++                raise ValueError(f"{key} must be a positive integer")
++        if self.prefix_pruning and not self.counterexamples:
++            raise ValueError("prefix_pruning requires counterexamples")
++        if self.max_candidates is not None and (
++            type(self.max_candidates) is not int or self.max_candidates < 1
++        ):
++            raise ValueError("max_candidates must be a positive integer")
++        if self.timeout is not None and (type(self.timeout) not in (int, float)
++                                         or not isfinite(self.timeout) or self.timeout <= 0):
++            raise ValueError("timeout must be positive")
++
++    @classmethod
++    def mode(cls, name: str, **overrides) -> "SearchOptions":
++        flags = {
++            "baseline": {},
++            "cache": {"graph_cache": True},
++            "cex": {"counterexamples": True},
++            "combined": {"graph_cache": True, "counterexamples": True},
++            "full": {"graph_cache": True, "counterexamples": True, "prefix_pruning": True},
++        }
++        if name not in flags:
++            raise ValueError(f"Unknown optimization mode: {name}")
++        return cls(**(flags[name] | overrides))
++
++    def as_dict(self):
++        return asdict(self)
++
++
++class SearchLimit(RuntimeError):
++    def __init__(self, reason: str, statistics: dict):
++        super().__init__(reason)
++        self.statistics = dict(statistics)
++
++
++COUNT_KEYS = (
++    "Candidates Examined", "Admissible Candidates", "Inadmissible Candidates",
++    "Duplicate Policies Skipped", "Temporal Checks", "Products Built",
++    "Product Nodes Total", "Product Nodes Peak", "Product Edges Total",
++    "Graph Cache Hits", "Graph Cache Entries Peak", "Graph Cache Evictions",
++    "Counterexample Rejections", "Counterexamples Learned",
++    "Replay Calls", "Replay Steps", "Replay Inconclusive",
++    "Prefix Checks", "Prefixes Pruned", "Inadmissible Prefixes Pruned",
++    "ATL Filtered States", "Searches", "Certificates Retained Peak",
++)
++TIME_KEYS = (
++    "Generation Seconds", "Validation Seconds", "Product Seconds",
++    "Temporal Seconds", "Cache Seconds", "Replay Seconds", "Prefix Seconds",
++    "ATL Seconds", "Certificate Seconds", "Search Wall Seconds",
++)
++
++
++def new_statistics() -> dict:
++    return {**{k: 0 for k in COUNT_KEYS}, **{k: 0.0 for k in TIME_KEYS}}
++
++
++def merge_statistics(target: dict, source: dict) -> None:
++    for key, value in source.items():
++        if not isinstance(value, (int, float)):
++            continue
++        if key.endswith(" Peak"):
++            target[key] = max(target.get(key, 0), value)
++        else:
++            target[key] = target.get(key, 0) + value
++
++
++class SearchSession:
++    def __init__(self, options: SearchOptions | None = None):
++        self.options = options or SearchOptions()
++        self.stats = new_statistics()
++        self.started = perf_counter()
++        self.deadline = None if self.options.timeout is None else self.started + self.options.timeout
++        self.evidence: list[dict] = []
++        self.progress = None
++        self.last_progress = self.started
++
++    def report(self, force=False):
++        now = perf_counter()
++        if self.progress is not None and (force or now - self.last_progress >= 1.0):
++            self.last_progress = now
++            self.progress({**self.stats, "Search Wall Seconds": now - self.started})
++
++    def check(self):
++        self.report()
++        if self.deadline is not None and perf_counter() >= self.deadline:
++            raise SearchLimit("TIME_LIMIT", self.stats)
++
++    def candidate(self):
++        self.check()
++        if (self.options.max_candidates is not None
++                and self.stats["Candidates Examined"] >= self.options.max_candidates):
++            raise SearchLimit("CANDIDATE_LIMIT", self.stats)
++        self.stats["Candidates Examined"] += 1
++
++    def finish(self):
++        self.stats["Search Wall Seconds"] = perf_counter() - self.started
++        self.report(force=True)
++        return dict(self.stats)
++
++
++def atl_winning(snapshot, agents, op, left, right=None):
++    """Unrestricted perfect-information ATL upper bound for a single modality.
++
++    This is NOT used to declare NatATL true. Operands must already be exact
++    original-state truth sets (nested modalities are evaluated first).
++    """
++    universe = set(snapshot.states)
++    if op not in {"X", "F", "G", "U", "W"} or ((op in {"U", "W"}) != (right is not None)):
++        raise ValueError("Invalid ATL objective")
++    if not set(left) <= universe or (right is not None and not set(right) <= universe):
++        raise ValueError("Unknown ATL operand state")
++    actions = {}
++    for state in snapshot.states:
++        groups = {}
++        for dest, joint in snapshot.outgoing[state]:
++            groups.setdefault(tuple(joint[a - 1] for a in agents), set()).add(dest)
++        actions[state] = tuple(groups.values())
++
++    def pre(target):
++        return {s for s, groups in actions.items() if any(g <= target for g in groups)}
++
++    if op == "X":
++        return pre(set(left))
++    if op == "F":
++        target, invariant, least = set(left), universe, True
++    elif op == "G":
++        target, invariant, least = set(), set(left), False
++    else:
++        target, invariant, least = set(right), set(left), op == "U"
++    current = set() if least else universe
++    while True:
++        updated = target | (invariant & pre(current))
++        if updated == current:
++            return current
++        current = updated
+--- /dev/null
++++ b/model_checker/natatl_cli.py
+@@ -0,0 +1,63 @@
++"""Run the instrumented memoryless/recall backend from an installed VITAMIN."""
++from __future__ import annotations
++import argparse
++import json
++import os
++import sys
++import traceback
++from pathlib import Path
++
++
++def atomic_json(path: Path, value) -> None:
++    path.parent.mkdir(parents=True, exist_ok=True)
++    temp = path.with_name(path.name + ".tmp")
++    temp.write_text(json.dumps(value, indent=2, sort_keys=True), encoding="utf-8")
++    os.replace(temp, path)
++
++
++def main(argv=None) -> int:
++    p = argparse.ArgumentParser(description=__doc__)
++    p.add_argument("--model", type=Path, required=True)
++    fg = p.add_mutually_exclusive_group(required=True)
++    fg.add_argument("--formula")
++    fg.add_argument("--formula-file", type=Path)
++    p.add_argument("--semantics", choices=("memoryless", "recall"), default="recall")
++    p.add_argument("--mode", choices=("baseline","cache","cex","combined","full"), default="full")
++    p.add_argument("--appropriateness", choices=("first-match","global"), default="first-match")
++    p.add_argument("--atl-prefilter", action="store_true")
++    p.add_argument("--timeout", type=float)
++    p.add_argument("--max-candidates", type=int)
++    p.add_argument("--max-replay-steps", type=int, default=100000)
++    p.add_argument("--max-certificates", type=int, default=64)
++    p.add_argument("--max-cache-entries", type=int, default=10000)
++    p.add_argument("--collect-evidence", action="store_true")
++    p.add_argument("--initial-only", action="store_true", help="Memoryless root-only decision; not a full state-set benchmark")
++    p.add_argument("--json", type=Path)
++    p.add_argument("--progress-file", type=Path)
++    args = p.parse_args(argv)
++    try:
++        from model_checker.algorithms.explicit.NatATL.optimized import model_checking
++        from model_checker.algorithms.explicit.NatATL.search_control import SearchOptions
++        formula = args.formula if args.formula is not None else args.formula_file.read_text(encoding="utf-8-sig").strip()
++        options = SearchOptions.mode(args.mode, atl_prefilter=args.atl_prefilter,
++                    timeout=args.timeout, max_candidates=args.max_candidates,
++                    max_replay_steps=args.max_replay_steps, max_certificates=args.max_certificates,
++                    max_cache_entries=args.max_cache_entries, collect_evidence=args.collect_evidence)
++        progress = None if args.progress_file is None else lambda stats: atomic_json(args.progress_file,stats)
++        result = model_checking(formula,str(args.model.resolve()),semantics=args.semantics,
++                    options=options,appropriateness=args.appropriateness,
++                    return_all_states=not args.initial_only,progress=progress)
++        result["formula"] = formula
++        code = 0
++    except Exception as exc:
++        result = {"Satisfiability": None, "Status": "ERROR", "Error Type": type(exc).__name__,
++                  "Error": str(exc), "Traceback": traceback.format_exc()}
++        code = 2
++    if args.json:
++        atomic_json(args.json,result)
++    print(json.dumps(result,indent=2,sort_keys=True))
++    return code
++
++
++if __name__ == "__main__":
++    raise SystemExit(main())
+--- /dev/null
++++ b/model_checker/tests/unit/algorithms/natatl/test_counterfactual.py
+@@ -0,0 +1,247 @@
++"""Independent finite graph oracles, semantic regression, and mode equivalence.
++
++Agreement with baseline alone is NOT the correctness oracle: dedicated tests
++pin late-memory exits, quantifier order, graph labels, and analytical verdicts.
++"""
++from itertools import product
++from random import Random
++from types import SimpleNamespace
++
++import pytest
++
++from model_checker.algorithms.explicit.NatATL.counterfactual import (
++    FailureCertificate, FailureStore, RecallController, bisimulation_key,
++    extract_failure, replay_recall, replay_memoryless, edge_for_all_completions,
++)
++from model_checker.algorithms.explicit.NatATL.search_control import (
++    SearchOptions, SearchSession, atl_winning,
++)
++from model_checker.algorithms.explicit.NatATL.optimized import model_checking
++from model_checker.algorithms.explicit.NatATL.Memoryless.modal_backend import universal_temporal_states
++from model_checker.algorithms.explicit.NatATL.Recall.recall_context import RecallContext
++from model_checker.algorithms.explicit.NatATL.Recall.recall_product import build_validated_recall_product
++from model_checker.algorithms.explicit.NatATL.Recall.recall_temporal import check_initial
++from model_checker.parsers.game_structures.cgs import CGS
++from model_checker.tests.helpers.synthetic_models import build_cgs_model_content
++
++MODES = ("baseline", "cache", "cex", "combined", "full")
++
++
++def make_game(tmp_path, nstates, nagents, delta, labels=None, name="case"):
++    rows = [[[] for _ in range(nstates)] for _ in range(nstates)]
++    for state in range(nstates):
++        for joint in product(("IDLE", "GO"), repeat=nagents):
++            rows[state][delta(state, joint)].append("|".join(joint))
++    rows = [[",".join(cell) if cell else "0" for cell in row] for row in rows]
++    props = ["goal", "p"]
++    labels = labels or [[int(i == nstates-1), i % 2] for i in range(nstates)]
++    path = tmp_path / (name + ".txt")
++    path.write_text(build_cgs_model_content(rows, [f"s{i}" for i in range(nstates)],
++                   "s0", [[str(v) for v in row] for row in labels], nagents, props))
++    cgs = CGS(); cgs.read_file(str(path))
++    return cgs, str(path)
++
++
++def rules(*pairs):
++    return {"condition_action_pairs": list(pairs)}
++
++
++def negative_game(tmp_path):
++    # Agent 3 can veto GO; agent 2 is behaviorally irrelevant. Goal is reachable
++    # in the original graph, hence the existing reachability shortcut cannot help.
++    def delta(s, a):
++        if s:
++            return s
++        if a[0] == "IDLE":
++            return 0
++        return 2 if a[2] == "GO" else 1
++    return make_game(tmp_path, 3, 3, delta, [[0,0],[0,0],[1,1]])
++
++
++def test_failure_extraction_exhaustive_two_state_graphs():
++    states = {"a", "b"}
++    subsets = [set(), {"a"}, {"b"}, states]
++    for ra, rb in product(subsets[1:], repeat=2):
++        graph = {"a": ra, "b": rb}
++        for op in ("X", "F", "G", "U", "W"):
++            for left in subsets:
++                for right in (subsets if op in {"U", "W"} else [None]):
++                    winners = universal_temporal_states(graph, op, left, right)
++                    for start in states - winners:
++                        c = extract_failure(graph, start, op, left, right, winners)
++                        assert c.refutes(op, left, right)
++                        for a, b in zip(c.states, c.states[1:]):
++                            assert b in graph[a]
++                        if c.loop_start is not None:
++                            assert c.states[c.loop_start] in graph[c.states[-1]]
++
++
++def test_bisimulation_key_preserves_labels_and_ignores_redundant_memory():
++    plain = {0: {0, 1}, 1: {1}}
++    # Two reachable copies of original-state a are strongly bisimilar.
++    split = {"x": {"y", "z"}, "y": {"x", "z"}, "z": {"z"}}
++    assert bisimulation_key(plain, lambda n: ("a", "b")[n], 0) == bisimulation_key(
++        split, lambda n: "b" if n == "z" else "a", "x")
++    assert bisimulation_key(plain, lambda n: ("a", "b")[n], 0) != bisimulation_key(
++        plain, lambda n: ("a", "wrong")[n], 0)
++
++
++def test_bisimulation_key_is_not_cgs_projection():
++    # Same projected edges a->a, a->b but only the second product can stay at a.
++    exit_graph = {0: {1}, 1: {2}, 2: {2}}
++    loop_graph = {0: {0, 1}, 1: {1}}
++    key1 = bisimulation_key(exit_graph, lambda n: "b" if n == 2 else "a", 0)
++    key2 = bisimulation_key(loop_graph, lambda n: "b" if n == 1 else "a", 0)
++    assert key1 != key2
++
++
++def test_recall_lasso_replay_detects_late_memory_exit(tmp_path):
++    cgs, _ = make_game(tmp_path, 2, 1,
++        lambda s, a: 1 if s == 1 or a[0] == "GO" else 0, [[0,0],[1,0]])
++    context = RecallContext(cgs)
++    profile = [rules(("(T.T.T.T)", "GO"), ("T*", "IDLE"))]
++    controller = RecallController(context, [1], profile)
++    session = SearchSession(SearchOptions.mode("cex"))
++    c = FailureCertificate(("s0",), 0)
++    assert replay_recall(c, context.snapshot, [1], controller, session) is False
++    assert session.stats["Replay Steps"] == 4
++    model = build_validated_recall_product(cgs, [1], profile, context=context)
++    assert check_initial(model, "F", {q for q in model.successors if q.state == "s1"})
++
++
++def test_replay_cap_is_unknown_not_rejection(tmp_path):
++    cgs, _ = make_game(tmp_path, 2, 1,
++        lambda s, a: 1 if s == 1 or a[0] == "GO" else 0, [[0,0],[1,0]])
++    context = RecallContext(cgs)
++    controller = RecallController(context, [1], [rules(("(T.T.T.T)","GO"),("T*","IDLE"))])
++    session = SearchSession(SearchOptions.mode("cex", max_replay_steps=2))
++    assert replay_recall(FailureCertificate(("s0",),0), context.snapshot, [1], controller, session) is None
++    assert session.stats["Replay Inconclusive"] == 1
++
++
++def test_partial_profile_quantifies_unassigned_agents_universally(tmp_path):
++    cgs, _ = make_game(tmp_path, 2, 2,
++        lambda s,a: 1 if s == 1 or a[1] == "GO" else 0, [[0,0],[1,0]])
++    context = RecallContext(cgs)
++    assert not edge_for_all_completions(context.snapshot, [1,2], [1], ["IDLE"], "s0","s0")
++    controller = RecallController(context, [1], [rules(("T*","IDLE"))])
++    assert replay_recall(FailureCertificate(("s0",),0), context.snapshot, [1,2],
++                         controller, SearchSession()) is False
++    # When agent 2 is an opponent, an IDLE response really does preserve the loop.
++    assert replay_recall(FailureCertificate(("s0",),0), context.snapshot, [1],
++                         controller, SearchSession()) is True
++
++
++@pytest.mark.parametrize("semantics", ["memoryless", "recall"])
++@pytest.mark.parametrize("mode", MODES)
++def test_a_losing_candidate_never_means_formula_false(tmp_path, semantics, mode):
++    _, path = make_game(tmp_path, 2, 1, lambda s,a: int(s == 1 or a[0] == "GO"), [[0,0],[1,0]])
++    answer = model_checking("<{1},2>F goal", path, semantics=semantics, mode=mode)
++    assert answer["Satisfiability"] is True
++    assert answer["Witness Complexity"] <= 2
++
++
++@pytest.mark.parametrize("semantics", ["memoryless", "recall"])
++def test_prefix_pruning_really_avoids_profile_generation(tmp_path, semantics):
++    _, path = negative_game(tmp_path)
++    baseline = model_checking("<{1,2},4>F goal", path, semantics=semantics, mode="baseline")
++    optimized = model_checking("<{1,2},4>F goal", path, semantics=semantics, mode="full")
++    assert baseline["Satisfiability"] is optimized["Satisfiability"] is False
++    assert optimized["Search Statistics"]["Prefixes Pruned"] > 0
++    assert optimized["Search Statistics"]["Candidates Examined"] < baseline["Search Statistics"]["Candidates Examined"]
++    assert optimized["Search Statistics"]["Temporal Checks"] < baseline["Search Statistics"]["Temporal Checks"]
++
++
++@pytest.mark.parametrize("semantics", ["memoryless", "recall"])
++def test_graph_cache_really_reuses_temporal_results(tmp_path, semantics):
++    # Every action is legal and has the same destination, but some states lose.
++    _, path = make_game(tmp_path, 2, 1, lambda s,a: s, [[0,0],[1,1]])
++    if semantics == "recall":
++        # F would be eliminated by the inherited unreachable-goal shortcut.
++        formula = "<{1},3>X goal"
++    else:
++        formula = "<{1},2>F goal"
++    answer = model_checking(formula, path, semantics=semantics, mode="cache")
++    assert answer["Satisfiability"] is False
++    assert answer["Search Statistics"]["Graph Cache Hits"] > 0
++
++
++@pytest.mark.parametrize("semantics", ["memoryless", "recall"])
++@pytest.mark.parametrize("seed", range(6))
++def test_modes_agree_on_seeded_total_games(tmp_path, semantics, seed):
++    rng = Random(seed)
++    table = {(s,a): rng.randrange(3) for s in range(3)
++             for a in product(("IDLE","GO"), repeat=2)}
++    _, path = make_game(tmp_path,3,2,lambda s,a: table[s,a], name=str(seed))
++    for op in ("X", "F", "G"):
++        formula = f"<{{1}},3>{op} goal"
++        answers = [model_checking(formula,path,semantics=semantics,mode=m) for m in MODES]
++        assert len({a["Satisfiability"] for a in answers}) == 1
++        key = "Satisfying States" if semantics == "memoryless" else "Proven True States"
++        assert all(a[key] == answers[0][key] for a in answers)
++
++
++@pytest.mark.parametrize("semantics", ["memoryless", "recall"])
++@pytest.mark.parametrize("formula", ["!<{1},2>F goal", "<{1},2>G (<{2},2>F goal)",
++                                     "<{1},2>(p U goal)"])
++def test_nested_negation_until_stay_scoped(tmp_path, semantics, formula):
++    _, path = make_game(tmp_path, 3, 2,
++        lambda s,a: min(2,s+1) if a[0]=="GO" else s)
++    answers = [model_checking(formula,path,semantics=semantics,mode=m) for m in MODES]
++    assert len({a["Satisfiability"] for a in answers}) == 1
++    key = "Satisfying States" if semantics == "memoryless" else "Proven True States"
++    assert all(a[key] == answers[0][key] for a in answers)
++
++
++@pytest.mark.parametrize("semantics", ["memoryless", "recall"])
++def test_candidate_limit_does_not_become_false(tmp_path, semantics):
++    _, path = negative_game(tmp_path)
++    result = model_checking("<{1,2},5>F goal",path,semantics=semantics,
++                           options=SearchOptions.mode("baseline", max_candidates=1))
++    assert result["Satisfiability"] is None
++    assert result["Status"] == "UNKNOWN_LIMIT"
++
++
++@pytest.mark.parametrize("semantics", ["memoryless", "recall"])
++def test_atl_filter_is_only_a_negative_certificate(tmp_path, semantics):
++    _, path = negative_game(tmp_path)
++    answer = model_checking("<{1,2},4>F goal",path,semantics=semantics,
++                           options=SearchOptions.mode("full",atl_prefilter=True))
++    assert answer["Satisfiability"] is False
++    assert answer["Search Statistics"]["ATL Filtered States"] > 0
++
++
++def test_bad_certificate_is_not_learned():
++    failures = FailureStore("F", {"goal"}, None, SearchSession())
++    with pytest.raises(AssertionError):
++        failures.add(FailureCertificate(("goal",),0))
++
++
++def test_incompatible_model_is_not_a_false_answer(tmp_path):
++    path = tmp_path / "wrong.txt"
++    path.write_text(build_cgs_model_content([["I","I"],["0","I"]], ["s0","s1"],
++        "s0", [["0"],["1"]],1,["goal"]))
++    with pytest.raises(ValueError, match="Nondeterministic"):
++        model_checking("<{1},2>F goal",str(path))
++
++
++@pytest.mark.parametrize("semantics", ["memoryless", "recall"])
++@pytest.mark.parametrize("seed", range(4))
++def test_multiactor_prefix_differential_random_games(tmp_path, semantics, seed):
++    rng=Random(100+seed)
++    table={(s,a):rng.randrange(3) for s in range(3)
++           for a in product(("IDLE","GO"),repeat=3)}
++    _,path=make_game(tmp_path,3,3,lambda s,a:table[s,a],name=f"multi{seed}")
++    for op in ("X","F","G"):
++        formula=f"<{{1,2}},4>{op} goal"
++        a=model_checking(formula,path,semantics=semantics,mode="baseline")
++        b=model_checking(formula,path,semantics=semantics,mode="full")
++        assert a["Satisfiability"] is b["Satisfiability"]
++        key="Satisfying States" if semantics=="memoryless" else "Proven True States"
++        assert a[key]==b[key]
++
++
++@pytest.mark.parametrize("value", [float("nan"),float("inf"),-1,0,True])
++def test_invalid_time_limits_rejected(value):
++    with pytest.raises(ValueError):
++        SearchOptions(timeout=value)

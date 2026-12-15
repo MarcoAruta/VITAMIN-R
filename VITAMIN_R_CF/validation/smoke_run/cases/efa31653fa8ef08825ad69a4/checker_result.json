@@ -1,0 +1,84 @@
+{
+  "Appropriateness": "first-match",
+  "Complexity Bound": 3,
+  "Optimization Options": {
+    "atl_prefilter": false,
+    "collect_evidence": false,
+    "counterexamples": true,
+    "graph_cache": true,
+    "max_cache_entries": 10000,
+    "max_candidates": null,
+    "max_certificates": 64,
+    "max_replay_steps": 100000,
+    "prefix_pruning": false,
+    "timeout": 30.0
+  },
+  "Requested Complexity Bound": 3,
+  "Satisfiability": true,
+  "Satisfying States": [
+    "s0",
+    "s1",
+    "s3"
+  ],
+  "Search Statistics": {
+    "ATL Filtered States": 0,
+    "ATL Seconds": 0.0,
+    "Admissible Candidates": 36,
+    "Cache Seconds": 2.9439997888403013e-06,
+    "Candidates Examined": 36,
+    "Certificate Seconds": 1.3520000720745884e-05,
+    "Certificates Retained Peak": 1,
+    "Counterexample Rejections": 19,
+    "Counterexamples Learned": 1,
+    "Duplicate Policies Skipped": 16,
+    "Generation Seconds": 6.63619975966867e-05,
+    "Graph Cache Entries Peak": 1,
+    "Graph Cache Evictions": 0,
+    "Graph Cache Hits": 0,
+    "Inadmissible Candidates": 0,
+    "Inadmissible Prefixes Pruned": 0,
+    "Prefix Checks": 0,
+    "Prefix Seconds": 0.0,
+    "Prefixes Pruned": 0,
+    "Product Edges Total": 4,
+    "Product Nodes Peak": 4,
+    "Product Nodes Total": 4,
+    "Product Seconds": 1.5052999515319243e-05,
+    "Products Built": 1,
+    "Replay Calls": 19,
+    "Replay Inconclusive": 0,
+    "Replay Seconds": 0.00014914400162524544,
+    "Replay Steps": 19,
+    "Search Wall Seconds": 0.02560685999924317,
+    "Searches": 1,
+    "Temporal Checks": 1,
+    "Temporal Seconds": 9.154000508715399e-06,
+    "Validation Seconds": 0.0002729799998633098
+  },
+  "Semantics": "memoryless",
+  "State Set Complete": true,
+  "Status": "VERIFIED_TRUE",
+  "Wall Seconds": 0.025844816998869646,
+  "Winning Strategy per agent": [
+    {
+      "condition_action_pairs": [
+        [
+          "T",
+          "GO"
+        ]
+      ]
+    },
+    {
+      "condition_action_pairs": [
+        [
+          "T",
+          "GO"
+        ]
+      ]
+    }
+  ],
+  "Witness Complexity": 2,
+  "formula": "<{1,2},3>F goal",
+  "initial_state": "Initial state s0: True",
+  "res": "Result: {'s0', 's1', 's3'}"
+}

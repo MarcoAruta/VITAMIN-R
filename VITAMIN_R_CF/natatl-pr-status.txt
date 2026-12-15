@@ -1,0 +1,58 @@
+ M model_checker/algorithms/explicit/NatATL/Memoryless/NatATL.py
+ M model_checker/algorithms/explicit/NatATL/Memoryless/matrix_utils.py
+ M model_checker/algorithms/explicit/NatATL/Memoryless/pruning.py
+ M model_checker/algorithms/explicit/NatATL/Memoryless/solver.py
+ M model_checker/algorithms/explicit/NatATL/Recall/natatl_recall.py
+ M model_checker/parsers/game_structures/cgs/cgs_actions.py
+ M model_checker/tests/integration/algorithms/natatl/memoryless/test_correctness.py
+ M model_checker/tests/integration/algorithms/natatl/memoryless/test_semantics.py
+ M model_checker/tests/integration/algorithms/natatl/recall/test_correctness.py
+ M model_checker/tests/unit/parsers/models/test_joint_action_normalization.py
+?? RECALL_COMPLETENESS_SCOPE.md
+?? model_checker/algorithms/explicit/NatATL/Memoryless/lazy_generation.py
+?? model_checker/algorithms/explicit/NatATL/Memoryless/modal_backend.py
+?? model_checker/algorithms/explicit/NatATL/Recall/history_automaton.py
+?? model_checker/algorithms/explicit/NatATL/Recall/recall_appropriateness.py
+?? model_checker/algorithms/explicit/NatATL/Recall/recall_cgs_semantics.py
+?? model_checker/algorithms/explicit/NatATL/Recall/recall_compositional.py
+?? model_checker/algorithms/explicit/NatATL/Recall/recall_full_regex_generation.py
+?? model_checker/algorithms/explicit/NatATL/Recall/recall_full_strategy_generation.py
+?? model_checker/algorithms/explicit/NatATL/Recall/recall_lazy_generation.py
+?? model_checker/algorithms/explicit/NatATL/Recall/recall_product.py
+?? model_checker/algorithms/explicit/NatATL/Recall/recall_solver.py
+?? model_checker/algorithms/explicit/NatATL/Recall/recall_temporal.py
+?? model_checker/algorithms/explicit/NatATL/compositional.py
+?? model_checker/algorithms/explicit/NatATL/strategy_complexity.py
+?? model_checker/tests/fixtures/CGS/NATATL/natatl_recall_2agents_nominal_deterministic.txt
+?? natatl-pr-review.tar.gz
+?? natatl-pr-status.txt
+?? natatl-pr-tracked.patch
+?? natatl_high_k_oracle_test.py
+?? natatl_independent_oracle_test.py
+?? natatl_lazy_completeness_test.py
+?? natatl_multiagent_oracle_test.py
+?? natatl_nominal_actions_recall.patch
+?? natatl_recall_negative_certificates.patch
+?? test_recall_appropriateness.py
+?? test_recall_automata_exact_equivalence.py
+?? test_recall_bounded_grammar_oracle.py
+?? test_recall_cgs_semantics.py
+?? test_recall_checked_product.py
+?? test_recall_compositional.py
+?? test_recall_compositional_extended.py
+?? test_recall_full_normal_forms.py
+?? test_recall_full_normal_forms_recursive.py
+?? test_recall_full_regex_generation.py
+?? test_recall_full_strategy_generation.py
+?? test_recall_lazy_generation.py
+?? test_recall_negative_certificates.py
+?? test_recall_no_silent_pruning.py
+?? test_recall_product.py
+?? test_recall_public_entrypoint.py
+?? test_recall_recursive_metric.py
+?? test_recall_restricted_certification.py
+?? test_recall_robocup.py
+?? test_recall_significant_cost_normalization.py
+?? test_recall_solver.py
+?? test_recall_solver_extended.py
+?? test_recall_temporal.py

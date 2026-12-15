@@ -1,0 +1,1514 @@
+[
+  {
+    "case_id": "0fc5a7cc1814b29f5915ef",
+    "engine": "s4h",
+    "repetition": 0,
+    "task_id": "f65a80c83c8a9f4ba3df6dc3"
+  },
+  {
+    "case_id": "68de84221a8c05aaeea75d",
+    "engine": "vitamin_full",
+    "repetition": 0,
+    "task_id": "d276c9d54f1ffc9de4640ce8"
+  },
+  {
+    "case_id": "3911c6ef3b259249fea9e8",
+    "engine": "s4h",
+    "repetition": 1,
+    "task_id": "a3fec4c259bed2096f57829b"
+  },
+  {
+    "case_id": "3911c6ef3b259249fea9e8",
+    "engine": "vitamin_baseline",
+    "repetition": 0,
+    "task_id": "30cb7203308829e35c215755"
+  },
+  {
+    "case_id": "5dec40df9d93453fd3e7a1",
+    "engine": "vitamin_baseline",
+    "repetition": 0,
+    "task_id": "a3a65c41740d1ee089e36f38"
+  },
+  {
+    "case_id": "1b18d2b7d23f79fae5bb0f",
+    "engine": "s4h",
+    "repetition": 0,
+    "task_id": "cede2879d5297f8241ab7d4a"
+  },
+  {
+    "case_id": "d67360df5749cb762ffaaa",
+    "engine": "vitamin_full",
+    "repetition": 2,
+    "task_id": "a3361d344b0d9d85a57f2e15"
+  },
+  {
+    "case_id": "3911c6ef3b259249fea9e8",
+    "engine": "vitamin_full",
+    "repetition": 0,
+    "task_id": "98e9a82181f4d4f5476bf06e"
+  },
+  {
+    "case_id": "72def9e77ab47b98789dcd",
+    "engine": "vitamin_baseline",
+    "repetition": 0,
+    "task_id": "d46f2493fd4bdaa567cd01d5"
+  },
+  {
+    "case_id": "d752b412c3fd35d0e7fce8",
+    "engine": "vitamin_full",
+    "repetition": 1,
+    "task_id": "dce8642567771b48c37cb245"
+  },
+  {
+    "case_id": "60a5858c7f5c17bcea937d",
+    "engine": "vitamin_full",
+    "repetition": 2,
+    "task_id": "4b5e92cb2160fbcbf5b3140c"
+  },
+  {
+    "case_id": "b8fd849e101a10221e6f56",
+    "engine": "vitamin_baseline",
+    "repetition": 1,
+    "task_id": "91fd90a6548727bdc1458744"
+  },
+  {
+    "case_id": "612b932f2de73d19f17eb7",
+    "engine": "vitamin_full",
+    "repetition": 1,
+    "task_id": "12dfff36fdda9a63f0530cbd"
+  },
+  {
+    "case_id": "81544b944bf5b6e1d22303",
+    "engine": "s4h",
+    "repetition": 1,
+    "task_id": "7f38eca8aa6437f9b7ca1247"
+  },
+  {
+    "case_id": "612b932f2de73d19f17eb7",
+    "engine": "vitamin_full",
+    "repetition": 2,
+    "task_id": "94abd207d19f150737dbe584"
+  },
+  {
+    "case_id": "d752b412c3fd35d0e7fce8",
+    "engine": "s4h",
+    "repetition": 1,
+    "task_id": "00956f3775e20fb1b3223572"
+  },
+  {
+    "case_id": "5d4a6fb36adfe153898627",
+    "engine": "vitamin_baseline",
+    "repetition": 2,
+    "task_id": "4a97c045f76ce25422e06253"
+  },
+  {
+    "case_id": "5dec40df9d93453fd3e7a1",
+    "engine": "vitamin_full",
+    "repetition": 0,
+    "task_id": "2f070d48669902ad36b0b19e"
+  },
+  {
+    "case_id": "82e576b8f40e62aaccbd50",
+    "engine": "vitamin_full",
+    "repetition": 2,
+    "task_id": "61c335d973041a3ab7ebfa70"
+  },
+  {
+    "case_id": "82e576b8f40e62aaccbd50",
+    "engine": "vitamin_full",
+    "repetition": 0,
+    "task_id": "73e2ba59d1bb6f0ec3ed992f"
+  },
+  {
+    "case_id": "f2dde3f351518087a574a1",
+    "engine": "s4h",
+    "repetition": 1,
+    "task_id": "e28385149401713a02c1e0e6"
+  },
+  {
+    "case_id": "3d76f631f72e5f5852103a",
+    "engine": "s4h",
+    "repetition": 2,
+    "task_id": "351b9a868261c351e97afc96"
+  },
+  {
+    "case_id": "ebf4e13fc893405f2c5277",
+    "engine": "s4h",
+    "repetition": 0,
+    "task_id": "9daabe4a0af0fd4946523a6d"
+  },
+  {
+    "case_id": "612b932f2de73d19f17eb7",
+    "engine": "vitamin_full",
+    "repetition": 0,
+    "task_id": "fe39c3e485044da0e283df08"
+  },
+  {
+    "case_id": "1f9af89fb744783e412d20",
+    "engine": "s4h",
+    "repetition": 2,
+    "task_id": "536b17afb15c2976119da994"
+  },
+  {
+    "case_id": "1fd3960797a18027b3511a",
+    "engine": "vitamin_baseline",
+    "repetition": 0,
+    "task_id": "767b77f54329fa7133202138"
+  },
+  {
+    "case_id": "abbc13e09319acd707bab9",
+    "engine": "s4h",
+    "repetition": 2,
+    "task_id": "0a92035c2b07e607676be2c0"
+  },
+  {
+    "case_id": "b8fd849e101a10221e6f56",
+    "engine": "s4h",
+    "repetition": 1,
+    "task_id": "cd8e9259f3555ca68ad95fee"
+  },
+  {
+    "case_id": "72def9e77ab47b98789dcd",
+    "engine": "vitamin_baseline",
+    "repetition": 2,
+    "task_id": "b20961ddf46f27dbd7aaf85a"
+  },
+  {
+    "case_id": "d34fa52f9a60528a9a1342",
+    "engine": "vitamin_baseline",
+    "repetition": 0,
+    "task_id": "49c568658a17edfdcbd56845"
+  },
+  {
+    "case_id": "7b593d464f6b8cac93830b",
+    "engine": "vitamin_baseline",
+    "repetition": 2,
+    "task_id": "4ff07bfc9ab24c2d9613b9ad"
+  },
+  {
+    "case_id": "1b18d2b7d23f79fae5bb0f",
+    "engine": "s4h",
+    "repetition": 2,
+    "task_id": "8ce83037b371db14f7a3ba4f"
+  },
+  {
+    "case_id": "f2dde3f351518087a574a1",
+    "engine": "s4h",
+    "repetition": 0,
+    "task_id": "1cab5e533280f28155da8c45"
+  },
+  {
+    "case_id": "72def9e77ab47b98789dcd",
+    "engine": "s4h",
+    "repetition": 1,
+    "task_id": "fbfa404c055b135d5d4cf2be"
+  },
+  {
+    "case_id": "f2dde3f351518087a574a1",
+    "engine": "vitamin_baseline",
+    "repetition": 1,
+    "task_id": "cba81ed8b986945f1f36621e"
+  },
+  {
+    "case_id": "b8fd849e101a10221e6f56",
+    "engine": "s4h",
+    "repetition": 2,
+    "task_id": "f4d6700810127f0b1e851358"
+  },
+  {
+    "case_id": "ebf4e13fc893405f2c5277",
+    "engine": "vitamin_full",
+    "repetition": 1,
+    "task_id": "07fd0860d335d06368399773"
+  },
+  {
+    "case_id": "1f9af89fb744783e412d20",
+    "engine": "s4h",
+    "repetition": 1,
+    "task_id": "8dbd2fccffd7edd078306e9e"
+  },
+  {
+    "case_id": "0fc5a7cc1814b29f5915ef",
+    "engine": "vitamin_full",
+    "repetition": 1,
+    "task_id": "568db92f0269eeba370f4487"
+  },
+  {
+    "case_id": "bc3fe55e084a21da79da4f",
+    "engine": "s4h",
+    "repetition": 0,
+    "task_id": "28d1024385bc27aad680df3c"
+  },
+  {
+    "case_id": "abbc13e09319acd707bab9",
+    "engine": "s4h",
+    "repetition": 0,
+    "task_id": "26522f41f58a08a5a4a68391"
+  },
+  {
+    "case_id": "0fc5a7cc1814b29f5915ef",
+    "engine": "vitamin_baseline",
+    "repetition": 1,
+    "task_id": "c2e4f4b53bee20ae46708e14"
+  },
+  {
+    "case_id": "68de84221a8c05aaeea75d",
+    "engine": "vitamin_baseline",
+    "repetition": 2,
+    "task_id": "709f1c4758ace26335efeaf0"
+  },
+  {
+    "case_id": "abbc13e09319acd707bab9",
+    "engine": "vitamin_full",
+    "repetition": 2,
+    "task_id": "5ac96f589aed848f40b1d733"
+  },
+  {
+    "case_id": "82e576b8f40e62aaccbd50",
+    "engine": "vitamin_baseline",
+    "repetition": 0,
+    "task_id": "384921bd8e806d2cd80f5308"
+  },
+  {
+    "case_id": "81544b944bf5b6e1d22303",
+    "engine": "vitamin_baseline",
+    "repetition": 1,
+    "task_id": "e7480c901411b5f92665d7e1"
+  },
+  {
+    "case_id": "f2dde3f351518087a574a1",
+    "engine": "vitamin_full",
+    "repetition": 0,
+    "task_id": "e59baf8854cd32cf2f7dd05d"
+  },
+  {
+    "case_id": "bc3fe55e084a21da79da4f",
+    "engine": "s4h",
+    "repetition": 2,
+    "task_id": "1ef83c3f4a14c6eccfd0a696"
+  },
+  {
+    "case_id": "d67360df5749cb762ffaaa",
+    "engine": "s4h",
+    "repetition": 1,
+    "task_id": "10aee8796c83466f11ec7205"
+  },
+  {
+    "case_id": "1f9af89fb744783e412d20",
+    "engine": "vitamin_baseline",
+    "repetition": 0,
+    "task_id": "78f5ac3529f4079cefb08b1c"
+  },
+  {
+    "case_id": "3911c6ef3b259249fea9e8",
+    "engine": "s4h",
+    "repetition": 2,
+    "task_id": "a3e286861d1252ede7189899"
+  },
+  {
+    "case_id": "172be4207c43343985b368",
+    "engine": "vitamin_full",
+    "repetition": 2,
+    "task_id": "c75ab4913fe141b2e9054033"
+  },
+  {
+    "case_id": "bc3fe55e084a21da79da4f",
+    "engine": "s4h",
+    "repetition": 1,
+    "task_id": "1ac720a1f1ead1891bbdecda"
+  },
+  {
+    "case_id": "b8fd849e101a10221e6f56",
+    "engine": "vitamin_full",
+    "repetition": 0,
+    "task_id": "2ebb8dacf8dede3eeef5c1ab"
+  },
+  {
+    "case_id": "72def9e77ab47b98789dcd",
+    "engine": "s4h",
+    "repetition": 0,
+    "task_id": "a613e01d27c60bced0f91622"
+  },
+  {
+    "case_id": "612b932f2de73d19f17eb7",
+    "engine": "s4h",
+    "repetition": 0,
+    "task_id": "9ceda3607e3ace4b34d7cd7d"
+  },
+  {
+    "case_id": "5d4a6fb36adfe153898627",
+    "engine": "s4h",
+    "repetition": 0,
+    "task_id": "27d83a54198730305b956514"
+  },
+  {
+    "case_id": "ebf4e13fc893405f2c5277",
+    "engine": "s4h",
+    "repetition": 2,
+    "task_id": "80589e62c3befe771f7bc3a5"
+  },
+  {
+    "case_id": "7b593d464f6b8cac93830b",
+    "engine": "vitamin_baseline",
+    "repetition": 0,
+    "task_id": "a0bdd790261e953205da73cb"
+  },
+  {
+    "case_id": "5d4a6fb36adfe153898627",
+    "engine": "s4h",
+    "repetition": 2,
+    "task_id": "cce3f5f4a679e4fa4c78f36b"
+  },
+  {
+    "case_id": "abbc13e09319acd707bab9",
+    "engine": "vitamin_baseline",
+    "repetition": 1,
+    "task_id": "eda8283622dddbb988acd05e"
+  },
+  {
+    "case_id": "db95aa131ecf3d15420281",
+    "engine": "vitamin_baseline",
+    "repetition": 0,
+    "task_id": "8a1a355a99d9b4dd6408185c"
+  },
+  {
+    "case_id": "7b593d464f6b8cac93830b",
+    "engine": "vitamin_full",
+    "repetition": 1,
+    "task_id": "2b1dfd846c7c9e2bd4c5fc99"
+  },
+  {
+    "case_id": "1fd3960797a18027b3511a",
+    "engine": "vitamin_full",
+    "repetition": 2,
+    "task_id": "fd9836ce0946313247241bb1"
+  },
+  {
+    "case_id": "7b593d464f6b8cac93830b",
+    "engine": "s4h",
+    "repetition": 1,
+    "task_id": "fd5998d690c840591c1a085b"
+  },
+  {
+    "case_id": "b353666bb244a5957add3b",
+    "engine": "vitamin_full",
+    "repetition": 0,
+    "task_id": "ae2e15cf4d87186c0e62c7e2"
+  },
+  {
+    "case_id": "b353666bb244a5957add3b",
+    "engine": "s4h",
+    "repetition": 0,
+    "task_id": "a85e0588aca4679d4a7e1250"
+  },
+  {
+    "case_id": "68de84221a8c05aaeea75d",
+    "engine": "s4h",
+    "repetition": 0,
+    "task_id": "29dc2ec8d6edd6cc939d0ba0"
+  },
+  {
+    "case_id": "81544b944bf5b6e1d22303",
+    "engine": "s4h",
+    "repetition": 0,
+    "task_id": "0cd7a93ce42b205327025d99"
+  },
+  {
+    "case_id": "ebf4e13fc893405f2c5277",
+    "engine": "vitamin_full",
+    "repetition": 2,
+    "task_id": "d030c78f94b7fd5f7ca03dda"
+  },
+  {
+    "case_id": "1fd3960797a18027b3511a",
+    "engine": "vitamin_full",
+    "repetition": 0,
+    "task_id": "6fe5f3533f27a98287c6c59d"
+  },
+  {
+    "case_id": "1b18d2b7d23f79fae5bb0f",
+    "engine": "vitamin_full",
+    "repetition": 0,
+    "task_id": "52b7a427c8a10ebc93a1fa71"
+  },
+  {
+    "case_id": "68de84221a8c05aaeea75d",
+    "engine": "s4h",
+    "repetition": 1,
+    "task_id": "a8696036e0e04a073cc7262d"
+  },
+  {
+    "case_id": "abbc13e09319acd707bab9",
+    "engine": "vitamin_baseline",
+    "repetition": 2,
+    "task_id": "20413c6f0352d268a5d8297b"
+  },
+  {
+    "case_id": "d752b412c3fd35d0e7fce8",
+    "engine": "s4h",
+    "repetition": 2,
+    "task_id": "02a99dd07ad8028329d386fd"
+  },
+  {
+    "case_id": "7f84e682aaa2fca2795dcc",
+    "engine": "vitamin_full",
+    "repetition": 1,
+    "task_id": "cbda99ea5510c01ee481e826"
+  },
+  {
+    "case_id": "7b593d464f6b8cac93830b",
+    "engine": "s4h",
+    "repetition": 2,
+    "task_id": "e70610c0e206c4128b337013"
+  },
+  {
+    "case_id": "3d76f631f72e5f5852103a",
+    "engine": "s4h",
+    "repetition": 1,
+    "task_id": "5524b844ce31f13f5bc5f9d3"
+  },
+  {
+    "case_id": "f2dde3f351518087a574a1",
+    "engine": "vitamin_baseline",
+    "repetition": 0,
+    "task_id": "389b0d886ad176441bcad6ca"
+  },
+  {
+    "case_id": "60a5858c7f5c17bcea937d",
+    "engine": "s4h",
+    "repetition": 1,
+    "task_id": "e2edf4dcad3b3ad97df42d04"
+  },
+  {
+    "case_id": "d34fa52f9a60528a9a1342",
+    "engine": "s4h",
+    "repetition": 0,
+    "task_id": "bc3f9f4ae8791729762ab4c5"
+  },
+  {
+    "case_id": "7b593d464f6b8cac93830b",
+    "engine": "vitamin_baseline",
+    "repetition": 1,
+    "task_id": "9c690eb93c11cf32a0fa7644"
+  },
+  {
+    "case_id": "3d76f631f72e5f5852103a",
+    "engine": "vitamin_baseline",
+    "repetition": 2,
+    "task_id": "7a617e39fd483ac8c19e16c5"
+  },
+  {
+    "case_id": "3911c6ef3b259249fea9e8",
+    "engine": "vitamin_baseline",
+    "repetition": 2,
+    "task_id": "dec3461b0efd1beeeb47f5fa"
+  },
+  {
+    "case_id": "72def9e77ab47b98789dcd",
+    "engine": "vitamin_full",
+    "repetition": 0,
+    "task_id": "387d0c3f662fc19fb3692da6"
+  },
+  {
+    "case_id": "5dec40df9d93453fd3e7a1",
+    "engine": "s4h",
+    "repetition": 1,
+    "task_id": "0ee71a5b253e69e2830a380c"
+  },
+  {
+    "case_id": "b353666bb244a5957add3b",
+    "engine": "vitamin_full",
+    "repetition": 1,
+    "task_id": "eccf0d418ac60b7ae65077f7"
+  },
+  {
+    "case_id": "0fc5a7cc1814b29f5915ef",
+    "engine": "vitamin_full",
+    "repetition": 0,
+    "task_id": "bb2650aa779f79869fd58bcb"
+  },
+  {
+    "case_id": "7f84e682aaa2fca2795dcc",
+    "engine": "s4h",
+    "repetition": 2,
+    "task_id": "49bb5364bd07ad6ad5769477"
+  },
+  {
+    "case_id": "0fc5a7cc1814b29f5915ef",
+    "engine": "s4h",
+    "repetition": 2,
+    "task_id": "faa62f2b4517b2adbb816dfb"
+  },
+  {
+    "case_id": "3911c6ef3b259249fea9e8",
+    "engine": "vitamin_baseline",
+    "repetition": 1,
+    "task_id": "56815326746548c4ead52025"
+  },
+  {
+    "case_id": "db95aa131ecf3d15420281",
+    "engine": "s4h",
+    "repetition": 0,
+    "task_id": "96a9ac3d0f66986db29aff67"
+  },
+  {
+    "case_id": "2cc3945be2ce67ca13d7f6",
+    "engine": "vitamin_full",
+    "repetition": 2,
+    "task_id": "077a4125206b60caef9b2640"
+  },
+  {
+    "case_id": "612b932f2de73d19f17eb7",
+    "engine": "s4h",
+    "repetition": 2,
+    "task_id": "71250511cc665e19d63b7783"
+  },
+  {
+    "case_id": "0fc5a7cc1814b29f5915ef",
+    "engine": "vitamin_baseline",
+    "repetition": 0,
+    "task_id": "9aa54a44548c296b1fb5abbc"
+  },
+  {
+    "case_id": "1fd3960797a18027b3511a",
+    "engine": "vitamin_baseline",
+    "repetition": 2,
+    "task_id": "11690f90a7f8c5dfbb383dad"
+  },
+  {
+    "case_id": "1f9af89fb744783e412d20",
+    "engine": "vitamin_baseline",
+    "repetition": 1,
+    "task_id": "a0c5bb2d3f305e78b56878bc"
+  },
+  {
+    "case_id": "2cc3945be2ce67ca13d7f6",
+    "engine": "vitamin_baseline",
+    "repetition": 0,
+    "task_id": "13432568d4befdc024a264f5"
+  },
+  {
+    "case_id": "612b932f2de73d19f17eb7",
+    "engine": "s4h",
+    "repetition": 1,
+    "task_id": "08fe0b1726a63b8f38181124"
+  },
+  {
+    "case_id": "1b18d2b7d23f79fae5bb0f",
+    "engine": "vitamin_full",
+    "repetition": 1,
+    "task_id": "2834f717203d174e778d78cb"
+  },
+  {
+    "case_id": "f2dde3f351518087a574a1",
+    "engine": "vitamin_baseline",
+    "repetition": 2,
+    "task_id": "b0499e098555a328305cde11"
+  },
+  {
+    "case_id": "bc3fe55e084a21da79da4f",
+    "engine": "vitamin_full",
+    "repetition": 2,
+    "task_id": "162861e5144a89b476fdc907"
+  },
+  {
+    "case_id": "b353666bb244a5957add3b",
+    "engine": "s4h",
+    "repetition": 1,
+    "task_id": "6cd5b238bc1812bbc95b5d6e"
+  },
+  {
+    "case_id": "172be4207c43343985b368",
+    "engine": "vitamin_baseline",
+    "repetition": 1,
+    "task_id": "2297b2ff5eee155617f9aa07"
+  },
+  {
+    "case_id": "5d4a6fb36adfe153898627",
+    "engine": "s4h",
+    "repetition": 1,
+    "task_id": "4f4d8cc63951f4518d7e0b23"
+  },
+  {
+    "case_id": "81544b944bf5b6e1d22303",
+    "engine": "vitamin_full",
+    "repetition": 1,
+    "task_id": "d9360864f58de7285d35d790"
+  },
+  {
+    "case_id": "b353666bb244a5957add3b",
+    "engine": "vitamin_baseline",
+    "repetition": 2,
+    "task_id": "480836d15758ea77e3207f79"
+  },
+  {
+    "case_id": "b8fd849e101a10221e6f56",
+    "engine": "vitamin_full",
+    "repetition": 1,
+    "task_id": "a3ccb84184b8c91fd46cf58c"
+  },
+  {
+    "case_id": "f2dde3f351518087a574a1",
+    "engine": "vitamin_full",
+    "repetition": 1,
+    "task_id": "b24423ea5efb1e3157d3e686"
+  },
+  {
+    "case_id": "d67360df5749cb762ffaaa",
+    "engine": "vitamin_baseline",
+    "repetition": 1,
+    "task_id": "42fc5acbd96ab55781361dcd"
+  },
+  {
+    "case_id": "7f84e682aaa2fca2795dcc",
+    "engine": "vitamin_baseline",
+    "repetition": 0,
+    "task_id": "97a1411ae365b76982152367"
+  },
+  {
+    "case_id": "5d4a6fb36adfe153898627",
+    "engine": "vitamin_full",
+    "repetition": 0,
+    "task_id": "535f4bbee2d50a69a3d5686b"
+  },
+  {
+    "case_id": "72def9e77ab47b98789dcd",
+    "engine": "vitamin_baseline",
+    "repetition": 1,
+    "task_id": "29ce3a3f7c082976ae0279e0"
+  },
+  {
+    "case_id": "60a5858c7f5c17bcea937d",
+    "engine": "vitamin_full",
+    "repetition": 1,
+    "task_id": "a4045bb9fa1223d1fd4f1a5d"
+  },
+  {
+    "case_id": "db95aa131ecf3d15420281",
+    "engine": "vitamin_full",
+    "repetition": 1,
+    "task_id": "d36f40f3c28c8a62dfeb7429"
+  },
+  {
+    "case_id": "172be4207c43343985b368",
+    "engine": "vitamin_full",
+    "repetition": 0,
+    "task_id": "0b710970484b91e4feb39623"
+  },
+  {
+    "case_id": "5dec40df9d93453fd3e7a1",
+    "engine": "s4h",
+    "repetition": 0,
+    "task_id": "50911c0ca49fc0ba6b9170b3"
+  },
+  {
+    "case_id": "b353666bb244a5957add3b",
+    "engine": "vitamin_baseline",
+    "repetition": 1,
+    "task_id": "efaab1e9c178d82c2275f9a7"
+  },
+  {
+    "case_id": "b353666bb244a5957add3b",
+    "engine": "s4h",
+    "repetition": 2,
+    "task_id": "c574d6417df154f2d0a824cc"
+  },
+  {
+    "case_id": "5dec40df9d93453fd3e7a1",
+    "engine": "vitamin_baseline",
+    "repetition": 1,
+    "task_id": "03ca28dd7d7e0da256e42ac8"
+  },
+  {
+    "case_id": "d752b412c3fd35d0e7fce8",
+    "engine": "vitamin_baseline",
+    "repetition": 0,
+    "task_id": "bf1ef3f23781b3c35d767374"
+  },
+  {
+    "case_id": "60a5858c7f5c17bcea937d",
+    "engine": "vitamin_baseline",
+    "repetition": 2,
+    "task_id": "a58e048b78bd93e9fccb8615"
+  },
+  {
+    "case_id": "3d76f631f72e5f5852103a",
+    "engine": "vitamin_baseline",
+    "repetition": 1,
+    "task_id": "733f9b76ebcfe2734b7f9536"
+  },
+  {
+    "case_id": "bc3fe55e084a21da79da4f",
+    "engine": "vitamin_baseline",
+    "repetition": 0,
+    "task_id": "e5aa5661f9d572fc530a9353"
+  },
+  {
+    "case_id": "7f84e682aaa2fca2795dcc",
+    "engine": "vitamin_baseline",
+    "repetition": 1,
+    "task_id": "81a20fd243a871165283aeed"
+  },
+  {
+    "case_id": "d67360df5749cb762ffaaa",
+    "engine": "s4h",
+    "repetition": 0,
+    "task_id": "2de38a95ac69f0b22b15bdfb"
+  },
+  {
+    "case_id": "81544b944bf5b6e1d22303",
+    "engine": "vitamin_full",
+    "repetition": 0,
+    "task_id": "9b64832890fb074a44bb8e68"
+  },
+  {
+    "case_id": "172be4207c43343985b368",
+    "engine": "s4h",
+    "repetition": 2,
+    "task_id": "b7b05e6701521b558dd366bf"
+  },
+  {
+    "case_id": "2cc3945be2ce67ca13d7f6",
+    "engine": "vitamin_full",
+    "repetition": 0,
+    "task_id": "ef25b16628311273c90eeb7e"
+  },
+  {
+    "case_id": "82e576b8f40e62aaccbd50",
+    "engine": "vitamin_baseline",
+    "repetition": 2,
+    "task_id": "f5266733c13f7989457571e4"
+  },
+  {
+    "case_id": "5dec40df9d93453fd3e7a1",
+    "engine": "s4h",
+    "repetition": 2,
+    "task_id": "4ec65ea56cef14ce2649c454"
+  },
+  {
+    "case_id": "82e576b8f40e62aaccbd50",
+    "engine": "s4h",
+    "repetition": 0,
+    "task_id": "e5d227efcbfde80075b9e76e"
+  },
+  {
+    "case_id": "612b932f2de73d19f17eb7",
+    "engine": "vitamin_baseline",
+    "repetition": 0,
+    "task_id": "fdf78f2cb1010b747709f8bf"
+  },
+  {
+    "case_id": "3d76f631f72e5f5852103a",
+    "engine": "vitamin_full",
+    "repetition": 0,
+    "task_id": "2e14957e13bff168058f4fb2"
+  },
+  {
+    "case_id": "7f84e682aaa2fca2795dcc",
+    "engine": "s4h",
+    "repetition": 0,
+    "task_id": "a3e1bb2ec77b56b2f024b17b"
+  },
+  {
+    "case_id": "abbc13e09319acd707bab9",
+    "engine": "vitamin_full",
+    "repetition": 0,
+    "task_id": "f1448f3b18ec798c3b4e6dde"
+  },
+  {
+    "case_id": "82e576b8f40e62aaccbd50",
+    "engine": "vitamin_full",
+    "repetition": 1,
+    "task_id": "559e1fafa73afd7fa51ddd1d"
+  },
+  {
+    "case_id": "d67360df5749cb762ffaaa",
+    "engine": "vitamin_baseline",
+    "repetition": 2,
+    "task_id": "02d72e9c7aed01f81404b15c"
+  },
+  {
+    "case_id": "db95aa131ecf3d15420281",
+    "engine": "vitamin_baseline",
+    "repetition": 2,
+    "task_id": "4bddf1bcbbaf2008aedfc531"
+  },
+  {
+    "case_id": "1fd3960797a18027b3511a",
+    "engine": "s4h",
+    "repetition": 2,
+    "task_id": "d231d2934cf2bd5d4d9e281a"
+  },
+  {
+    "case_id": "bc3fe55e084a21da79da4f",
+    "engine": "vitamin_full",
+    "repetition": 0,
+    "task_id": "2ebd876a5c69d576a5d8e0f0"
+  },
+  {
+    "case_id": "d752b412c3fd35d0e7fce8",
+    "engine": "s4h",
+    "repetition": 0,
+    "task_id": "023e2aa179cce69150ac7108"
+  },
+  {
+    "case_id": "1fd3960797a18027b3511a",
+    "engine": "vitamin_full",
+    "repetition": 1,
+    "task_id": "f6ed8ea3e911734ae58fe5ef"
+  },
+  {
+    "case_id": "ebf4e13fc893405f2c5277",
+    "engine": "vitamin_full",
+    "repetition": 0,
+    "task_id": "a78e56b37c3f1e427c2561f4"
+  },
+  {
+    "case_id": "db95aa131ecf3d15420281",
+    "engine": "vitamin_full",
+    "repetition": 0,
+    "task_id": "483a8ba296a8c998c642c4dd"
+  },
+  {
+    "case_id": "d752b412c3fd35d0e7fce8",
+    "engine": "vitamin_full",
+    "repetition": 0,
+    "task_id": "7d8196a5fe113d64b278b054"
+  },
+  {
+    "case_id": "bc3fe55e084a21da79da4f",
+    "engine": "vitamin_baseline",
+    "repetition": 2,
+    "task_id": "40f4c807886c1a4dd8294c94"
+  },
+  {
+    "case_id": "1f9af89fb744783e412d20",
+    "engine": "vitamin_full",
+    "repetition": 1,
+    "task_id": "360e34be7cd2487b23231a9a"
+  },
+  {
+    "case_id": "81544b944bf5b6e1d22303",
+    "engine": "vitamin_baseline",
+    "repetition": 2,
+    "task_id": "2a338070e639e19318455c2d"
+  },
+  {
+    "case_id": "1b18d2b7d23f79fae5bb0f",
+    "engine": "vitamin_baseline",
+    "repetition": 2,
+    "task_id": "424f56da610521c74fe9b50e"
+  },
+  {
+    "case_id": "d34fa52f9a60528a9a1342",
+    "engine": "vitamin_baseline",
+    "repetition": 1,
+    "task_id": "d756cef195a885f8b6ae1504"
+  },
+  {
+    "case_id": "abbc13e09319acd707bab9",
+    "engine": "s4h",
+    "repetition": 1,
+    "task_id": "dbd9d2c791d2021e2f568946"
+  },
+  {
+    "case_id": "172be4207c43343985b368",
+    "engine": "s4h",
+    "repetition": 0,
+    "task_id": "2d466134d73e9dcfafa2e619"
+  },
+  {
+    "case_id": "1b18d2b7d23f79fae5bb0f",
+    "engine": "s4h",
+    "repetition": 1,
+    "task_id": "ed99086f948d27e369b3b2fa"
+  },
+  {
+    "case_id": "ebf4e13fc893405f2c5277",
+    "engine": "vitamin_baseline",
+    "repetition": 1,
+    "task_id": "8c7ad936c613e4a69ef842e6"
+  },
+  {
+    "case_id": "3911c6ef3b259249fea9e8",
+    "engine": "vitamin_full",
+    "repetition": 1,
+    "task_id": "426199944c90ac5c1fa3fa87"
+  },
+  {
+    "case_id": "d752b412c3fd35d0e7fce8",
+    "engine": "vitamin_baseline",
+    "repetition": 2,
+    "task_id": "90dd3ab57f81df4557270b3f"
+  },
+  {
+    "case_id": "60a5858c7f5c17bcea937d",
+    "engine": "vitamin_full",
+    "repetition": 0,
+    "task_id": "4895e352d58436396ad32129"
+  },
+  {
+    "case_id": "bc3fe55e084a21da79da4f",
+    "engine": "vitamin_full",
+    "repetition": 1,
+    "task_id": "2d32553872a00f71892c2587"
+  },
+  {
+    "case_id": "60a5858c7f5c17bcea937d",
+    "engine": "vitamin_baseline",
+    "repetition": 0,
+    "task_id": "97296826d6e198d3a565bcb5"
+  },
+  {
+    "case_id": "b8fd849e101a10221e6f56",
+    "engine": "vitamin_full",
+    "repetition": 2,
+    "task_id": "f570f78d2f4b82754bb9e64e"
+  },
+  {
+    "case_id": "7f84e682aaa2fca2795dcc",
+    "engine": "vitamin_baseline",
+    "repetition": 2,
+    "task_id": "19ec17e24735bd31e65930aa"
+  },
+  {
+    "case_id": "abbc13e09319acd707bab9",
+    "engine": "vitamin_full",
+    "repetition": 1,
+    "task_id": "0247e855de76454f4a331e17"
+  },
+  {
+    "case_id": "f2dde3f351518087a574a1",
+    "engine": "s4h",
+    "repetition": 2,
+    "task_id": "73f047d46bdad2f10294e336"
+  },
+  {
+    "case_id": "2cc3945be2ce67ca13d7f6",
+    "engine": "vitamin_baseline",
+    "repetition": 2,
+    "task_id": "2b14f266ecf128dcd4935472"
+  },
+  {
+    "case_id": "3d76f631f72e5f5852103a",
+    "engine": "s4h",
+    "repetition": 0,
+    "task_id": "a41f29132b07b6b7f502feab"
+  },
+  {
+    "case_id": "5d4a6fb36adfe153898627",
+    "engine": "vitamin_full",
+    "repetition": 2,
+    "task_id": "a86a156cf1a54706da43967d"
+  },
+  {
+    "case_id": "72def9e77ab47b98789dcd",
+    "engine": "s4h",
+    "repetition": 2,
+    "task_id": "743f07cfa9bd43432b51ea73"
+  },
+  {
+    "case_id": "1f9af89fb744783e412d20",
+    "engine": "s4h",
+    "repetition": 0,
+    "task_id": "a3c90309dfb8d24217f0f588"
+  },
+  {
+    "case_id": "60a5858c7f5c17bcea937d",
+    "engine": "s4h",
+    "repetition": 2,
+    "task_id": "8b1bf8715ed8fc538833d741"
+  },
+  {
+    "case_id": "7b593d464f6b8cac93830b",
+    "engine": "s4h",
+    "repetition": 0,
+    "task_id": "11a45d11bf8b7822046b20d3"
+  },
+  {
+    "case_id": "82e576b8f40e62aaccbd50",
+    "engine": "s4h",
+    "repetition": 1,
+    "task_id": "3c1cb003ec8ee170a09c5ddb"
+  },
+  {
+    "case_id": "d752b412c3fd35d0e7fce8",
+    "engine": "vitamin_full",
+    "repetition": 2,
+    "task_id": "58785124c8730845b4e93d27"
+  },
+  {
+    "case_id": "db95aa131ecf3d15420281",
+    "engine": "vitamin_full",
+    "repetition": 2,
+    "task_id": "baeccdc65be600b1ba5bd50c"
+  },
+  {
+    "case_id": "3d76f631f72e5f5852103a",
+    "engine": "vitamin_full",
+    "repetition": 2,
+    "task_id": "472b245f41dae1990e21c63e"
+  },
+  {
+    "case_id": "68de84221a8c05aaeea75d",
+    "engine": "vitamin_full",
+    "repetition": 2,
+    "task_id": "915e4a96f35c573c593eb4f5"
+  },
+  {
+    "case_id": "81544b944bf5b6e1d22303",
+    "engine": "s4h",
+    "repetition": 2,
+    "task_id": "a3ac51c12e480edcb497cd37"
+  },
+  {
+    "case_id": "f2dde3f351518087a574a1",
+    "engine": "vitamin_full",
+    "repetition": 2,
+    "task_id": "7fc78ac918982871c255e240"
+  },
+  {
+    "case_id": "1f9af89fb744783e412d20",
+    "engine": "vitamin_baseline",
+    "repetition": 2,
+    "task_id": "deec627cc17ad5aab786b542"
+  },
+  {
+    "case_id": "172be4207c43343985b368",
+    "engine": "vitamin_baseline",
+    "repetition": 0,
+    "task_id": "c57e210072bcaabb32f2d6f4"
+  },
+  {
+    "case_id": "ebf4e13fc893405f2c5277",
+    "engine": "vitamin_baseline",
+    "repetition": 2,
+    "task_id": "0ce41976a5a8cb7c93958caf"
+  },
+  {
+    "case_id": "2cc3945be2ce67ca13d7f6",
+    "engine": "s4h",
+    "repetition": 0,
+    "task_id": "e34133b0247353eed72b40a0"
+  },
+  {
+    "case_id": "7f84e682aaa2fca2795dcc",
+    "engine": "vitamin_full",
+    "repetition": 0,
+    "task_id": "8fbef6af591331bd01d6038d"
+  },
+  {
+    "case_id": "d67360df5749cb762ffaaa",
+    "engine": "vitamin_full",
+    "repetition": 0,
+    "task_id": "b6f0647d31d31e720909e09d"
+  },
+  {
+    "case_id": "b8fd849e101a10221e6f56",
+    "engine": "s4h",
+    "repetition": 0,
+    "task_id": "01f5291869b7fc464712302d"
+  },
+  {
+    "case_id": "2cc3945be2ce67ca13d7f6",
+    "engine": "vitamin_baseline",
+    "repetition": 1,
+    "task_id": "b3baec0067c691ac11a1410e"
+  },
+  {
+    "case_id": "7f84e682aaa2fca2795dcc",
+    "engine": "s4h",
+    "repetition": 1,
+    "task_id": "1e34db09f95d5c3e46cdc7b2"
+  },
+  {
+    "case_id": "5dec40df9d93453fd3e7a1",
+    "engine": "vitamin_full",
+    "repetition": 2,
+    "task_id": "9fb4dc13201feba654dc840d"
+  },
+  {
+    "case_id": "68de84221a8c05aaeea75d",
+    "engine": "vitamin_full",
+    "repetition": 1,
+    "task_id": "475b1fbf6866359118c57438"
+  },
+  {
+    "case_id": "1f9af89fb744783e412d20",
+    "engine": "vitamin_full",
+    "repetition": 2,
+    "task_id": "2fbb82a67a9c2c645a58007d"
+  },
+  {
+    "case_id": "2cc3945be2ce67ca13d7f6",
+    "engine": "vitamin_full",
+    "repetition": 1,
+    "task_id": "cf38371da71c714c137c43a1"
+  },
+  {
+    "case_id": "81544b944bf5b6e1d22303",
+    "engine": "vitamin_full",
+    "repetition": 2,
+    "task_id": "a99d9873ba78c7972878c45e"
+  },
+  {
+    "case_id": "d67360df5749cb762ffaaa",
+    "engine": "vitamin_baseline",
+    "repetition": 0,
+    "task_id": "2d6ea4a252e27877f628dacb"
+  },
+  {
+    "case_id": "db95aa131ecf3d15420281",
+    "engine": "vitamin_baseline",
+    "repetition": 1,
+    "task_id": "6881b1e505571aa2806b3c27"
+  },
+  {
+    "case_id": "d34fa52f9a60528a9a1342",
+    "engine": "s4h",
+    "repetition": 2,
+    "task_id": "67a7aee2a2b11aacdfb258e5"
+  },
+  {
+    "case_id": "7b593d464f6b8cac93830b",
+    "engine": "vitamin_full",
+    "repetition": 0,
+    "task_id": "7b0bfaf60ba68590f251f1b3"
+  },
+  {
+    "case_id": "1fd3960797a18027b3511a",
+    "engine": "vitamin_baseline",
+    "repetition": 1,
+    "task_id": "86dd44354a8ce1bc14aa24bf"
+  },
+  {
+    "case_id": "b353666bb244a5957add3b",
+    "engine": "vitamin_full",
+    "repetition": 2,
+    "task_id": "8310f5bf61879273b8d61787"
+  },
+  {
+    "case_id": "60a5858c7f5c17bcea937d",
+    "engine": "vitamin_baseline",
+    "repetition": 1,
+    "task_id": "423f156dcc16e8c66f215769"
+  },
+  {
+    "case_id": "5d4a6fb36adfe153898627",
+    "engine": "vitamin_baseline",
+    "repetition": 1,
+    "task_id": "dc5ef52ccdcfe1fc677afd7e"
+  },
+  {
+    "case_id": "0fc5a7cc1814b29f5915ef",
+    "engine": "vitamin_full",
+    "repetition": 2,
+    "task_id": "58389b3754a9431b32a90067"
+  },
+  {
+    "case_id": "1b18d2b7d23f79fae5bb0f",
+    "engine": "vitamin_baseline",
+    "repetition": 0,
+    "task_id": "d36f78630021c3204cc4f7d8"
+  },
+  {
+    "case_id": "72def9e77ab47b98789dcd",
+    "engine": "vitamin_full",
+    "repetition": 2,
+    "task_id": "900d561083455c42b74243a1"
+  },
+  {
+    "case_id": "5dec40df9d93453fd3e7a1",
+    "engine": "vitamin_baseline",
+    "repetition": 2,
+    "task_id": "a8d9ed76a0092170d21044c1"
+  },
+  {
+    "case_id": "db95aa131ecf3d15420281",
+    "engine": "s4h",
+    "repetition": 2,
+    "task_id": "2074b7b7c6774ff5198aee6c"
+  },
+  {
+    "case_id": "ebf4e13fc893405f2c5277",
+    "engine": "s4h",
+    "repetition": 1,
+    "task_id": "0813489c575e8b93669e4a9b"
+  },
+  {
+    "case_id": "612b932f2de73d19f17eb7",
+    "engine": "vitamin_baseline",
+    "repetition": 2,
+    "task_id": "7faca268f0b0b6ff01aed233"
+  },
+  {
+    "case_id": "5dec40df9d93453fd3e7a1",
+    "engine": "vitamin_full",
+    "repetition": 1,
+    "task_id": "511ac1f91aa900215d6c36e2"
+  },
+  {
+    "case_id": "3911c6ef3b259249fea9e8",
+    "engine": "vitamin_full",
+    "repetition": 2,
+    "task_id": "429ac61834513387b9ae15b0"
+  },
+  {
+    "case_id": "68de84221a8c05aaeea75d",
+    "engine": "s4h",
+    "repetition": 2,
+    "task_id": "1526b4f747cb1fcb6cf24fc3"
+  },
+  {
+    "case_id": "82e576b8f40e62aaccbd50",
+    "engine": "s4h",
+    "repetition": 2,
+    "task_id": "4b112c44f6b8bebf77a5ca9c"
+  },
+  {
+    "case_id": "d34fa52f9a60528a9a1342",
+    "engine": "vitamin_full",
+    "repetition": 1,
+    "task_id": "262c9f4fcc77853724b6519e"
+  },
+  {
+    "case_id": "d34fa52f9a60528a9a1342",
+    "engine": "vitamin_baseline",
+    "repetition": 2,
+    "task_id": "5572aac135098efbc292bcb0"
+  },
+  {
+    "case_id": "72def9e77ab47b98789dcd",
+    "engine": "vitamin_full",
+    "repetition": 1,
+    "task_id": "ff1e3cf22b8184b49fc37cac"
+  },
+  {
+    "case_id": "612b932f2de73d19f17eb7",
+    "engine": "vitamin_baseline",
+    "repetition": 1,
+    "task_id": "339cec17d5370ebaaf6471eb"
+  },
+  {
+    "case_id": "82e576b8f40e62aaccbd50",
+    "engine": "vitamin_baseline",
+    "repetition": 1,
+    "task_id": "89e0cb232f3048b4392e322e"
+  },
+  {
+    "case_id": "81544b944bf5b6e1d22303",
+    "engine": "vitamin_baseline",
+    "repetition": 0,
+    "task_id": "aa178e0a564fef67a8572e63"
+  },
+  {
+    "case_id": "3911c6ef3b259249fea9e8",
+    "engine": "s4h",
+    "repetition": 0,
+    "task_id": "32b428ccdc630de07f2e5552"
+  },
+  {
+    "case_id": "3d76f631f72e5f5852103a",
+    "engine": "vitamin_full",
+    "repetition": 1,
+    "task_id": "623ddc3b7c47d419951811a5"
+  },
+  {
+    "case_id": "3d76f631f72e5f5852103a",
+    "engine": "vitamin_baseline",
+    "repetition": 0,
+    "task_id": "0842383a5d17d973f1e3eac9"
+  },
+  {
+    "case_id": "ebf4e13fc893405f2c5277",
+    "engine": "vitamin_baseline",
+    "repetition": 0,
+    "task_id": "e516a4dd77f214e747d35be8"
+  },
+  {
+    "case_id": "d752b412c3fd35d0e7fce8",
+    "engine": "vitamin_baseline",
+    "repetition": 1,
+    "task_id": "484d650b5fcd1f199182f0ea"
+  },
+  {
+    "case_id": "b353666bb244a5957add3b",
+    "engine": "vitamin_baseline",
+    "repetition": 0,
+    "task_id": "805aa5c1f4967093b48270c1"
+  },
+  {
+    "case_id": "d67360df5749cb762ffaaa",
+    "engine": "s4h",
+    "repetition": 2,
+    "task_id": "73483553474ad546a2aeb338"
+  },
+  {
+    "case_id": "7b593d464f6b8cac93830b",
+    "engine": "vitamin_full",
+    "repetition": 2,
+    "task_id": "58bd90c9a3d54966154762cf"
+  },
+  {
+    "case_id": "0fc5a7cc1814b29f5915ef",
+    "engine": "vitamin_baseline",
+    "repetition": 2,
+    "task_id": "a3116234f0225f19a058fbde"
+  },
+  {
+    "case_id": "d34fa52f9a60528a9a1342",
+    "engine": "vitamin_full",
+    "repetition": 0,
+    "task_id": "e03b2f66e9b9c08944e68097"
+  },
+  {
+    "case_id": "172be4207c43343985b368",
+    "engine": "vitamin_full",
+    "repetition": 1,
+    "task_id": "44897c96b3c98cdadb158a6a"
+  },
+  {
+    "case_id": "172be4207c43343985b368",
+    "engine": "s4h",
+    "repetition": 1,
+    "task_id": "7fda46ae24b7affcda839789"
+  },
+  {
+    "case_id": "2cc3945be2ce67ca13d7f6",
+    "engine": "s4h",
+    "repetition": 1,
+    "task_id": "b8d9a4fa28d7dc0bb6bad50e"
+  },
+  {
+    "case_id": "5d4a6fb36adfe153898627",
+    "engine": "vitamin_baseline",
+    "repetition": 0,
+    "task_id": "f2c23b46882cad471b0e04d6"
+  },
+  {
+    "case_id": "bc3fe55e084a21da79da4f",
+    "engine": "vitamin_baseline",
+    "repetition": 1,
+    "task_id": "3f877eff58a0b3905eb740a4"
+  },
+  {
+    "case_id": "0fc5a7cc1814b29f5915ef",
+    "engine": "s4h",
+    "repetition": 1,
+    "task_id": "afd3d5441c6e74f71f51531c"
+  },
+  {
+    "case_id": "d67360df5749cb762ffaaa",
+    "engine": "vitamin_full",
+    "repetition": 1,
+    "task_id": "62bf5a5fa5262f3566aaee9d"
+  },
+  {
+    "case_id": "1fd3960797a18027b3511a",
+    "engine": "s4h",
+    "repetition": 0,
+    "task_id": "eb958fe815500538b1c77283"
+  },
+  {
+    "case_id": "7f84e682aaa2fca2795dcc",
+    "engine": "vitamin_full",
+    "repetition": 2,
+    "task_id": "0867adf4ad1c942922f1895c"
+  },
+  {
+    "case_id": "d34fa52f9a60528a9a1342",
+    "engine": "vitamin_full",
+    "repetition": 2,
+    "task_id": "dcda111f0cfb1e85fe9a4368"
+  },
+  {
+    "case_id": "b8fd849e101a10221e6f56",
+    "engine": "vitamin_baseline",
+    "repetition": 2,
+    "task_id": "431abf099c1efbf28a833d78"
+  },
+  {
+    "case_id": "68de84221a8c05aaeea75d",
+    "engine": "vitamin_baseline",
+    "repetition": 0,
+    "task_id": "9f25874000eb9e43f21d673e"
+  },
+  {
+    "case_id": "1fd3960797a18027b3511a",
+    "engine": "s4h",
+    "repetition": 1,
+    "task_id": "f66e9c2c2ecec22e9b231857"
+  },
+  {
+    "case_id": "1b18d2b7d23f79fae5bb0f",
+    "engine": "vitamin_full",
+    "repetition": 2,
+    "task_id": "7370a15fabdcb692af7161f0"
+  },
+  {
+    "case_id": "1f9af89fb744783e412d20",
+    "engine": "vitamin_full",
+    "repetition": 0,
+    "task_id": "a3bb4e50f8059db4754ee5c1"
+  },
+  {
+    "case_id": "5d4a6fb36adfe153898627",
+    "engine": "vitamin_full",
+    "repetition": 1,
+    "task_id": "676480ce3ed53763923db303"
+  },
+  {
+    "case_id": "68de84221a8c05aaeea75d",
+    "engine": "vitamin_baseline",
+    "repetition": 1,
+    "task_id": "e2bed3381ce2396fbb04ea5e"
+  },
+  {
+    "case_id": "1b18d2b7d23f79fae5bb0f",
+    "engine": "vitamin_baseline",
+    "repetition": 1,
+    "task_id": "23bc1c83d410347e9a03ad09"
+  },
+  {
+    "case_id": "d34fa52f9a60528a9a1342",
+    "engine": "s4h",
+    "repetition": 1,
+    "task_id": "3d701869613972ff1a1d2355"
+  },
+  {
+    "case_id": "172be4207c43343985b368",
+    "engine": "vitamin_baseline",
+    "repetition": 2,
+    "task_id": "2b6cb994472469c77ea4cdd2"
+  },
+  {
+    "case_id": "abbc13e09319acd707bab9",
+    "engine": "vitamin_baseline",
+    "repetition": 0,
+    "task_id": "a228b4f202cf89205a849eca"
+  },
+  {
+    "case_id": "2cc3945be2ce67ca13d7f6",
+    "engine": "s4h",
+    "repetition": 2,
+    "task_id": "6c11d7a7699308164689d8f0"
+  },
+  {
+    "case_id": "db95aa131ecf3d15420281",
+    "engine": "s4h",
+    "repetition": 1,
+    "task_id": "48e7d7618fb32f4aa7c699c0"
+  },
+  {
+    "case_id": "b8fd849e101a10221e6f56",
+    "engine": "vitamin_baseline",
+    "repetition": 0,
+    "task_id": "4bec4407510d9261d8458075"
+  },
+  {
+    "case_id": "60a5858c7f5c17bcea937d",
+    "engine": "s4h",
+    "repetition": 0,
+    "task_id": "a36cdee51359402b58866345"
+  }
+]

@@ -1,0 +1,6 @@
+S4H input: user-uploaded S4H(2).zip; SHA256=51600f69b18af9c0328ca99382828df9932388597d135995bf4b658dfa5f3c04
+VITAMIN-R input: previously delivered VITAMIN_R_CF_Updated_Project.zip; SHA256=6587f01c35b30f803da049f1e28eee240e8748b25c78d078390b635d714b7dff
+S4H src/ and util/ are copied unchanged. No S4H algorithmic modifications are applied.
+The S4H subprocess adapter overrides only its hardcoded temporary file destination.
+VITAMIN-R uses memoryless baseline/full via its instrumented natatl_cli.
+All S4H source algorithms remain unchanged; subprocess shim normalizes CTL status, separates PLY lexer/parser instances, patches the fixed scratch path, and provides np for eval of NumPy 2.x string repr.

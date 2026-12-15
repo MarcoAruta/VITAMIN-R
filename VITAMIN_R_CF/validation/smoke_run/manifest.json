@@ -1,0 +1,49 @@
+{
+  "created_utc": "2026-11-14T12:57:03.890898+00:00",
+  "note": "Same-backend ablations; memoryless and recall k are NOT semantically interchangeable.",
+  "run_count": 30,
+  "signature": {
+    "code_sha256": "05162593a42af601c6f3510dabab76d8ba03c1f2d4ab26987d382586fb866562",
+    "environment": {
+      "cpu_count": 9,
+      "dependencies": {
+        "numpy": "2.3.5",
+        "ply": "not installed as distribution",
+        "psutil": "7.2.2",
+        "pydantic": "2.13.5"
+      },
+      "executable": "/opt/pyvenv/bin/python",
+      "machine": "x86_64",
+      "platform": "Linux-6.18.57-x86_64-with-glibc2.41",
+      "processor": "",
+      "python": "3.13.5 (main, Jul 15 2026, 20:25:40) [GCC 14.2.0]",
+      "ram_total_bytes": 6236155904,
+      "rss_sampling_seconds": 0.02
+    },
+    "options": {
+      "agents": null,
+      "appropriateness": "first-match",
+      "atl_prefilter": false,
+      "cases": null,
+      "coalition": null,
+      "collect_evidence": false,
+      "families": null,
+      "k": null,
+      "max_cache_entries": 10000,
+      "max_candidates": null,
+      "max_cases": 5000,
+      "max_certificates": 64,
+      "max_replay_steps": 100000,
+      "memory_mb": 4096.0,
+      "modes": "baseline,cache,cex,combined,full",
+      "preset": "smoke",
+      "props": null,
+      "repeat": null,
+      "seed": 42,
+      "semantics": "memoryless,recall",
+      "states": null,
+      "timeout": 30.0
+    },
+    "plan_sha256": "ea2ea7a25597668b87c4ab9ba37753e09240ba52e1e88fd6fe9cd032ffac34a1"
+  }
+}

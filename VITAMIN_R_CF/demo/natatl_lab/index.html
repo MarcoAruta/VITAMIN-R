@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0a1020"><title>VITAMIN-R — Strategy Lab</title><link rel="stylesheet" href="/style.css"></head>
+<body>
+<div class="app-shell">
+  <header class="topbar"><div class="brand"><span class="mark" aria-hidden="true"><span></span><span></span><span></span><span></span></span><span class="brand-title">VITAMIN<span class="accent">·R</span></span><span class="brand-caption">STRATEGY LAB</span></div>
+    <nav class="topnav" aria-label="Main navigation"><button class="nav-link active" data-target="workspace">Workbench</button><button class="nav-link" data-target="explain">Counterwitness</button><button class="nav-link" data-target="verdictExplain">Explain Verdict</button><button class="nav-link" data-target="results">Performance</button></nav>
+    <div class="topstatus"><span class="pulse"></span> LOCAL VERIFIER <span class="offline">· NO CLOUD REQUIRED</span></div>
+  </header>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="sidebar-scroll">
+        <div class="section-label">01&nbsp; EXPLORE A SCENARIO</div>
+        <div class="scenario-list" id="scenarioList"><div class="loading-hint">Loading examples…</div></div>
+        <div class="small-heading"><span>02</span> CONFIGURE STRATEGY</div>
+        <label class="form-label" for="formula">NatATL specification</label>
+        <input id="formula" class="input mono" type="text" value="<{1,2},3>F goal" spellcheck="false" aria-label="NatATL formula">
+        <div class="form-grid"><label class="form-label" for="semantics">Semantics</label><label class="form-label" for="mode">Optimizations</label>
+          <select id="semantics" class="input"><option value="recall">Recall</option><option value="memoryless">Memoryless</option></select>
+          <select id="mode" class="input"><option value="full">Full</option><option value="combined">Cache + cex</option><option value="cex">Counterwitness</option><option value="cache">Graph cache</option><option value="baseline">Baseline</option></select></div>
+        <div class="options"><label class="toggle"><input type="checkbox" id="compare" checked><span class="switch"></span><span>Compare with baseline</span></label>
+          <label class="toggle"><input type="checkbox" id="atl"><span class="switch"></span><span>ATL-negative prefilter</span></label></div>
+        <div class="form-footer"><label for="timeout">Timeout per run <strong><span id="timeoutLabel">15</span> s</strong></label><input type="range" id="timeout" min="1" max="60" value="15"></div>
+        <button id="run" class="primary" type="button"><span class="play-icon">▶</span><span id="runLabel">Run verification</span><span class="keycap">↵</span></button>
+        <div class="run-status" id="status" role="status" aria-live="polite">Select a scenario, then run the real checker.</div>
+        <details class="model-details"><summary>Model source <span class="summary-tail">CGS / TXT</span></summary><textarea id="model" spellcheck="false" aria-label="CGS source"></textarea><button type="button" id="refreshGraph" class="secondary mini">Refresh graph</button></details>
+      </div>
+      <div class="sidebar-bottom"><span class="tick"></span><div><b>Evidence-aware verification</b><small>Exact backend · Isolated processes</small></div></div>
+    </aside>
+    <main id="workspace" class="main">
+      <section class="hero"><div class="eyebrow"><span class="eyebrow-line"></span> INTERACTIVE MODEL CHECKING · NATATL</div>
+        <div class="hero-flex"><div><h1>See why a strategy <em>wins.</em><br><span>Understand why it fails.</span></h1><p>Explore coalition decisions, replay failing executions, and measure the work avoided by counterexample-guided verification.</p></div>
+          <div class="hero-decoration" aria-hidden="true"><div class="orb orb-one">s₀</div><div class="orb orb-two">s₁</div><div class="orb orb-three">s₂</div><div class="orb-connector one"></div><div class="orb-connector two"></div></div></div>
+      </section>
+      <section class="summary-strip" aria-label="Model metadata"><div><small>STATES</small><strong id="infoStates">—</strong></div><div><small>AGENTS</small><strong id="infoAgents">—</strong></div><div><small>JOINT TRANSITIONS</small><strong id="infoTransitions">—</strong></div><div><small>SPECIFICATION</small><strong id="infoFormula" class="spec">—</strong></div><div id="verdictSummary" class="verdict-summary pending"><small>VERIFICATION</small><strong id="infoVerdict">NOT RUN</strong></div></section>
+      <div class="workspace-grid">
+        <section class="panel graph-panel"><div class="panel-titlebar"><div><div class="micro">MODEL EXPLORER</div><h2>Concurrent game structure</h2></div><div class="panel-actions"><span class="legend"><i class="node-legend"></i> State</span><span class="legend"><i class="goal-legend"></i> Goal</span><span class="legend"><i class="trace-legend"></i> Witness trace</span></div></div>
+          <div class="graph-area"><svg id="graph" role="img" aria-label="State transition graph" viewBox="0 0 770 352"><text x="385" y="170" text-anchor="middle" fill="#8292b1">Choose a scenario to inspect its graph</text></svg><div class="graph-info" id="graphInfo">Click a state to inspect its labels and outgoing transitions.</div></div>
+          <div class="graph-footer"><span><span class="green-dot"></span> Original CGS · All agent joint-actions</span><span id="graphCaption">Select a state or replay a counterwitness</span></div>
+        </section>
+        <section id="explain" class="panel trace-panel"><div class="panel-titlebar"><div><div class="micro">COUNTERWITNESS EXPLORER</div><h2>Failure, made visible</h2></div><span id="traceBadge" class="tag muted-tag">TUTORIAL</span></div>
+          <div class="trace-content"><div class="trace-intro" id="traceIntro">A path that never reaches the goal refutes a candidate strategy for <code>AF goal</code>. Replay the lasso to see how a losing behavior can persist.</div>
+            <label for="traceSelect" class="form-label">Evidence source</label><select id="traceSelect" class="input"><option value="tutorial">Conceptual lasso (illustration only)</option></select>
+            <div id="traceSequence" class="trace-sequence"></div><div class="trace-timeline"><div id="traceStepText" class="timeline-heading">Step 1 of 3</div><div id="traceCondition" class="condition">goal is not reached</div></div>
+            <div class="trace-controls"><button class="round" id="prev" aria-label="Previous trace state">‹</button><button class="play-trace" id="playTrace" aria-label="Play trace">▶ <span>Replay path</span></button><button class="round" id="next" aria-label="Next trace state">›</button></div>
+            <div class="trace-explanation"><span class="info-glyph">i</span><span id="traceFootnote">Conceptual example, not extracted from the currently selected CGS. Only actual backend certificates may be used to reject candidates.</span></div>
+          </div>
+        </section>
+      </div>
+      <section id="verdictExplain" class="panel explanation-panel" aria-label="Evidence-grounded verdict explanation">
+        <div class="panel-titlebar"><div><div class="micro">EXPLAIN VERDICT · FORMAL EVIDENCE FIRST</div><h2>What has the verifier actually established?</h2></div><span class="tag muted-tag" id="explainStatus">AWAITING VERIFICATION</span></div>
+        <div class="explain-toolbar">
+          <label class="form-label" for="explainRun">Execution
+            <select class="input" id="explainRun"><option value="full">Full</option></select></label>
+          <label class="form-label" for="explainLanguage">Language
+            <select class="input" id="explainLanguage"><option value="en">English</option><option value="it">Italiano</option></select></label>
+          <button type="button" class="secondary explain-action" id="explainRefresh" disabled>Explain verdict</button>
+          <button type="button" class="secondary explain-action ai-action" id="explainAI" disabled>✧ Ask local LLM</button>
+        </div>
+        <div class="explain-empty" id="explainEmpty">Run a NatATL verification to inspect the global verdict, its provenance and candidate-level counterwitnesses.</div>
+        <div class="explain-body hidden" id="explainBody">
+          <h3 id="explainHeadline"></h3>
+          <div class="explain-proof-grid">
+            <article class="explain-proof global-proof"><div class="explain-label">01 / GLOBAL FORMULA</div><h4 id="explainProofLabel">Backend verdict</h4><p id="explainProofText"></p><p class="proof-origin" id="explainProofSource"></p></article>
+            <article class="explain-proof local-proof"><div class="explain-label">02 / LOCAL CANDIDATES</div><h4 id="explainCandidateLabel">Candidate counterwitnesses</h4><p id="explainCandidateText"></p><button type="button" id="jumpToTrace" class="text-link">Explore candidate traces</button></article>
+          </div>
+          <div class="explain-section-head"><h4>Evidence ledger</h4><span>Click a fact to inspect its source</span></div>
+          <div class="explain-facts" id="explainFacts"></div>
+          <div class="explain-llm hidden" id="explainLLMPanel"><div class="explain-label">OPTIONAL LLM NARRATION · NOT A FORMAL PROOF</div><div id="explainLLMText"></div><p id="explainLLMWarning"></p></div>
+          <div class="explain-trust" id="explainTrust"></div>
+        </div>
+      </section>
+      <section id="results" class="panel performance"><div class="panel-titlebar"><div><div class="micro">VERIFICATION INSIGHTS</div><h2>What did optimization actually save?</h2></div><span id="resultBadge" class="tag muted-tag">AWAITING RUN</span></div>
+        <div id="resultPlaceholder" class="placeholder"><span class="placeholder-icon">◈</span><div><strong>Run a verification to populate the dashboard</strong><p>Baseline and optimized checks use the same NatATL backend, formula, model and timeout.</p></div></div>
+        <div id="resultsBody" class="results-body hidden"><div class="result-head" id="resultHead"></div><div class="bars" id="metricBars"></div><div class="subheading">Winning strategy and evidence</div><div id="witness" class="witness"></div><details class="raw"><summary>View raw, auditable solver output</summary><pre id="rawResults"></pre></details></div>
+      </section>
+      <section class="explain-row"><article class="explainer"><span class="num">01</span><h3>Enumerate lazily</h3><p>Generate strategies within the coalition-wide budget without materializing the entire syntactic search space first.</p></article><article class="explainer"><span class="num">02</span><h3>Replay counterwitnesses</h3><p>Reject candidates that preserve a certified failing path. For recall, repeat the full monitor configuration—not just the CGS state.</p></article><article class="explainer"><span class="num">03</span><h3>Cache semantic models</h3><p>Reuse temporal verdicts for equivalent induced graphs or bisimulation-equivalent recall products.</p></article></section>
+      <footer class="footer"><span>VITAMIN-R · Experimental NatATL module · AAMAS Demo Lab</span><span>Timeout ≠ False · Replays refute individual policies, not existential NatATL</span></footer>
+    </main>
+  </div>
+</div>
+<script src="/app.js" defer></script>
+</body></html>

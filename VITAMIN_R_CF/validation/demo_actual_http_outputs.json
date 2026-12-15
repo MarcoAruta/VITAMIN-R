@@ -1,0 +1,443 @@
+{
+  "responses": [
+    [
+      "history_alias",
+      {
+        "runs": [
+          {
+            "mode": "baseline",
+            "elapsed": 1.0767588130001968,
+            "result": {
+              "Appropriateness": "global",
+              "Complexity Bound": 3,
+              "Failure Evidence": [],
+              "Full Language Complete": false,
+              "Optimization Options": {
+                "atl_prefilter": false,
+                "collect_evidence": true,
+                "counterexamples": false,
+                "graph_cache": false,
+                "max_cache_entries": 10000,
+                "max_candidates": null,
+                "max_certificates": 64,
+                "max_replay_steps": 100000,
+                "prefix_pruning": false,
+                "timeout": 15.0
+              },
+              "Proven True States": [
+                "s0",
+                "s1",
+                "s3"
+              ],
+              "Satisfiability": true,
+              "Search Scope": "extended_recall_fragment",
+              "Search Statistics": {
+                "ATL Filtered States": 0,
+                "ATL Seconds": 0.0,
+                "Admissible Candidates": 24,
+                "Appropriateness Cache Hits": 48,
+                "Appropriateness Checks": 21,
+                "Cache Seconds": 0.0,
+                "Candidates Examined": 24,
+                "Certificate Seconds": 0.0,
+                "Certificates Retained Peak": 0,
+                "Counterexample Rejections": 0,
+                "Counterexamples Learned": 0,
+                "Duplicate Policies Skipped": 0,
+                "Generation Seconds": 0.00030647100174974184,
+                "Graph Cache Entries Peak": 0,
+                "Graph Cache Evictions": 0,
+                "Graph Cache Hits": 0,
+                "Inadmissible Candidates": 0,
+                "Inadmissible Prefixes Pruned": 0,
+                "Prefix Checks": 0,
+                "Prefix Seconds": 0.0,
+                "Prefixes Pruned": 0,
+                "Product Edges Total": 49,
+                "Product Nodes Peak": 3,
+                "Product Nodes Total": 49,
+                "Product Seconds": 0.004621391004548059,
+                "Products Built": 24,
+                "Regex Compilation Seconds": 0.00027655500161927193,
+                "Regex Compilations": 9,
+                "Replay Calls": 0,
+                "Replay Inconclusive": 0,
+                "Replay Seconds": 0.0,
+                "Replay Steps": 0,
+                "Search Wall Seconds": 0.043516745001397794,
+                "Searches": 3,
+                "Temporal Checks": 24,
+                "Temporal Seconds": 0.00013780999506707303,
+                "Validation Seconds": 0.0008544110060029197
+              },
+              "Semantics": "recall",
+              "State Set Complete": true,
+              "State Verdicts": {
+                "s0": "TRUE",
+                "s1": "TRUE",
+                "s2": "FALSE",
+                "s3": "TRUE"
+              },
+              "Status": "VERIFIED_TRUE",
+              "Supported Grammar Complete": true,
+              "Undecided States": [],
+              "Wall Seconds": 0.043533539999771165,
+              "Winning Strategy per agent": [
+                {
+                  "condition_action_pairs": [
+                    [
+                      "T",
+                      "GO"
+                    ],
+                    [
+                      "T*",
+                      "IDLE"
+                    ]
+                  ]
+                },
+                {
+                  "condition_action_pairs": [
+                    [
+                      "T*",
+                      "IDLE"
+                    ]
+                  ]
+                }
+              ],
+              "Witness Complexity": 3,
+              "formula": "<{1,2},3>F goal",
+              "initial_state": "Initial state s0: True",
+              "res": "Result: {'s0', 's1', 's3'}"
+            }
+          },
+          {
+            "mode": "full",
+            "elapsed": 0.8245707950009091,
+            "result": {
+              "Appropriateness": "global",
+              "Complexity Bound": 3,
+              "Failure Evidence": [
+                {
+                  "loop_start": 1,
+                  "operator": "F",
+                  "states": [
+                    "s0",
+                    "s2"
+                  ]
+                },
+                {
+                  "loop_start": 2,
+                  "operator": "F",
+                  "states": [
+                    "s0",
+                    "s1",
+                    "s2"
+                  ]
+                }
+              ],
+              "Full Language Complete": false,
+              "Optimization Options": {
+                "atl_prefilter": false,
+                "collect_evidence": true,
+                "counterexamples": true,
+                "graph_cache": true,
+                "max_cache_entries": 10000,
+                "max_candidates": null,
+                "max_certificates": 64,
+                "max_replay_steps": 100000,
+                "prefix_pruning": true,
+                "timeout": 15.0
+              },
+              "Proven True States": [
+                "s0",
+                "s1",
+                "s3"
+              ],
+              "Satisfiability": true,
+              "Search Scope": "extended_recall_fragment",
+              "Search Statistics": {
+                "ATL Filtered States": 0,
+                "ATL Seconds": 0.0,
+                "Admissible Candidates": 5,
+                "Appropriateness Cache Hits": 15,
+                "Appropriateness Checks": 4,
+                "Cache Seconds": 7.134699626476504e-05,
+                "Candidates Examined": 5,
+                "Certificate Seconds": 6.590899829461705e-05,
+                "Certificates Retained Peak": 2,
+                "Counterexample Rejections": 0,
+                "Counterexamples Learned": 2,
+                "Duplicate Policies Skipped": 0,
+                "Generation Seconds": 0.0002791999995679362,
+                "Graph Cache Entries Peak": 3,
+                "Graph Cache Evictions": 0,
+                "Graph Cache Hits": 0,
+                "Inadmissible Candidates": 0,
+                "Inadmissible Prefixes Pruned": 0,
+                "Prefix Checks": 4,
+                "Prefix Seconds": 0.00017945900071936194,
+                "Prefixes Pruned": 2,
+                "Product Edges Total": 11,
+                "Product Nodes Peak": 3,
+                "Product Nodes Total": 11,
+                "Product Seconds": 0.00025497299975540955,
+                "Products Built": 5,
+                "Regex Compilation Seconds": 0.00012628900003619492,
+                "Regex Compilations": 2,
+                "Replay Calls": 8,
+                "Replay Inconclusive": 0,
+                "Replay Seconds": 6.23540017841151e-05,
+                "Replay Steps": 12,
+                "Search Wall Seconds": 0.031325800000558957,
+                "Searches": 3,
+                "Temporal Checks": 5,
+                "Temporal Seconds": 5.9841000620508566e-05,
+                "Validation Seconds": 0.00019308099945192225
+              },
+              "Semantics": "recall",
+              "State Set Complete": true,
+              "State Verdicts": {
+                "s0": "TRUE",
+                "s1": "TRUE",
+                "s2": "FALSE",
+                "s3": "TRUE"
+              },
+              "Status": "VERIFIED_TRUE",
+              "Supported Grammar Complete": true,
+              "Undecided States": [],
+              "Wall Seconds": 0.031429144999492564,
+              "Winning Strategy per agent": [
+                {
+                  "condition_action_pairs": [
+                    [
+                      "T",
+                      "GO"
+                    ],
+                    [
+                      "T*",
+                      "IDLE"
+                    ]
+                  ]
+                },
+                {
+                  "condition_action_pairs": [
+                    [
+                      "T*",
+                      "IDLE"
+                    ]
+                  ]
+                }
+              ],
+              "Witness Complexity": 3,
+              "formula": "<{1,2},3>F goal",
+              "initial_state": "Initial state s0: True",
+              "res": "Result: {'s0', 's1', 's3'}"
+            }
+          }
+        ]
+      }
+    ],
+    [
+      "adversarial_trap",
+      {
+        "runs": [
+          {
+            "mode": "baseline",
+            "elapsed": 0.9745602809998672,
+            "result": {
+              "Appropriateness": "global",
+              "Complexity Bound": 3,
+              "Failure Evidence": [],
+              "Full Language Complete": false,
+              "Negative Certificate": "EXHAUSTIVE_BOUNDED_RECALL_ENUMERATION",
+              "Optimization Options": {
+                "atl_prefilter": false,
+                "collect_evidence": true,
+                "counterexamples": false,
+                "graph_cache": false,
+                "max_cache_entries": 10000,
+                "max_candidates": null,
+                "max_certificates": 64,
+                "max_replay_steps": 100000,
+                "prefix_pruning": false,
+                "timeout": 15.0
+              },
+              "Proven True States": [
+                "s3"
+              ],
+              "Satisfiability": false,
+              "Search Scope": "extended_recall_fragment",
+              "Search Statistics": {
+                "ATL Filtered States": 0,
+                "ATL Seconds": 0.0,
+                "Admissible Candidates": 75,
+                "Appropriateness Cache Hits": 186,
+                "Appropriateness Checks": 36,
+                "Cache Seconds": 0.0,
+                "Candidates Examined": 75,
+                "Certificate Seconds": 0.0,
+                "Certificates Retained Peak": 0,
+                "Counterexample Rejections": 0,
+                "Counterexamples Learned": 0,
+                "Duplicate Policies Skipped": 0,
+                "Generation Seconds": 0.0007370169932983117,
+                "Graph Cache Entries Peak": 0,
+                "Graph Cache Evictions": 0,
+                "Graph Cache Hits": 0,
+                "Inadmissible Candidates": 0,
+                "Inadmissible Prefixes Pruned": 0,
+                "Prefix Checks": 0,
+                "Prefix Seconds": 0.0,
+                "Prefixes Pruned": 0,
+                "Product Edges Total": 108,
+                "Product Nodes Peak": 3,
+                "Product Nodes Total": 100,
+                "Product Seconds": 0.048409342009108514,
+                "Products Built": 75,
+                "Regex Compilation Seconds": 0.00018529800036048982,
+                "Regex Compilations": 9,
+                "Replay Calls": 0,
+                "Replay Inconclusive": 0,
+                "Replay Seconds": 0.0,
+                "Replay Steps": 0,
+                "Search Wall Seconds": 0.081496568998773,
+                "Searches": 3,
+                "Temporal Checks": 75,
+                "Temporal Seconds": 0.0003582299978006631,
+                "Validation Seconds": 0.0014717080102855107
+              },
+              "Semantics": "recall",
+              "State Set Complete": true,
+              "State Verdicts": {
+                "s0": "FALSE",
+                "s1": "FALSE",
+                "s2": "FALSE",
+                "s3": "TRUE"
+              },
+              "Status": "VERIFIED_FALSE",
+              "Supported Grammar Complete": true,
+              "Undecided States": [],
+              "Wall Seconds": 0.08151659999930416,
+              "formula": "<{1,2},3>F goal",
+              "initial_state": "Initial state s0: False",
+              "res": "Result: {'s3'}"
+            }
+          },
+          {
+            "mode": "full",
+            "elapsed": 0.7171977720008726,
+            "result": {
+              "Appropriateness": "global",
+              "Complexity Bound": 3,
+              "Failure Evidence": [
+                {
+                  "loop_start": 0,
+                  "operator": "F",
+                  "states": [
+                    "s0"
+                  ]
+                },
+                {
+                  "loop_start": 1,
+                  "operator": "F",
+                  "states": [
+                    "s0",
+                    "s2"
+                  ]
+                },
+                {
+                  "loop_start": 0,
+                  "operator": "F",
+                  "states": [
+                    "s1"
+                  ]
+                },
+                {
+                  "loop_start": 1,
+                  "operator": "F",
+                  "states": [
+                    "s1",
+                    "s2"
+                  ]
+                }
+              ],
+              "Full Language Complete": false,
+              "Negative Certificate": "EXHAUSTIVE_BOUNDED_RECALL_ENUMERATION",
+              "Optimization Options": {
+                "atl_prefilter": false,
+                "collect_evidence": true,
+                "counterexamples": true,
+                "graph_cache": true,
+                "max_cache_entries": 10000,
+                "max_candidates": null,
+                "max_certificates": 64,
+                "max_replay_steps": 100000,
+                "prefix_pruning": true,
+                "timeout": 15.0
+              },
+              "Proven True States": [
+                "s3"
+              ],
+              "Satisfiability": false,
+              "Search Scope": "extended_recall_fragment",
+              "Search Statistics": {
+                "ATL Filtered States": 0,
+                "ATL Seconds": 0.0,
+                "Admissible Candidates": 5,
+                "Appropriateness Cache Hits": 67,
+                "Appropriateness Checks": 19,
+                "Cache Seconds": 6.8785000621574e-05,
+                "Candidates Examined": 5,
+                "Certificate Seconds": 9.65450017247349e-05,
+                "Certificates Retained Peak": 2,
+                "Counterexample Rejections": 0,
+                "Counterexamples Learned": 4,
+                "Duplicate Policies Skipped": 0,
+                "Generation Seconds": 0.004330147998189204,
+                "Graph Cache Entries Peak": 2,
+                "Graph Cache Evictions": 0,
+                "Graph Cache Hits": 0,
+                "Inadmissible Candidates": 0,
+                "Inadmissible Prefixes Pruned": 0,
+                "Prefix Checks": 38,
+                "Prefix Seconds": 0.003964989997257362,
+                "Prefixes Pruned": 36,
+                "Product Edges Total": 11,
+                "Product Nodes Peak": 3,
+                "Product Nodes Total": 9,
+                "Product Seconds": 0.00024002999998629093,
+                "Products Built": 5,
+                "Regex Compilation Seconds": 0.00017268800183956046,
+                "Regex Compilations": 9,
+                "Replay Calls": 46,
+                "Replay Inconclusive": 0,
+                "Replay Seconds": 7.46709993109107e-05,
+                "Replay Steps": 55,
+                "Search Wall Seconds": 0.03288135500042699,
+                "Searches": 3,
+                "Temporal Checks": 5,
+                "Temporal Seconds": 3.849800123134628e-05,
+                "Validation Seconds": 0.00017171800209325738
+              },
+              "Semantics": "recall",
+              "State Set Complete": true,
+              "State Verdicts": {
+                "s0": "FALSE",
+                "s1": "FALSE",
+                "s2": "FALSE",
+                "s3": "TRUE"
+              },
+              "Status": "VERIFIED_FALSE",
+              "Supported Grammar Complete": true,
+              "Undecided States": [],
+              "Wall Seconds": 0.032891770999412984,
+              "formula": "<{1,2},3>F goal",
+              "initial_state": "Initial state s0: False",
+              "res": "Result: {'s3'}"
+            }
+          }
+        ]
+      }
+    ]
+  ]
+}

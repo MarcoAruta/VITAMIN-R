@@ -1,0 +1,31 @@
+{
+  "generator": "experiments/natatl_cf/models.py",
+  "preset": "pilot",
+  "count": 32,
+  "unique_models": 16,
+  "sha256": {
+    "n50-a2-ap8-c1-s0-easy_positive": "5cf366361bb7096f69758a282195e350a12a055143f506f09aca850dc648ae8c",
+    "n50-a2-ap8-c1-s0-history_alias": "351a3d423e8fff9824be121e5a9a105f04a24f5dd29a548814c56c0e76ce062b",
+    "n50-a2-ap12-c1-s0-easy_positive": "d8362a0e658b797bbe55c9593d091e7e3f9700f0fac16fa09d93836a2581e55d",
+    "n50-a2-ap12-c1-s0-history_alias": "08a0f3362578dded9f9a48376743631ba8d159f7925081a59aeabab7a7a751ae",
+    "n50-a8-ap8-c4-s0-easy_positive": "3e1b01456a303ffef1e20d1ff04889cbfe076a3a66630d43cca5d2e3ca623e5d",
+    "n50-a8-ap8-c4-s0-history_alias": "ff73bee2a6398346a8a90b8d99807ff57dbfe1038c574cbad8c6684b37808635",
+    "n50-a8-ap12-c4-s0-easy_positive": "ddb52e026b965773c4fdd83315859729051ca219e61a79d27e9111626ab57060",
+    "n50-a8-ap12-c4-s0-history_alias": "0471ee9b1810f2ec0a46d0f4ed07bde208202b60d438691729002da8e94c2a11",
+    "n100-a2-ap8-c1-s0-easy_positive": "06cab08d6e79af6edb28ff4ab18e4e7905f7c23a0f972ea9fb8b6b9003dad753",
+    "n100-a2-ap8-c1-s0-history_alias": "810038de4c591b67cd9b3d4168b89f22e60eef7b47d6eb5ace69eee12dec94a0",
+    "n100-a2-ap12-c1-s0-easy_positive": "8f2266885ab95ded6558b951c5239e16930a20025da86f5a7f52bd7d3bca5012",
+    "n100-a2-ap12-c1-s0-history_alias": "0d473d43888f061135828d9ad3c1a68f43146e69d0e0284653ec0689fedcc367",
+    "n100-a8-ap8-c4-s0-easy_positive": "7171608f83cb78675aaff6ae9d86f628af1d88067d6d3a9e28235cde61edcbda",
+    "n100-a8-ap8-c4-s0-history_alias": "e3b8ccd84f10280bb9ec147ed8f1695d812416188245f91988c3682ff825320e",
+    "n100-a8-ap12-c4-s0-easy_positive": "82cc78d63e631102b05cac1b48805100683ae681f60342e47afd179e0152c21a",
+    "n100-a8-ap12-c4-s0-history_alias": "397406064d0b0feb51781e5feb00e79249c2c3df8b3478af4f8a701bbf4f7a95"
+  },
+  "notes": [
+    "These instances are newly generated, not previously measured.",
+    "A large k is only an upper bound and does not demonstrate a high-cost witness.",
+    "Memoryless and recall use distinct conventions; compare modes within a backend.",
+    "Use --atl-prefilter in the runner. ATL-positive NatATL-negative cases are retained.",
+    "The adversarial-trap control may be ATL-negative and therefore filtered."
+  ]
+}

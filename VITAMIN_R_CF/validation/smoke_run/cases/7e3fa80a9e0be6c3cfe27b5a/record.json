@@ -1,0 +1,174 @@
+{
+  "command": [
+    "/opt/pyvenv/bin/python",
+    "-m",
+    "model_checker.natatl_cli",
+    "--model",
+    "/mnt/data/vitamin_release_smoke/models/bff77a445e67ef845226.txt",
+    "--formula",
+    "<{1,2},3>F goal",
+    "--semantics",
+    "recall",
+    "--mode",
+    "full",
+    "--appropriateness",
+    "first-match",
+    "--json",
+    "/mnt/data/vitamin_release_smoke/cases/7e3fa80a9e0be6c3cfe27b5a/checker_result.json",
+    "--progress-file",
+    "/mnt/data/vitamin_release_smoke/cases/7e3fa80a9e0be6c3cfe27b5a/progress.json",
+    "--timeout",
+    "30.0",
+    "--max-replay-steps",
+    "100000",
+    "--max-certificates",
+    "64",
+    "--max-cache-entries",
+    "10000"
+  ],
+  "completed_utc": "2026-11-14T12:57:13.893607+00:00",
+  "measurement": {
+    "checker_wall_seconds": 0.02798336200066842,
+    "partial_statistics": false,
+    "peak_rss_bytes": 101834752,
+    "timeout_seconds": 30.0,
+    "wall_seconds": 0.681361442000707,
+    "worker_returncode": 0
+  },
+  "result": {
+    "Appropriateness": "global",
+    "Complexity Bound": 3,
+    "Full Language Complete": false,
+    "Optimization Options": {
+      "atl_prefilter": false,
+      "collect_evidence": false,
+      "counterexamples": true,
+      "graph_cache": true,
+      "max_cache_entries": 10000,
+      "max_candidates": null,
+      "max_certificates": 64,
+      "max_replay_steps": 100000,
+      "prefix_pruning": true,
+      "timeout": 30.0
+    },
+    "Proven True States": [
+      "s0",
+      "s1",
+      "s3"
+    ],
+    "Satisfiability": true,
+    "Search Scope": "extended_recall_fragment",
+    "Search Statistics": {
+      "ATL Filtered States": 0,
+      "ATL Seconds": 0.0,
+      "Admissible Candidates": 5,
+      "Appropriateness Cache Hits": 15,
+      "Appropriateness Checks": 4,
+      "Cache Seconds": 7.21179985703202e-05,
+      "Candidates Examined": 5,
+      "Certificate Seconds": 4.690100104198791e-05,
+      "Certificates Retained Peak": 2,
+      "Counterexample Rejections": 0,
+      "Counterexamples Learned": 2,
+      "Duplicate Policies Skipped": 0,
+      "Generation Seconds": 0.00029213799825811293,
+      "Graph Cache Entries Peak": 3,
+      "Graph Cache Evictions": 0,
+      "Graph Cache Hits": 0,
+      "Inadmissible Candidates": 0,
+      "Inadmissible Prefixes Pruned": 0,
+      "Prefix Checks": 4,
+      "Prefix Seconds": 0.000182853998921928,
+      "Prefixes Pruned": 2,
+      "Product Edges Total": 11,
+      "Product Nodes Peak": 3,
+      "Product Nodes Total": 11,
+      "Product Seconds": 0.00027552200117497705,
+      "Products Built": 5,
+      "Regex Compilation Seconds": 0.0001239260000147624,
+      "Regex Compilations": 2,
+      "Replay Calls": 8,
+      "Replay Inconclusive": 0,
+      "Replay Seconds": 6.18030007899506e-05,
+      "Replay Steps": 12,
+      "Search Wall Seconds": 0.027726255999368732,
+      "Searches": 3,
+      "Temporal Checks": 5,
+      "Temporal Seconds": 4.189299579593353e-05,
+      "Validation Seconds": 0.00019642400184238795
+    },
+    "Semantics": "recall",
+    "State Set Complete": true,
+    "State Verdicts": {
+      "s0": "TRUE",
+      "s1": "TRUE",
+      "s2": "FALSE",
+      "s3": "TRUE"
+    },
+    "Status": "VERIFIED_TRUE",
+    "Supported Grammar Complete": true,
+    "Undecided States": [],
+    "Wall Seconds": 0.02798336200066842,
+    "Winning Strategy per agent": [
+      {
+        "condition_action_pairs": [
+          [
+            "T",
+            "GO"
+          ],
+          [
+            "T*",
+            "IDLE"
+          ]
+        ]
+      },
+      {
+        "condition_action_pairs": [
+          [
+            "T*",
+            "IDLE"
+          ]
+        ]
+      }
+    ],
+    "Witness Complexity": 3,
+    "formula": "<{1,2},3>F goal",
+    "initial_state": "Initial state s0: True",
+    "res": "Result: {'s0', 's1', 's3'}"
+  },
+  "task": {
+    "formula": "<{1,2},3>F goal",
+    "metadata": {
+      "action_alphabet": [
+        "IDLE",
+        "GO"
+      ],
+      "agents": 3,
+      "axis": "smoke",
+      "coalition_size": 2,
+      "discretionary_budget": 1,
+      "family": "history_alias",
+      "guaranteed_minimum_cost": null,
+      "joint_profiles": 32,
+      "k": 3,
+      "labeling_classes": 2,
+      "memoryless_initial_impossible": true,
+      "notes": "All non-goal observations coincide. Alternating finite action word needs recall; no minimum recall-cost claim.",
+      "propositions": 2,
+      "query_scope": "all_states",
+      "recall_witness_extra_cost_upper_bound": 1,
+      "required_action_word": [
+        "GO",
+        "IDLE"
+      ],
+      "seed": 0,
+      "states": 4
+    },
+    "mode": "full",
+    "model": "models/bff77a445e67ef845226.txt",
+    "problem_id": "bff77a445e67ef845226",
+    "repetition": 0,
+    "semantics": "recall",
+    "task_id": "7e3fa80a9e0be6c3cfe27b5a"
+  }
+}

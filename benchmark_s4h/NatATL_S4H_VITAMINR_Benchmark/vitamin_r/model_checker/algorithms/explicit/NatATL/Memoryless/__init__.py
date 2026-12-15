@@ -1,0 +1,1 @@
+"""NatATL Memoryless semantics package."""

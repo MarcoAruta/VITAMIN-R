@@ -1,0 +1,190 @@
+--- a/model_checker/algorithms/explicit/NatATL/Recall/recall_compositional.py
++++ b/model_checker/algorithms/explicit/NatATL/Recall/recall_compositional.py
+@@ -1,10 +1,12 @@
+ """Conservative three-valued compositional NatATL Recall model checker.
+ 
+-The temporal backend searches a selected, not yet completeness-certified,
+-regular-guard fragment (canonical or extended). A successful existential search certifies truth; an exhausted search
+-is UNKNOWN, never false. Hence negating an exhausted modality cannot certify
+-truth. Boolean and nested modal formulas are evaluated with lower/upper
+-approximations of their truth sets (strong Kleene semantics).
++The temporal backend searches a selected, not yet completeness-certified
++regular-guard fragment (canonical or extended). Positive answers are verified
++witnesses. Negative answers are issued only with an independent proof:
++unreachability of an eventuality in the original CGS, a bound below the
++mandatory fallback cost, or failure of the unique minimum-cost fallback
++profile. Uncertified search exhaustion remains unknown. Nested modal operands
++use lower/upper truth approximations so negative certificates remain sound.
+ 
+ The public VITAMIN NatATL_Recall entrypoint is NOT changed by this module.
+ Supported AST modal operators: X, F, G, U, W (W requires parser support if
+@@ -14,10 +16,18 @@
+ from __future__ import annotations
+ 
+ import re
++from collections import deque
+ from dataclasses import dataclass
+ from typing import Any
+ 
+-from model_checker.algorithms.explicit.NatATL.Recall.recall_appropriateness import _read_cgs
++from model_checker.algorithms.explicit.NatATL.Recall.recall_appropriateness import (
++    InappropriateRecallRule,
++    _read_cgs,
++)
++from model_checker.algorithms.explicit.NatATL.Recall.recall_product import (
++    build_validated_recall_product,
++)
++from model_checker.algorithms.explicit.NatATL.Recall.recall_temporal import check_initial
+ from model_checker.algorithms.explicit.NatATL.Recall.recall_solver import (
+     solve_bounded_recall,
+ )
+@@ -51,13 +61,13 @@
+ ) -> dict[str, Any]:
+     """Evaluate a VITAMIN NatATL formula AST conservatively on every CGS state.
+ 
+-    No bounded unfolding, no global strategy reuse across nested modalities,
+-    and no conversion of fragment exhaustion into a negative verdict.
++    No bounded unfolding or global strategy reuse across nested modalities.
++    Negative verdicts require separate, auditable certificates.
+     The generator choice applies separately to every strategic subformula.
+     """
+     if generator not in ("canonical", "extended") or not isinstance(generator, str):
+         raise ValueError("generator must be 'canonical' or 'extended'")
+-    states, propositions, n_agents, labels, _, _ = _read_cgs(cgs)
++    states, propositions, n_agents, labels, successors, _ = _read_cgs(cgs)
+     universe = frozenset(states)
+     start = str(cgs.initial_state if initial_state is None else initial_state)
+     if start not in universe:
+@@ -66,6 +76,55 @@
+     atomic_props = set(propositions)
+     cache: dict[Any, Evidence] = {}
+     witnesses: dict[tuple[Any, str], dict[str, Any]] = {}
++    refutations: dict[tuple[Any, str], tuple[int, str]] = {}
++    reachable_cache: dict[str, frozenset[str]] = {}
++
++    def reachable(start_state: str) -> frozenset[str]:
++        """All states reachable in the UNPRUNED CGS, including the start."""
++        if start_state not in reachable_cache:
++            found = {start_state}
++            queue = deque([start_state])
++            while queue:
++                for successor in successors[queue.popleft()]:
++                    if successor not in found:
++                        found.add(successor)
++                        queue.append(successor)
++            reachable_cache[start_state] = frozenset(found)
++        return reachable_cache[start_state]
++
++    def minimal_profile_loses(
++        state: str,
++        coalition: list[int],
++        op: str,
++        left_possible: set[str],
++        right_possible: set[str] | None,
++    ) -> bool:
++        """Check the sole profile of total cost |coalition|, independently of enumeration.
++
++        Under the implemented NatATL strategy convention, every agent must end
++        with (T*, IDLE) of cost 1. At total cost |coalition| there can be no
++        earlier guards. Hence this is the only possible collective profile.
++        The upper valuation makes refutation sound even for nested modalities.
++        """
++        fallback = [
++            {"condition_action_pairs": [("T*", "IDLE")]}
++            for _ in coalition
++        ]
++        try:
++            product = build_validated_recall_product(
++                cgs, coalition, fallback, initial_state=state
++            )
++        except InappropriateRecallRule:
++            # The sole possible profile is inadmissible, hence none can win.
++            return True
++        left_product = {
++            node for node in product.successors if node.state in left_possible
++        }
++        right_product = (
++            {node for node in product.successors if node.state in right_possible}
++            if right_possible is not None else None
++        )
++        return not check_initial(product, op, left_product, right_product)
+ 
+     def checked(yes: set[str] | frozenset[str], no: set[str] | frozenset[str]) -> Evidence:
+         yes_set, no_set = frozenset(yes), frozenset(no)
+@@ -125,11 +184,26 @@
+                 bound = int(m.group("bound"))
+                 left = evaluate(node[1])
+                 right = evaluate(node[2]) if op in {"U", "W"} else None
+-                # Operators X/F/G/U/W are monotone in every operand. Using
+-                # *only* proven-true operand states yields sound witnesses.
+-                # No unproven negative answer is inferred from exhaustion.
+-                yes = set()
++                # Monotonicity of X/F/G/U/W gives lower and upper operand
++                # valuations: true is guaranteed, complement(false) is possible.
++                # The latter is essential when proving NEGATIVE nested formulas.
++                left_possible = set(universe - left.false)
++                right_possible = (
++                    set(universe - right.false) if right is not None else None
++                )
++                yes: set[str] = set()
++                no: set[str] = set()
+                 for state in states:
++                    # Exact negative certificates independent of regex generation.
++                    if bound < len(coalition):
++                        no.add(state)
++                        refutations[(node, state)] = (bound, "BOUND_BELOW_MINIMUM_COST")
++                        continue
++                    if op == "F" and not (reachable(state) & left_possible):
++                        no.add(state)
++                        refutations[(node, state)] = (bound, "GOAL_UNREACHABLE_IN_CGS")
++                        continue
++
+                     search = solve_bounded_recall(
+                         cgs, coalition, bound, op, left.true,
+                         right.true if right is not None else None,
+@@ -139,12 +213,13 @@
+                     if search["Satisfiability"] is True:
+                         yes.add(state)
+                         witnesses[(node, state)] = search
+-                    elif search["Satisfiability"] is not None:
+-                        raise ValueError(
+-                            "Recall search returned a definitive negative result "
+-                            "despite incomplete regex generation"
+-                        )
+-                result = checked(yes, set())
++                    elif bound == len(coalition) and minimal_profile_loses(
++                        state, coalition, op, left_possible, right_possible
++                    ):
++                        no.add(state)
++                        refutations[(node, state)] = (bound, "ONLY_MINIMAL_PROFILE_LOSES")
++                    # Otherwise exhaustion provides no negative certificate.
++                result = checked(yes, no)
+         else:
+             raise ValueError("Invalid NatATL AST node")
+ 
+@@ -170,6 +245,10 @@
+         witness = witnesses[(ast, start)]
+         output["Winning Strategy per agent"] = witness["Winning Strategy per agent"]
+         output["Complexity Bound"] = witness["Complexity Bound"]
++    elif (ast, start) in refutations:
++        cost, reason = refutations[(ast, start)]
++        output["Complexity Bound"] = cost
++        output["Negative Certificate"] = reason
+     return output
+ 
+ 
+--- a/model_checker/algorithms/explicit/NatATL/Recall/natatl_recall.py
++++ b/model_checker/algorithms/explicit/NatATL/Recall/natatl_recall.py
+@@ -4,9 +4,9 @@
+ backend. In particular, this entry point does not lower nested strategic
+ modalities to one global CTL formula or unfold the CGS to a fixed depth.
+ 
+-An exhausted search is reported as INCONCLUSIVE unless full-language
+-completeness has been established. No restricted-fragment certification is
+-silently enabled by this public entry point.
++Positive strategies are certified; negatives are returned only when a
++separate exact negative certificate applies. Other search exhaustion remains
++INCONCLUSIVE. No restricted-fragment certification is silently enabled.
+ """
+ 
+ from typing import Any

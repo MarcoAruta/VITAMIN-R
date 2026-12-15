@@ -1,0 +1,545 @@
+diff --git a/model_checker/algorithms/explicit/NatATL/Recall/recall_solver.py b/model_checker/algorithms/explicit/NatATL/Recall/recall_solver.py
+--- a/model_checker/algorithms/explicit/NatATL/Recall/recall_solver.py
++++ b/model_checker/algorithms/explicit/NatATL/Recall/recall_solver.py
+@@ -1,12 +1,10 @@
+-"""Bounded generate--validate--check for NatATL recall guard fragments.
++"""Bounded generate--validate--check for natural Recall strategies.
+ 
+-This is a standalone backend, deliberately NOT wired to the public NatATL
+-entrypoint yet. Operands are sets of ORIGINAL CGS state names (the caller is
+-responsible for evaluating Boolean / nested state formulas).
+-
+-IMPORTANT: Neither the canonical nor the extended enumerator has a proved
+-full-language completeness guarantee. Successful searches return a certified
+-witness; exhausted searches remain INCONCLUSIVE for full NatATL recall.
++Operands are truth sets of ORIGINAL CGS states. The extended grammar enumerator
++is exhaustive up to the significant-pattern cost for its explicitly defined
++Reg(B(Prop)) basis (see docs/NatATL/RECALL_COMPLETENESS.md). The canonical generator
++is a strict fragment and does not certify negative answers on exhaustion.
++This backend is used by VITAMIN's public Recall compositional entry point.
+ """
+ 
+ from __future__ import annotations
+@@ -49,7 +47,7 @@
+     generator: str = "canonical",
+     certify_restricted_exhaustion: bool = False,
+ ) -> dict[str, Any]:
+-    """Find an admissible strategy ensuring a universal temporal objective.
++    """Find a globally appropriate bounded strategy for a universal objective.
+ 
+     ``left_states`` and ``right_states`` are subsets of ORIGINAL CGS state IDs.
+     ``right_states`` is required precisely for U and W.
+@@ -58,15 +56,11 @@
+     A candidate must be globally appropriate before building the reachable
+     product, and all the opponent responses are retained.
+ 
+-    generator="canonical" preserves the original enumerator and its result
+-    metadata. generator="extended" selects the enlarged regular-expression
+-    enumerator. Both modes normally return INCONCLUSIVE on exhaustion.
+-
+-    The explicit opt-in ``certify_restricted_exhaustion=True`` is permitted
+-    ONLY for the extended, strictly specified Boolean/regular-expression
+-    grammar. It yields a definite FALSE for that fragment on exhaustion;
+-    it makes NO claim about unrestricted NatATL Recall syntax, alternative
+-    pattern-size conventions, or unsupported CGS action formats.
++    The extended generator exhausts the supported Boolean/regular grammar;
++    after complete enumeration, ``certify_restricted_exhaustion=True`` gives
++    a definitive FALSE *for that grammar only*. The default remains
++    conservative for direct callers and the canonical generator.
++    The flag does not claim completeness for arbitrary additions to the grammar.
+     """
+     if generator not in ("canonical", "extended") or not isinstance(generator, str):
+         raise ValueError("generator must be 'canonical' or 'extended'")
+@@ -165,15 +159,17 @@
+     if certify_restricted_exhaustion:
+         return {
+             "Satisfiability": False,
+-            "Status": "NO_WITNESS_IN_CERTIFIED_RESTRICTED_FRAGMENT",
++            "Status": "NO_WITNESS_IN_COMPLETE_SUPPORTED_GRAMMAR",
+             "Complexity Bound": bound,
+             "Coalition": coalition,
+             "Candidates Examined": checked,
+             "Admissible Candidates": appropriate,
+-            "res": "Result: False (bounded supported Recall grammar)",
+-            "initial_state": f"Initial state {start}: False (restricted Recall grammar)",
++            "res": "Result: False",
++            "initial_state": f"Initial state {start}: False",
+             "Search Scope": scope,
+             "Restricted Fragment Complete": True,
++            "Supported Grammar Complete": True,
++            "Negative Certificate": "EXHAUSTIVE_BOUNDED_RECALL_ENUMERATION",
+             "Full Language Complete": False,
+         }
+ 
+diff --git a/model_checker/algorithms/explicit/NatATL/Recall/recall_compositional.py b/model_checker/algorithms/explicit/NatATL/Recall/recall_compositional.py
+--- a/model_checker/algorithms/explicit/NatATL/Recall/recall_compositional.py
++++ b/model_checker/algorithms/explicit/NatATL/Recall/recall_compositional.py
+@@ -1,16 +1,10 @@
+-"""Conservative three-valued compositional NatATL Recall model checker.
+-
+-The temporal backend searches a selected, not yet completeness-certified
+-regular-guard fragment (canonical or extended). Positive answers are verified
+-witnesses. Negative answers are issued only with an independent proof:
+-unreachability of an eventuality in the original CGS, a bound below the
+-mandatory fallback cost, or failure of the unique minimum-cost fallback
+-profile. Uncertified search exhaustion remains unknown. Nested modal operands
+-use lower/upper truth approximations so negative certificates remain sound.
+-
+-The public VITAMIN NatATL_Recall entrypoint is NOT changed by this module.
+-Supported AST modal operators: X, F, G, U, W (W requires parser support if
+-parsing from textual syntax; callers may supply a parsed AST directly).
++"""Compositional NatATL Recall model checking over finite CGSs.
++
++The extended generator enumerates the entire supported bounded regular-guard
++grammar and is complete *within that grammar*. Explicit certification turns
++its exhausted searches into definitive negatives, including inside negation
++and nested modalities. The older canonical generator remains conservative.
++No statement is made about alternative/unsupported NatATL guard syntax.
+ """
+ 
+ from __future__ import annotations
+@@ -58,15 +52,21 @@
+     *,
+     initial_state: str | None = None,
+     generator: str = "canonical",
++    complete_supported_grammar: bool = False,
+ ) -> dict[str, Any]:
+-    """Evaluate a VITAMIN NatATL formula AST conservatively on every CGS state.
++    """Evaluate NatATL Recall recursively on every CGS state.
+ 
+     No bounded unfolding or global strategy reuse across nested modalities.
+     Negative verdicts require separate, auditable certificates.
+-    The generator choice applies separately to every strategic subformula.
++    ``complete_supported_grammar`` requires the extended structural generator;
++    it must not be enabled for the incomplete canonical strategy fragment.
+     """
+     if generator not in ("canonical", "extended") or not isinstance(generator, str):
+         raise ValueError("generator must be 'canonical' or 'extended'")
++    if type(complete_supported_grammar) is not bool:
++        raise ValueError("complete_supported_grammar must be a Boolean")
++    if complete_supported_grammar and generator != "extended":
++        raise ValueError("Complete supported-grammar checking requires generator='extended'")
+     states, propositions, n_agents, labels, successors, _ = _read_cgs(cgs)
+     universe = frozenset(states)
+     start = str(cgs.initial_state if initial_state is None else initial_state)
+@@ -193,6 +193,15 @@
+                 )
+                 yes: set[str] = set()
+                 no: set[str] = set()
++                if complete_supported_grammar:
++                    # Structural induction on the AST: every child must already
++                    # be decided before its exact truth sets become operands.
++                    if left.true | left.false != universe or (
++                        right is not None and right.true | right.false != universe
++                    ):
++                        raise AssertionError(
++                            "A child of complete Recall checking is not two-valued"
++                        )
+                 for state in states:
+                     # Exact negative certificates independent of regex generation.
+                     if bound < len(coalition):
+@@ -209,10 +218,24 @@
+                         right.true if right is not None else None,
+                         initial_state=state,
+                         generator=generator,
++                        certify_restricted_exhaustion=complete_supported_grammar,
+                     )
+                     if search["Satisfiability"] is True:
+                         yes.add(state)
+                         witnesses[(node, state)] = search
++                    elif search["Satisfiability"] is False:
++                        if not complete_supported_grammar:
++                            raise AssertionError(
++                                "Uncertified negative returned by Recall generator"
++                            )
++                        no.add(state)
++                        refutations[(node, state)] = (
++                            bound, "EXHAUSTIVE_BOUNDED_RECALL_ENUMERATION"
++                        )
++                    elif complete_supported_grammar:
++                        raise AssertionError(
++                            "Exhaustive extended Recall enumeration was undecided"
++                        )
+                     elif bound == len(coalition) and minimal_profile_loses(
+                         state, coalition, op, left_possible, right_possible
+                     ):
+@@ -227,6 +250,8 @@
+         return result
+ 
+     evidence = evaluate(ast)
++    if complete_supported_grammar and evidence.true | evidence.false != universe:
++        raise AssertionError("Complete Recall evaluation returned undecided states")
+     answer = True if start in evidence.true else False if start in evidence.false else None
+     status = "VERIFIED_TRUE" if answer is True else "VERIFIED_FALSE" if answer is False else "INCONCLUSIVE"
+     output: dict[str, Any] = {
+@@ -239,6 +264,7 @@
+             for state in states
+         },
+         "Search Scope": f"{generator}_recall_fragment",
++        "Supported Grammar Complete": complete_supported_grammar,
+         "Full Language Complete": False,
+     }
+     if (ast, start) in witnesses:
+@@ -258,6 +284,7 @@
+     *,
+     initial_state: str | None = None,
+     generator: str = "canonical",
++    complete_supported_grammar: bool = False,
+ ) -> dict[str, Any]:
+     """Parse a textual NatATL formula using VITAMIN's native parser."""
+     if not isinstance(formula, str) or not formula.strip():
+@@ -269,5 +296,6 @@
+ 
+     ast = parse_natatl_formula(formula, cgs.get_number_of_agents())
+     return check_compositional_recall_ast(
+-        cgs, ast, initial_state=initial_state, generator=generator
++        cgs, ast, initial_state=initial_state, generator=generator,
++        complete_supported_grammar=complete_supported_grammar,
+     )
+diff --git a/model_checker/algorithms/explicit/NatATL/Recall/natatl_recall.py b/model_checker/algorithms/explicit/NatATL/Recall/natatl_recall.py
+--- a/model_checker/algorithms/explicit/NatATL/Recall/natatl_recall.py
++++ b/model_checker/algorithms/explicit/NatATL/Recall/natatl_recall.py
+@@ -4,9 +4,9 @@
+ backend. In particular, this entry point does not lower nested strategic
+ modalities to one global CTL formula or unfold the CGS to a fixed depth.
+ 
+-An exhausted search is reported as INCONCLUSIVE unless full-language
+-completeness has been established. No restricted-fragment certification is
+-silently enabled by this public entry point.
++For the supported Boolean/regular guard grammar, completed extended
++bounded enumeration provides two-valued results. Other guard grammars
++require separate completeness arguments; this API does not claim them.
+ """
+ 
+ from typing import Any
+@@ -28,7 +28,9 @@
+     Each nested strategic modality is checked with its own strategy search.
+     """
+     validate_recall_cgs_semantics(cgs)
+-    return check_compositional_recall(cgs, formula, generator="extended")
++    return check_compositional_recall(
++        cgs, formula, generator="extended", complete_supported_grammar=True
++    )
+ 
+ 
+ model_checking = create_model_checking_entry("NatATL", _core_natatl_recall_checking)
+diff --git a/test_recall_public_entrypoint.py b/test_recall_public_entrypoint.py
+--- a/test_recall_public_entrypoint.py
++++ b/test_recall_public_entrypoint.py
+@@ -46,11 +46,13 @@
+ assert nested["Satisfiability"] is True, nested
+ print("PASS: nested strategic formulas are evaluated compositionally")
+ 
+-# Exhaustion is not automatically a negative full-NatATL verdict.
+-unknown = natatl_recall._core_natatl_recall_checking(cgs, "<{1},1> F good")
+-assert unknown["Satisfiability"] is None, unknown
+-assert unknown["Status"] == "INCONCLUSIVE", unknown
+-print("PASS: unproved negative remains Inconclusive, not False")
++# The supported extended grammar is exhaustively enumerated at k=1;
++# here the sole available fallback (T*, IDLE) cannot reach the goal.
++negative = natatl_recall._core_natatl_recall_checking(cgs, "<{1},1> F good")
++assert negative["Satisfiability"] is False, negative
++assert negative["Status"] == "VERIFIED_FALSE", negative
++assert negative["Supported Grammar Complete"] is True, negative
++print("PASS: public Recall gives certified False for supported grammar")
+ 
+ # The public VITAMIN signature remains (formula, model_path), and the normal
+ # execution wrapper supplies the model/formula metadata without a disk fixture.
+diff --git a/model_checker/tests/unit/algorithms/natatl/recall/test_complete_supported_grammar.py b/model_checker/tests/unit/algorithms/natatl/recall/test_complete_supported_grammar.py
+new file mode 100644
+--- /dev/null
++++ b/model_checker/tests/unit/algorithms/natatl/recall/test_complete_supported_grammar.py
+@@ -0,0 +1,159 @@
++"""Sound negative exhaustion for the explicitly supported NatATL Recall grammar.
++
++Run from the VITAMIN repository root:
++    python test_recall_complete_supported_grammar.py
++
++These are independent semantic examples, NOT a mechanized proof of the
++structural completeness theorem (see NATATL_RECALL_COMPLETENESS.md).
++"""
++from itertools import product
++
++from model_checker.algorithms.explicit.NatATL.Recall.recall_compositional import (
++    check_compositional_recall_ast,
++)
++from model_checker.algorithms.explicit.NatATL.Recall.recall_full_regex_generation import (
++    history_guards_full_exact_cost,
++    regex_exact_raw_size,
++)
++from model_checker.algorithms.explicit.NatATL.Recall.recall_lazy_generation import (
++    regex_complexity,
++)
++from model_checker.algorithms.explicit.NatATL.Recall.history_automaton import HistoryRegex
++from model_checker.algorithms.explicit.NatATL.Recall.recall_solver import solve_bounded_recall
++
++
++class TwoAgentAdversarialCGS:
++    """The goal is reachable but an opponent can prevent it forever."""
++    states = ["s0", "goal", "trap"]
++    initial_state = "s0"
++    atomic_propositions = ["goal"]
++    matrix_prop = [[0], [1], [0]]
++    graph = [
++        ["IDLE|BLOCK,IDLE|ALLOW", "MOVE|ALLOW", "MOVE|BLOCK"],
++        [0, "IDLE|BLOCK,IDLE|ALLOW,MOVE|BLOCK,MOVE|ALLOW", 0],
++        [0, 0, "IDLE|BLOCK,IDLE|ALLOW,MOVE|BLOCK,MOVE|ALLOW"],
++    ]
++    def get_number_of_agents(self):
++        return 2
++
++
++class TwoAgentForcedGoalCGS:
++    """Both opponent responses to IDLE lead to a goal after two steps."""
++    states = ["s0", "left", "right", "goal", "trap"]
++    initial_state = "s0"
++    atomic_propositions = ["goal"]
++    matrix_prop = [[0], [0], [0], [1], [0]]
++    graph = [
++        [0, "IDLE|BLOCK", "IDLE|ALLOW", 0, "MOVE|BLOCK,MOVE|ALLOW"],
++        [0, 0, 0, "IDLE|BLOCK,IDLE|ALLOW", "MOVE|BLOCK,MOVE|ALLOW"],
++        [0, 0, 0, "IDLE|BLOCK,IDLE|ALLOW", "MOVE|BLOCK,MOVE|ALLOW"],
++        [0, 0, 0, "IDLE|BLOCK,IDLE|ALLOW,MOVE|BLOCK,MOVE|ALLOW", 0],
++        [0, 0, 0, 0, "IDLE|BLOCK,IDLE|ALLOW,MOVE|BLOCK,MOVE|ALLOW"],
++    ]
++    def get_number_of_agents(self):
++        return 2
++
++
++
++def test_complete_supported_recall_grammar():
++    adversarial = TwoAgentAdversarialCGS()
++    negative = solve_bounded_recall(
++        adversarial, [1], 3, "F", {"goal"}, generator="extended",
++        certify_restricted_exhaustion=True,
++    )
++    assert negative["Satisfiability"] is False, negative
++    assert negative["Negative Certificate"] == "EXHAUSTIVE_BOUNDED_RECALL_ENUMERATION"
++    assert negative["Candidates Examined"] > 1, negative
++    print("PASS: k>minimum, reachable-but-unforceable goal gives exhaustive False")
++
++    # Same bounded solver WITHOUT supported-grammar completeness is conservative.
++    old = solve_bounded_recall(
++        adversarial, [1], 3, "F", {"goal"}, generator="extended"
++    )
++    assert old["Satisfiability"] is None, old
++    print("PASS: existing conservative direct solver interface is unchanged")
++
++    nested = ("!", ("<{1},3>F", "goal"))
++    response = check_compositional_recall_ast(
++        adversarial, nested, generator="extended", complete_supported_grammar=True
++    )
++    assert response["Satisfiability"] is True, response
++    assert response["Supported Grammar Complete"] is True, response
++    print("PASS: exhaustive negative can safely be negated in a nested formula")
++
++    for modal in (
++        ("<{1},3>X", "goal"),
++        ("<{1},3>G", "goal"),
++        ("<{1},3>F", "goal"),
++        ("<{1},3>U", "true", "goal"),
++        ("<{1},3>W", "goal", "goal"),
++    ):
++        decided = check_compositional_recall_ast(
++            adversarial, modal, generator="extended",
++            complete_supported_grammar=True,
++        )
++        assert decided["Satisfiability"] is False, (modal, decided)
++    weak_true = check_compositional_recall_ast(
++        adversarial, ("<{1},3>W", "true", "goal"),
++        generator="extended", complete_supported_grammar=True
++    )
++    assert weak_true["Satisfiability"] is True, weak_true
++    print("PASS: exhaustive X/G/F/U/W agree with universal temporal semantics")
++
++    forced = TwoAgentForcedGoalCGS()
++    win = check_compositional_recall_ast(
++        forced, ("<{1},1>F", "goal"), generator="extended",
++        complete_supported_grammar=True,
++    )
++    assert win["Satisfiability"] is True, win
++    loss = check_compositional_recall_ast(
++        forced, ("<{1},1>X", "goal"), generator="extended",
++        complete_supported_grammar=True,
++    )
++    assert loss["Satisfiability"] is False, loss
++    print("PASS: bound is strategy COST, not path depth")
++
++    # Nested strategic subformula results are exact state sets in complete mode.
++    inner = ("<{1},3>F", "goal")
++    outer = ("<{1},1>G", ("!", inner))
++    exact = check_compositional_recall_ast(
++        adversarial, outer, generator="extended", complete_supported_grammar=True
++    )
++    assert exact["Satisfiability"] in (True, False)
++    assert all(v != "INCONCLUSIVE" for v in exact["State Verdicts"].values()), exact
++    print("PASS: nested modalities have no unknown states in supported-complete mode")
++
++    try:
++        check_compositional_recall_ast(
++            adversarial, inner, generator="canonical", complete_supported_grammar=True
++        )
++    except ValueError as exc:
++        assert "generator='extended'" in str(exc), exc
++    else:
++        raise AssertionError("Incorrectly certified canonical generation")
++    print("PASS: incomplete canonical generator cannot claim completeness")
++
++    # Cross-check finite bounded normal-form coverage (an independent test, not
++    # the induction proof): for each raw AST up to size 4, an enumerated guard
++    # has no higher cost and agrees on all words of length <= 3.
++    labels = (frozenset(), frozenset({"p"}))
++    words = [w for length in range(4) for w in product(labels, repeat=length)]
++    all_guards = [g for k in range(1, 5)
++                  for g in history_guards_full_exact_cost(k, ["p"])]
++    semantic_representatives = {}
++    for guard in all_guards:
++        machine = HistoryRegex(guard, ["p"])
++        sig = tuple(machine.matches(word) for word in words)
++        semantic_representatives.setdefault(sig, regex_complexity(guard))
++    for raw_cost in range(1, 5):
++        for raw in regex_exact_raw_size(raw_cost, ["p"]):
++            actual_cost = regex_complexity(raw)
++            sig = tuple(HistoryRegex(raw, ["p"]).matches(word) for word in words)
++            assert sig in semantic_representatives, (raw, actual_cost)
++            assert semantic_representatives[sig] <= actual_cost, (raw, actual_cost)
++    print("PASS: raw regular ASTs up to size 4 covered at nonincreasing cost")
++    print("ALL SUPPORTED RECALL COMPLETENESS REGRESSIONS PASSED!")
++
++
++if __name__ == "__main__":
++    test_complete_supported_recall_grammar()
+diff --git a/docs/NatATL/RECALL_COMPLETENESS.md b/docs/NatATL/RECALL_COMPLETENESS.md
+new file mode 100644
+--- /dev/null
++++ b/docs/NatATL/RECALL_COMPLETENESS.md
+@@ -0,0 +1,129 @@
++# NatATL Recall: exhaustiveness for the implemented bounded grammar
++
++**Scope.** The theorem below applies to the implemented finite, *deterministic,
++total, rectangular* concurrent game structure (CGS) semantics, with a finite
++set `Prop` of valid, nonreserved atomic identifiers. It concerns **only** the
++following grammar and significant-pattern cost convention, not every syntactic
++choice or model class that might be allowed by other presentations of NatATL.
++
++## Exact language and strategy conventions
++
++The Boolean grammar is
++
++```
++b ::= T | false | p | !b | (b && b) | (b || b)    (p in Prop)
++```
++
++The regular-history grammar is
++
++```
++r ::= b | (r . r) | (r | r) | (r)*
++```
++
++Boolean brackets and parentheses are cost-free grouping. `r` matches the
++**entire** sequence of valuations along a finite nonempty CGS history,
++including initial and current states. Star permits the empty word as usual.
++Negation applies **only** to a Boolean letter test, not to an arbitrary regex.
++The metric is raw AST node count, except recursively:
++
++- `||T*|| = 1`;
++- `||T*.r|| = ||r||` (also after associating concatenation);
++- all other syntax counts each atom and operator once.
++
++Alias `true` denotes `T` and redundant parentheses have zero cost. Each agent
++uses an **ordered** guarded-action list ending in `(T*, IDLE)`. Every pair is
++globally appropriate: when its guard matches any legal history of the original
++CGS, its action must be enabled for that agent in the final state. The fallback
++is mandatory and contributes cost 1. Strategy cost sums its rule costs; a
++coalition's cost sums its member costs. The first matching rule selects the
++coalition action; the opponent's actions are unrestricted.
++
++## Completeness theorem (supported grammar)
++
++**Theorem.** Fix a finite CGS in the class above, coalition `A` (nonempty),
++complexity bound `k` (finite), initial state `q`, and a strategic objective
++`X psi`, `F psi`, `G psi`, `psi U theta`, or `psi W theta`, where `psi` and
++`theta` are exact truth sets of CGS states. Assuming the automaton/product and
++universal-fixpoint algorithms implement their stated semantics, the extended
++search (`collective_full_strategies`) finds an appropriate winning strategy of
++total complexity at most `k` **iff** one exists in this declared grammar.
++Consequently, complete exhaustion gives the Boolean verdict `False` **within
++this grammar**. A nested formula composed using Boolean connectives and these
++strategic operators is also two-valued, by structural induction over its AST.
++
++### Proof of enumeration completeness
++
++1. **Boolean expressions.** Induction on raw size `n`: at `n=1`, enumerate
++   `T`, `false`, and every proposition. For `!b`, recurse at `n-1`; for either
++   binary connective, partition `n-1` into every pair of positive child sizes.
++   Thus every Boolean AST has a representative at its exact raw cost.
++2. **Raw regular expressions.** Induction on raw size `n`: Boolean tests are
++   enumerated as above. Star recurses at `n-1`. Concatenation and union recurse
++   over every positive partition of `n-1`. All constructors are parenthesized
++   by the renderer, avoiding precedence ambiguity. `T*` is represented by
++   canonical spelling even when generated from `(T)*`.
++3. **Significant-cost normal form.** Flatten only *outer* concatenation using
++   associativity (never cross a union or enter a Kleene star). Remove all
++   consecutive initial factors `T*`: `T* . T*` has the same regular language as
++   `T*`, and concatenating `T*` to itself does not change the prefix language.
++   - If nothing remains, use `T*` of cost 1.
++   - If a suffix `s` remains, it has no initial top-level `T*` factor and its
++     **raw** cost is exactly the normalized significant cost of the original
++     regex. The generator enumerates `s` at that raw size and emits `T*.s`
++     at that significant cost.
++   - If the original regex had no initial `T*`, its significant cost equals
++     its raw cost; the raw-size generator emits it unchanged.
++   This also covers arbitrarily many repeated free prefixes at fixed cost.
++   The `_has_free_prefix` filter only removes unnormalized raw expressions
++   already represented by the canonical free-prefix case.
++4. **Ordered strategies.** Replace each rule guard with its equivalent normal
++   form without increasing cost; this preserves matching on *all histories*,
++   global rule appropriateness, and chosen actions. If identical guards occur
++   more than once, only the first can be selected; remove later duplicates.
++   Every remaining guard costs at least 1, hence there are finitely many rules
++   at bound `k`. `individual_full_exact_cost` enumerates every ordered list,
++   action assignment, and positive rule-cost partition ending in the mandatory
++   fallback. If normalization removes rules, the resulting profile still has
++   cost at most `k` and is enumerated at its new cost.
++5. **Coalitions.** `collective_full_strategies` visits all positive partitions
++   of each total cost from `|A|` to `k` among coalition agents and enumerates
++   their individual strategies, covering every normalized collective profile.
++6. **Semantics of a fixed profile.** Global appropriateness is decided by
++   finite reachability in CGS x guard automata from every state. The reachable
++   strategy product fixes coalition actions while keeping all adversarial
++   responses. Since the CGS is deterministic, total, and rectangular, every
++   selected legal joint profile has exactly one successor and the product is
++   total. Finite least/greatest universal fixpoints decide `X,F,G,U,W` exactly,
++   regardless of path length. Any unexpected validation/product error is
++   propagated; it is never mistaken for an inadmissible candidate or `False`.
++
++By (1)–(6), searching and checking each generated profile yields a witness iff
++one exists in the declared grammar; after a *completed* search, `False` is
++correct. For nested modal ASTs, atomic and Boolean nodes are two-valued and
++each inner modality is decided at every original CGS state before the parent
++modality evaluates its operands. Negation therefore complements exact truth
++sets rather than approximations.
++
++## Software flags and limitations
++
++- Public `NatATL/Recall/natatl_recall.py` uses the **extended** generator and
++  enables `complete_supported_grammar=True`. It returns definitive
++  `Satisfiability` `True` or `False` for a successfully completed check on a
++  valid CGS **within the supported grammar**.
++- Direct callers of `solve_bounded_recall()` remain conservative by default.
++  `certify_restricted_exhaustion=True` is only legal with `generator="extended"`.
++  `generator="canonical"` remains an incomplete subset and cannot use the
++  certification flag.
++- `Supported Grammar Complete=True` is deliberately distinct from
++  `Full Language Complete=False`: no claim is made for primitive regex
++  complement/epsilon, alternative operator-cost conventions, missing/wildcard
++  joint profiles, nondeterministic transitions, or unsupported grammar
++  extensions. The public text parser currently exposes `X,F,G,U`; `W` is
++  supported at the evaluator AST/backend level, pending text-parser support.
++- Exhaustive generation is combinatorial and may be computationally
++  prohibitive at high bounds. There is no unsound iteration or history-depth
++  cap. An **interrupted** run or exception is never a completed exhaustive
++  negative verdict.
++- The proof is a mathematical structural argument, **not** a machine-checked
++  formalization in Lean. Unit tests, bounded regex-language equivalence, and
++  independent semantic examples corroborate but do not replace that proof.

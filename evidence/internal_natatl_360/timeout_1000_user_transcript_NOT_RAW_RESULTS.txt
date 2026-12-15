@@ -1,0 +1,4 @@
+# Partial 1000 s timeout rerun, transcribed from user-provided terminal output, 2026-11-16.
+# Group: memoryless/baseline 22 originally UNKNOWN_TIMEOUT at 60s.
+# Verdicts: task 13 VERIFIED_FALSE 78.445 s; task 15 VERIFIED_FALSE 79.542 s; remaining 20 UNKNOWN_TIMEOUT >=1000s.
+# IMPORTANT: task indices cannot be mapped to problem IDs without the original rerun results.csv.

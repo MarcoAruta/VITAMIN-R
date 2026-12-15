@@ -1,0 +1,7 @@
+task_id,case_id,engine,repetition,family,axis,states,agents,props,coalition,k,operator,status,satisfiability,wall_seconds,peak_rss_mb,censored,exit_code,error,case_semantic_bound_equivalent,role
+7c039c3eac0e08b41cfb5449,e942a4ddfe02cefd3da36b,s4h,0,unreachable_padding,smoke,4,2,2,1,2,X,LEGACY_EXHAUSTED_NO_WITNESS_UNCERTIFIED,,0.596909,49.324,False,0,,False,diagnostic_stress
+88b5b4b9ba50c08b185b02b4,4da3b87e7a3130efc9a428,s4h,0,unavoidable_goal,smoke,4,2,2,1,2,X,LEGACY_REPORTED_TRUE,True,0.576112,49.184,False,0,,False,trivial_agreement_control
+056f0eb6442b9cd8ee6ae008,50c05228fa08bf962a51e6,s4h,0,adversarial_trap,smoke,4,2,2,1,2,F,LEGACY_PREFILTER_REJECTED,,0.522814,49.051,False,0,,False,diagnostic_stress
+b56331f5fcd27ccb12e0420c,fc4cf1bcd840270cc5eb79,s4h,0,history_alias,smoke,4,2,2,1,2,F,LEGACY_EXHAUSTED_NO_WITNESS_UNCERTIFIED,,0.603377,49.168,False,0,,False,diagnostic_stress
+a37cfd49a6cf67270081cb6c,7058c175e1cc38b86d002b,s4h,0,easy_positive,smoke,4,2,2,1,2,F,LEGACY_EXHAUSTED_NO_WITNESS_UNCERTIFIED,,0.770614,49.211,False,0,,False,diagnostic_stress
+29065de089476d37ed9d7a0a,92e662c47f4eb620261fd6,s4h,0,all_goal,smoke,4,2,2,1,2,X,LEGACY_REPORTED_TRUE,True,1.091652,49.387,False,0,,False,trivial_agreement_control

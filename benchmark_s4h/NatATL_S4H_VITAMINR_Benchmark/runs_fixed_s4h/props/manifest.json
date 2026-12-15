@@ -1,0 +1,24 @@
+{
+  "caution": "S4H and VITAMIN differ in bound and idle semantics; S4H False is not independently certified.",
+  "code_sha256": "e839edf8cff73e5402afd0b44aab6d52e166610891907dcaae4a1b879a2cbca3",
+  "created_utc": "2026-11-30T18:02:30.687156+00:00",
+  "options": {
+    "atl_prefilter": true,
+    "cases": null,
+    "engines": [
+      "s4h"
+    ],
+    "memory_mb": 4096,
+    "preset": "props",
+    "repeat": 3,
+    "seed": 2027,
+    "timeout": 90.0
+  },
+  "platform": "Windows-11-10.0.26200-SP0",
+  "python": "3.12.2 (tags/v3.12.2:6abddd9, Feb  6 2024, 21:26:36) [MSC v.1937 64 bit (AMD64)]",
+  "python_version": "3.12.2 (tags/v3.12.2:6abddd9, Feb  6 2024, 21:26:36) [MSC v.1937 64 bit (AMD64)]",
+  "runs": 84,
+  "s4h_source": "dd822b14c64c58783d72f83a95fdc2038f975ea9a86a45d96a072bfab7e82c8a",
+  "signature": "dc53ada4832a2e3090704f696092a5a6803949d3ec6c546e951c3005d5942d49",
+  "specifications": 56
+}

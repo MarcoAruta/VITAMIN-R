@@ -1,0 +1,101 @@
+{
+  "Appropriateness": "global",
+  "Complexity Bound": 3,
+  "Full Language Complete": false,
+  "Optimization Options": {
+    "atl_prefilter": false,
+    "collect_evidence": false,
+    "counterexamples": true,
+    "graph_cache": false,
+    "max_cache_entries": 10000,
+    "max_candidates": null,
+    "max_certificates": 64,
+    "max_replay_steps": 100000,
+    "prefix_pruning": false,
+    "timeout": 30.0
+  },
+  "Proven True States": [
+    "s0",
+    "s1",
+    "s3"
+  ],
+  "Satisfiability": true,
+  "Search Scope": "extended_recall_fragment",
+  "Search Statistics": {
+    "ATL Filtered States": 0,
+    "ATL Seconds": 0.0,
+    "Admissible Candidates": 41,
+    "Appropriateness Cache Hits": 100,
+    "Appropriateness Checks": 20,
+    "Cache Seconds": 0.0,
+    "Candidates Examined": 41,
+    "Certificate Seconds": 6.267499884415884e-05,
+    "Certificates Retained Peak": 1,
+    "Counterexample Rejections": 36,
+    "Counterexamples Learned": 2,
+    "Duplicate Policies Skipped": 0,
+    "Generation Seconds": 0.00039481600288127083,
+    "Graph Cache Entries Peak": 0,
+    "Graph Cache Evictions": 0,
+    "Graph Cache Hits": 0,
+    "Inadmissible Candidates": 0,
+    "Inadmissible Prefixes Pruned": 0,
+    "Prefix Checks": 0,
+    "Prefix Seconds": 0.0,
+    "Prefixes Pruned": 0,
+    "Product Edges Total": 8,
+    "Product Nodes Peak": 3,
+    "Product Nodes Total": 8,
+    "Product Seconds": 0.00028809200193791185,
+    "Products Built": 5,
+    "Regex Compilation Seconds": 0.00018066000484395772,
+    "Regex Compilations": 9,
+    "Replay Calls": 38,
+    "Replay Inconclusive": 0,
+    "Replay Seconds": 0.003911059005986317,
+    "Replay Steps": 44,
+    "Search Wall Seconds": 0.0357515699997748,
+    "Searches": 3,
+    "Temporal Checks": 5,
+    "Temporal Seconds": 4.459699812286999e-05,
+    "Validation Seconds": 0.0007992019891389646
+  },
+  "Semantics": "recall",
+  "State Set Complete": true,
+  "State Verdicts": {
+    "s0": "TRUE",
+    "s1": "TRUE",
+    "s2": "FALSE",
+    "s3": "TRUE"
+  },
+  "Status": "VERIFIED_TRUE",
+  "Supported Grammar Complete": true,
+  "Undecided States": [],
+  "Wall Seconds": 0.03593592600009288,
+  "Winning Strategy per agent": [
+    {
+      "condition_action_pairs": [
+        [
+          "T*",
+          "GO"
+        ],
+        [
+          "T*",
+          "IDLE"
+        ]
+      ]
+    },
+    {
+      "condition_action_pairs": [
+        [
+          "T*",
+          "IDLE"
+        ]
+      ]
+    }
+  ],
+  "Witness Complexity": 3,
+  "formula": "<{1,2},3>F goal",
+  "initial_state": "Initial state s0: True",
+  "res": "Result: {'s0', 's1', 's3'}"
+}

@@ -1,0 +1,48 @@
+{
+  "caveat": "Original S4H per-agent guard-cost and unconditional I differ from VITAMIN collective cost and fallback; comparison is diagnostic, not a certified same-formula complexity speedup.",
+  "engines": {
+    "s4h": {
+      "error": 0,
+      "memory_limit": 0,
+      "positive": 15,
+      "process_finished": 72,
+      "status_counts": {
+        "LEGACY_EXHAUSTED_NO_WITNESS_UNCERTIFIED": 45,
+        "LEGACY_PREFILTER_REJECTED": 12,
+        "LEGACY_REPORTED_TRUE": 15
+      },
+      "timeout": 0,
+      "total": 72
+    },
+    "vitamin_baseline": {
+      "error": 0,
+      "memory_limit": 0,
+      "positive": 0,
+      "process_finished": 0,
+      "status_counts": {},
+      "timeout": 0,
+      "total": 0
+    },
+    "vitamin_full": {
+      "error": 0,
+      "memory_limit": 0,
+      "positive": 0,
+      "process_finished": 0,
+      "status_counts": {},
+      "timeout": 0,
+      "total": 0
+    }
+  },
+  "legacy_no_witness_vs_vitamin_positive": 0,
+  "note": "The published plots do not compare recall versus memoryless as speedup; both sides of comparison are memoryless.",
+  "paired_problems": 72,
+  "record_count": 72,
+  "s4h_legacy_bound_semantically_equivalent_to_vitamin": false,
+  "s4h_vs_full_geometric_speedup": null,
+  "s4h_vs_full_matched_positive_pairs": 0,
+  "s4h_vs_full_nontrivial_geometric_speedup": null,
+  "s4h_vs_full_nontrivial_positive_pairs": 0,
+  "s4h_vs_full_reported_disagreements": 0,
+  "timeout_censoring": "UNKNOWN_TIMEOUT means no verdict within the limit; NEVER plot as completed at timeout.",
+  "vitamin_definitive_disagreements": 0
+}

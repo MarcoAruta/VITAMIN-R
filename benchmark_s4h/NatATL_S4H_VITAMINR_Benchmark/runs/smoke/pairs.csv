@@ -1,0 +1,7 @@
+case_id,repetition,family,role,s4h_status,s4h_wall_seconds,s4h_satisfiability,vitamin_baseline_status,vitamin_baseline_wall_seconds,vitamin_baseline_satisfiability,vitamin_full_status,vitamin_full_wall_seconds,vitamin_full_satisfiability,s4h_and_full_positive,legacy_disagrees_with_vitamin,vitamin_definitive_disagreement,s4h_over_full_speedup
+4da3b87e7a3130efc9a428,0,unavoidable_goal,trivial_agreement_control,ERROR,0.266308,,VERIFIED_TRUE,0.377905,True,VERIFIED_TRUE,0.32559,True,False,False,False,
+50c05228fa08bf962a51e6,0,adversarial_trap,diagnostic_stress,ERROR,0.594738,,VERIFIED_FALSE,0.333332,False,VERIFIED_FALSE,0.391901,False,False,False,False,
+7058c175e1cc38b86d002b,0,easy_positive,diagnostic_stress,ERROR,0.296121,,VERIFIED_TRUE,0.337706,True,VERIFIED_TRUE,0.327283,True,False,False,False,
+92e662c47f4eb620261fd6,0,all_goal,trivial_agreement_control,ERROR,0.328736,,VERIFIED_TRUE,0.365386,True,VERIFIED_TRUE,0.359881,True,False,False,False,
+e942a4ddfe02cefd3da36b,0,unreachable_padding,diagnostic_stress,ERROR,0.262113,,VERIFIED_TRUE,0.329437,True,VERIFIED_TRUE,0.334433,True,False,False,False,
+fc4cf1bcd840270cc5eb79,0,history_alias,diagnostic_stress,ERROR,0.262079,,VERIFIED_FALSE,0.751608,False,VERIFIED_FALSE,2.056529,False,False,False,False,
